@@ -1040,7 +1040,7 @@ class GeventScheduler(Scheduler):
             # not sleep for too long
             elapsed = time.perf_counter() - last
             if elapsed < self.interval:
-                thread_sleep(self.interval - elapsed)
+                thread_sleep(elapsed - self.interval)
 
             # after sleeping, make sure to take the current
             # timestamp so we can use it next iteration
