@@ -63,13 +63,10 @@ class ModulesIntegration(Integration):
 
     @staticmethod
     def setup_once():
-        # type: () -> None
+        """TODO: Implement this function"""
         @add_global_event_processor
         def processor(event, hint):
-            # type: (Event, Any) -> Dict[str, Any]
-            if event.get("type") == "transaction":
-                return event
-
+            # type: (Event, Any) -> Event
             if Hub.current.get_integration(ModulesIntegration) is None:
                 return event
 
