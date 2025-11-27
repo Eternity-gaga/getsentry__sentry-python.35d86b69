@@ -608,9 +608,6 @@ class Transaction(Span):
         # type: () -> Transaction
         super(Transaction, self).__enter__()
 
-        if self._profile is not None:
-            self._profile.__enter__()
-
         return self
 
     def __exit__(self, ty, value, tb):
