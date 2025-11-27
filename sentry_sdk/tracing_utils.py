@@ -140,8 +140,6 @@ def record_sql_queries(
         hub.add_breadcrumb(message=query, category="query", data=data)
 
     with hub.start_span(op=OP.DB, description=query) as span:
-        for k, v in data.items():
-            span.set_data(k, v)
         yield span
 
 
