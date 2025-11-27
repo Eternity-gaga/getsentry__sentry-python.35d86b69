@@ -184,9 +184,6 @@ def _make_request_event_processor(app, request, integration):
         if request is None:
             return event
 
-        with capture_internal_exceptions():
-            FlaskRequestExtractor(request).extract_into_event(event)
-
         if _should_send_default_pii():
             with capture_internal_exceptions():
                 _add_user_to_event(event)
