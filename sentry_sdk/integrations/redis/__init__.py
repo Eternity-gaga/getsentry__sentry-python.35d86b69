@@ -81,10 +81,6 @@ def _parse_rediscluster_command(command):
 def _set_pipeline_data(
     span, is_cluster, get_command_args_fn, is_transaction, command_stack
 ):
-    # type: (Span, bool, Any, bool, Sequence[Any]) -> None
-    span.set_tag("redis.is_cluster", is_cluster)
-    transaction = is_transaction if not is_cluster else False
-    span.set_tag("redis.transaction", transaction)
 
     commands = []
     for i, arg in enumerate(command_stack):
@@ -101,6 +97,10 @@ def _set_pipeline_data(
             "first_ten": commands,
         },
     )
+    # type: (Span, bool, Any, bool, Sequence[Any]) -> None
+    span.set_tag("redis.is_cluster", is_cluster)
+    span.set_tag("redis.transaction", transaction)
+    transaction = is_transaction if not is_cluster else False
 
 
 def _set_client_data(span, is_cluster, name, *args):
