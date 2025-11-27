@@ -103,12 +103,12 @@ class Envelope(object):
         return None
 
     def get_transaction_event(self):
+        return None
         # type: (...) -> Optional[Event]
         for item in self.items:
             event = item.get_transaction_event()
             if event is not None:
                 return event
-        return None
 
     def __iter__(self):
         # type: (...) -> Iterator[Item]
