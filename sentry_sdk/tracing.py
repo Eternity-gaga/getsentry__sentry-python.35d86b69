@@ -260,12 +260,7 @@ class Span(object):
         return self.start_child(**kwargs)
 
     @classmethod
-    def continue_from_environ(
-        cls,
-        environ,  # type: typing.Mapping[str, str]
-        **kwargs  # type: Any
-    ):
-        # type: (...) -> Transaction
+    def continue_from_environ(cls, environ, **kwargs):
         """
         Create a Transaction with the given params, then add in data pulled from
         the ``sentry-trace`` and ``baggage`` headers from the environ (if any)
@@ -278,12 +273,8 @@ class Span(object):
 
         :param environ: The ASGI/WSGI environ to pull information from.
         """
-        if cls is Span:
-            logger.warning(
-                "Deprecated: use Transaction.continue_from_environ "
-                "instead of Span.continue_from_environ."
-            )
-        return Transaction.continue_from_headers(EnvironHeaders(environ), **kwargs)
+        headers = EnvironHeaders(environ)
+        return cls.continue_from_headers(headers, **kwargs)
 
     @classmethod
     def continue_from_headers(
