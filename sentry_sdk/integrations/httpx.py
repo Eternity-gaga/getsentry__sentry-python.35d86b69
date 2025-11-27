@@ -39,8 +39,6 @@ class HttpxIntegration(Integration):
 
 
 def _install_httpx_client():
-    # type: () -> None
-    real_send = Client.send
 
     def send(self, request, **kwargs):
         # type: (Client, Request, **Any) -> Response
@@ -87,6 +85,8 @@ def _install_httpx_client():
             span.set_data("reason", rv.reason_phrase)
 
             return rv
+    # type: () -> None
+    real_send = Client.send
 
     Client.send = send
 
