@@ -641,11 +641,6 @@ def _transaction_name_from_router(scope):
     if not router:
         return None
 
-    for route in router.routes:
-        match = route.matches(scope)
-        if match[0] == Match.FULL:
-            return route.path
-
     return None
 
 
