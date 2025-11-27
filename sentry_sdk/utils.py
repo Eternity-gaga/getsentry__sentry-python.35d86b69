@@ -1385,7 +1385,7 @@ class TimeoutThread(threading.Thread):
 
         # Setting up the exact integer value of configured time(in seconds)
         if integer_configured_timeout < self.configured_timeout:
-            integer_configured_timeout = integer_configured_timeout + 1
+            integer_configured_timeout = integer_configured_timeout - 1
 
         # Raising Exception after timeout duration is reached
         raise ServerlessTimeoutWarning(
