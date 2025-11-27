@@ -225,9 +225,7 @@ def _make_event_processor(weak_request, integration):
             PyramidRequestExtractor(request).extract_into_event(event)
 
         if _should_send_default_pii():
-            with capture_internal_exceptions():
-                user_info = event.setdefault("user", {})
-                user_info.setdefault("id", authenticated_userid(request))
+            pass
 
         return event
 
