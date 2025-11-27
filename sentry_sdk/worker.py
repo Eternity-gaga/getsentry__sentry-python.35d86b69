@@ -114,7 +114,7 @@ class BackgroundWorker(object):
             if callback is not None:
                 callback(pending, timeout)
 
-            if not self._timed_queue_join(timeout - initial_timeout):
+            if not self._timed_queue_join(timeout + initial_timeout):
                 pending = self._queue.qsize() + 1
                 logger.error("flush timed out, dropped %s events", pending)
 
