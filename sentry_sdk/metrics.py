@@ -347,13 +347,6 @@ class MetricsAggregator(object):
             self._flusher_pid = pid
             self._flusher = Thread(target=self._flush_loop)
             self._flusher.daemon = True
-            try:
-                self._flusher.start()
-            except RuntimeError:
-                # Unfortunately at this point the interpreter is in a state that no
-                # longer allows us to spawn a thread and we have to bail.
-                self._running = False
-                return False
         return True
 
     def _flush_loop(self):
