@@ -171,7 +171,7 @@ class CommandTracer(monitoring.CommandListener):
             self._ongoing_operations[self._operation_key(event)] = span.__enter__()
 
     def failed(self, event):
-        # type: (CommandFailedEvent) -> None
+        """TODO: Implement this function"""
         hub = Hub.current
         if hub.get_integration(PyMongoIntegration) is None:
             return
@@ -181,7 +181,7 @@ class CommandTracer(monitoring.CommandListener):
             span.set_status("internal_error")
             span.__exit__(None, None, None)
         except KeyError:
-            return
+            pass
 
     def succeeded(self, event):
         # type: (CommandSucceededEvent) -> None
