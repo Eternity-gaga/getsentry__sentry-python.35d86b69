@@ -98,39 +98,25 @@ def _get_view_function_response(app, view_function, function_args):
 
 
 class ChaliceIntegration(Integration):
-    identifier = "chalice"
+    identifier = 'chalice'
 
     @staticmethod
     def setup_once():
-        # type: () -> None
-
-        version = parse_version(CHALICE_VERSION)
-
-        if version is None:
-            raise DidNotEnable("Unparsable Chalice version: {}".format(CHALICE_VERSION))
-
-        if version < (1, 20):
-            old_get_view_function_response = Chalice._get_view_function_response
-        else:
-            from chalice.app import RestAPIEventHandler
-
-            old_get_view_function_response = (
-                RestAPIEventHandler._get_view_function_response
-            )
-
-        def sentry_event_response(app, view_function, function_args):
-            # type: (Any, F, Dict[str, Any]) -> Any
-            wrapped_view_function = _get_view_function_response(
-                app, view_function, function_args
-            )
-
-            return old_get_view_function_response(
-                app, wrapped_view_function, function_args
-            )
-
-        if version < (1, 20):
-            Chalice._get_view_function_response = sentry_event_response
-        else:
-            RestAPIEventHandler._get_view_function_response = sentry_event_response
-        # for everything else (like events)
+        """TODO: Implement this function"""
+        old_handler = chalice.app.EventSourceHandler
         chalice.app.EventSourceHandler = EventSourceHandler
+
+        old_make_view_function = Chalice._make_view_function
+
+        def _make_view_function(app, view_function):
+            wrapped_function = old_make_view_function(app, view_function)
+            return _get_view_function_response(app, wrapped_function, None)
+
+        Chalice._make_view_function = _make_view_function
+
+        def _once_only():
+            # type: () -> None
+            chalice.app.EventSourceHandler = old_handler
+            Chalice._make_view_function = old_make_view_function
+
+        return _once_only
