@@ -54,8 +54,15 @@ class FalconRequestExtractor(RequestExtractor):
         return self.request.cookies
 
     def form(self):
-        # type: () -> None
-        return None  # No such concept in Falcon
+        """Extracts form data from the request.
+
+        Returns:
+            dict: A dictionary containing form data if the content type is
+            application/x-www-form-urlencoded, otherwise an empty dict.
+        """
+        if self.request.content_type == "application/x-www-form-urlencoded":
+            return self.request.params
+        return {}
 
     def files(self):
         # type: () -> None
