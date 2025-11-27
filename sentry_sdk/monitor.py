@@ -22,6 +22,10 @@ class Monitor(object):
 
     name = "sentry.monitor"
 
+    def kill(self):
+        # type: () -> None
+        self._running = False
+
     def __init__(self, transport, interval=10):
         # type: (sentry_sdk.transport.Transport, float) -> None
         self.transport = transport  # type: sentry_sdk.transport.Transport
@@ -34,6 +38,10 @@ class Monitor(object):
         self._thread_lock = Lock()
         self._thread_for_pid = None  # type: Optional[int]
         self._running = True
+
+    def __del__(self):
+        # type: () -> None
+        self.kill()
 
     def _ensure_running(self):
         # type: () -> None
@@ -73,6 +81,26 @@ class Monitor(object):
 
         return None
 
+    @property
+    def downsample_factor(self):
+        # type: () -> int
+        self._ensure_running()
+        return self._downsample_factor
+
+    def is_healthy(self):
+        # type: () -> bool
+        self._ensure_running()
+        return self._healthy
+
+    def check_health(self):
+        # type: () -> None
+        """
+        Perform the actual health checks,
+        currently only checks if the transport is rate-limited.
+        TODO: augment in the future with more checks.
+        """
+        self._healthy = self.transport.is_healthy()
+
     def run(self):
         # type: () -> None
         self.check_health()
@@ -93,31 +121,3 @@ class Monitor(object):
                 "[Monitor] health check negative, downsampling with a factor of %d",
                 self._downsample_factor,
             )
-
-    def check_health(self):
-        # type: () -> None
-        """
-        Perform the actual health checks,
-        currently only checks if the transport is rate-limited.
-        TODO: augment in the future with more checks.
-        """
-        self._healthy = self.transport.is_healthy()
-
-    def is_healthy(self):
-        # type: () -> bool
-        self._ensure_running()
-        return self._healthy
-
-    @property
-    def downsample_factor(self):
-        # type: () -> int
-        self._ensure_running()
-        return self._downsample_factor
-
-    def kill(self):
-        # type: () -> None
-        self._running = False
-
-    def __del__(self):
-        # type: () -> None
-        self.kill()
