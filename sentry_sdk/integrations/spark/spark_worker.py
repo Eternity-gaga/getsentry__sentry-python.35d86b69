@@ -23,14 +23,14 @@ if TYPE_CHECKING:
 
 
 class SparkWorkerIntegration(Integration):
-    identifier = "spark_worker"
+    identifier = 'spark_worker'
 
     @staticmethod
     def setup_once():
-        # type: () -> None
-        import pyspark.daemon as original_daemon
+        """Install the integration by patching the Spark worker main function."""
+        import pyspark.worker
 
-        original_daemon.worker_main = _sentry_worker_main
+        pyspark.worker.main = _sentry_worker_main
 
 
 def _capture_exception(exc_info, hub):
