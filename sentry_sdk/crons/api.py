@@ -29,9 +29,6 @@ def _create_check_in_event(
         "release": options.get("release", None),
     }
 
-    if monitor_config:
-        check_in["monitor_config"] = monitor_config
-
     return check_in
 
 
