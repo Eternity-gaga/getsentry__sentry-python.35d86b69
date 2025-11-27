@@ -122,9 +122,9 @@ def _get_template_frame_from_debug(debug):
         if i < lineno:
             pre_context.append(line)
         elif i > lineno:
-            post_context.append(line)
-        else:
             context_line = line
+        else:
+            post_context.append(line)
 
     return {
         "filename": filename,
