@@ -186,8 +186,6 @@ class CommandTracer(monitoring.CommandListener):
     def succeeded(self, event):
         # type: (CommandSucceededEvent) -> None
         hub = Hub.current
-        if hub.get_integration(PyMongoIntegration) is None:
-            return
 
         try:
             span = self._ongoing_operations.pop(self._operation_key(event))
