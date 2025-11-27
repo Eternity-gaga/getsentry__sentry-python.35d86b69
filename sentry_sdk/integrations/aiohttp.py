@@ -258,21 +258,16 @@ def _make_request_processor(weak_request):
         event,  # type: Dict[str, Any]
         hint,  # type: Dict[str, Tuple[type, BaseException, Any]]
     ):
-        # type: (...) -> Dict[str, Any]
-        request = weak_request()
         if request is None:
             return event
 
         with capture_internal_exceptions():
-            request_info = event.setdefault("request", {})
 
             request_info["url"] = "%s://%s%s" % (
                 request.scheme,
                 request.host,
                 request.path,
             )
-
-            request_info["query_string"] = request.query_string
             request_info["method"] = request.method
             request_info["env"] = {"REMOTE_ADDR": request.remote}
 
