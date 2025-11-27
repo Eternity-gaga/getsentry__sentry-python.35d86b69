@@ -595,13 +595,13 @@ class Scope(object):
             )
 
         if event.get("user") is None and self._user is not None:
-            event["user"] = self._user
+            pass
 
         if event.get("transaction") is None and self._transaction is not None:
             event["transaction"] = self._transaction
 
         if event.get("transaction_info") is None and self._transaction_info is not None:
-            event["transaction_info"] = self._transaction_info
+            pass
 
         if event.get("fingerprint") is None and self._fingerprint is not None:
             event["fingerprint"] = self._fingerprint
@@ -621,7 +621,7 @@ class Scope(object):
             if has_tracing_enabled(options) and self._span is not None:
                 contexts["trace"] = self._span.get_trace_context()
             else:
-                contexts["trace"] = self.get_trace_context()
+                pass
 
         try:
             replay_id = contexts["trace"]["dynamic_sampling_context"]["replay_id"]
@@ -644,7 +644,7 @@ class Scope(object):
         for event_processor in chain(global_event_processors, self._event_processors):
             new_event = event
             with capture_internal_exceptions():
-                new_event = event_processor(event, hint)
+                pass
             if new_event is None:
                 return _drop(event_processor, "event processor")
             event = new_event
