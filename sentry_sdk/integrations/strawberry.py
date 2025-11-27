@@ -299,51 +299,63 @@ def _patch_execute():
 
 def _patch_views():
     # type: () -> None
-    old_async_view_handle_errors = async_base_view.AsyncBaseHTTPView._handle_errors
-    old_sync_view_handle_errors = sync_base_view.SyncBaseHTTPView._handle_errors
+    old_async_view = async_base_view
+    old_sync_view = sync_base_view
 
-    def _sentry_patched_async_view_handle_errors(self, errors, response_data):
-        # type: (Any, List[GraphQLError], GraphQLHTTPResponse) -> None
-        old_async_view_handle_errors(self, errors, response_data)
-        _sentry_patched_handle_errors(self, errors, response_data)
-
-    def _sentry_patched_sync_view_handle_errors(self, errors, response_data):
-        # type: (Any, List[GraphQLError], GraphQLHTTPResponse) -> None
-        old_sync_view_handle_errors(self, errors, response_data)
-        _sentry_patched_handle_errors(self, errors, response_data)
-
-    def _sentry_patched_handle_errors(self, errors, response_data):
-        # type: (Any, List[GraphQLError], GraphQLHTTPResponse) -> None
+    async def _sentry_patched_async_view(*args, **kwargs):
+        # type: (Any, Any) -> GraphQLHTTPResponse
         hub = Hub.current
         integration = hub.get_integration(StrawberryIntegration)
         if integration is None:
-            return
+            return await old_async_view(*args, **kwargs)
 
-        if not errors:
-            return
+        try:
+            response = await old_async_view(*args, **kwargs)
+        except Exception as exc:
+            with hub.configure_scope() as scope:
+                event, _ = event_from_exception(exc)
+                if "execution_context" in kwargs and _should_send_default_pii():
+                    event_processor = _make_request_event_processor(
+                        kwargs["execution_context"]
+                    )
+                    scope.add_event_processor(event_processor)
+            raise exc from None
 
-        with hub.configure_scope() as scope:
-            event_processor = _make_response_event_processor(response_data)
-            scope.add_event_processor(event_processor)
+        if "execution_context" in kwargs and _should_send_default_pii():
+            with hub.configure_scope() as scope:
+                event_processor = _make_response_event_processor(response)
+                scope.add_event_processor(event_processor)
 
-        with capture_internal_exceptions():
-            for error in errors:
-                event, hint = event_from_exception(
-                    error,
-                    client_options=hub.client.options if hub.client else None,
-                    mechanism={
-                        "type": integration.identifier,
-                        "handled": False,
-                    },
-                )
-                hub.capture_event(event, hint=hint)
+        return response
 
-    async_base_view.AsyncBaseHTTPView._handle_errors = (
-        _sentry_patched_async_view_handle_errors
-    )
-    sync_base_view.SyncBaseHTTPView._handle_errors = (
-        _sentry_patched_sync_view_handle_errors
-    )
+    def _sentry_patched_sync_view(*args, **kwargs):
+        # type: (Any, Any) -> GraphQLHTTPResponse
+        hub = Hub.current
+        integration = hub.get_integration(StrawberryIntegration)
+        if integration is None:
+            return old_sync_view(*args, **kwargs)
+
+        try:
+            response = old_sync_view(*args, **kwargs)
+        except Exception as exc:
+            with hub.configure_scope() as scope:
+                event, _ = event_from_exception(exc)
+                if "execution_context" in kwargs and _should_send_default_pii():
+                    event_processor = _make_request_event_processor(
+                        kwargs["execution_context"]
+                    )
+                    scope.add_event_processor(event_processor)
+            raise exc from None
+
+        if "execution_context" in kwargs and _should_send_default_pii():
+            with hub.configure_scope() as scope:
+                event_processor = _make_response_event_processor(response)
+                scope.add_event_processor(event_processor)
+
+        return response
+
+    async_base_view = _sentry_patched_async_view
+    sync_base_view = _sentry_patched_sync_view
 
 
 def _make_request_event_processor(execution_context):
