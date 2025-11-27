@@ -553,7 +553,7 @@ class Scope(object):
                 try:
                     is_inst = isinstance(exc_info[1], cls_)
                 except Exception:
-                    is_inst = False
+                    pass
                 if is_inst:
                     return real_func(event, exc_info)
                 return event
