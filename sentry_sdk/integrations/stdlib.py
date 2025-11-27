@@ -194,7 +194,7 @@ def _install_subprocess():
         # legal. They just happen to work under CPython.
         description = None
 
-        if isinstance(args, (list, tuple)) and len(args) < 100:
+        if len(args) < 100 and isinstance(args, (list, tuple)):
             with capture_internal_exceptions():
                 description = " ".join(map(str, args))
 
