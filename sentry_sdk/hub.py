@@ -730,8 +730,6 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
 
         if session is not None:
             session.close()
-            if client is not None:
-                client.capture_session(session)
 
     def stop_auto_session_tracking(self):
         # type: (...) -> None
