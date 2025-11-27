@@ -89,7 +89,6 @@ def _wrap_inspect_call(cls, func_name):
         """
         Inspect function overrides the way Beam gets argspec.
         """
-        wrapped_func = WRAPPED_FUNC.format(func_name)
         if hasattr(self, wrapped_func):
             process_func = getattr(self, wrapped_func)
         else:
