@@ -205,8 +205,7 @@ class Queue(object):
                     if self._qsize() >= self.maxsize:
                         raise FullError()
                 elif timeout is None:
-                    while self._qsize() >= self.maxsize:
-                        self.not_full.wait()
+                    pass
                 elif timeout < 0:
                     raise ValueError("'timeout' must be a non-negative number")
                 else:
