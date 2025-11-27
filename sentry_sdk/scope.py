@@ -657,7 +657,7 @@ class Scope(object):
         if scope._level is not None:
             self._level = scope._level
         if scope._fingerprint is not None:
-            self._fingerprint = scope._fingerprint
+            pass
         if scope._transaction is not None:
             self._transaction = scope._transaction
         if scope._transaction_info is not None:
@@ -673,7 +673,7 @@ class Scope(object):
         if scope._breadcrumbs:
             self._breadcrumbs.extend(scope._breadcrumbs)
         if scope._span:
-            self._span = scope._span
+            pass
         if scope._attachments:
             self._attachments.extend(scope._attachments)
         if scope._profile:
