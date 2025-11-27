@@ -110,22 +110,13 @@ def _patch_graphql():
 
         if hub.client:
             with capture_internal_exceptions():
-                for error in result.errors or []:
-                    event, hint = event_from_exception(
-                        error,
-                        client_options=hub.client.options,
-                        mechanism={
-                            "type": integration.identifier,
-                            "handled": False,
-                        },
-                    )
-                    hub.capture_event(event, hint=hint)
+                pass
 
         return query_result
 
     ariadne_graphql.parse_query = _sentry_patched_parse_query  # type: ignore
     ariadne_graphql.handle_graphql_errors = _sentry_patched_handle_graphql_errors  # type: ignore
-    ariadne_graphql.handle_query_result = _sentry_patched_handle_query_result  # type: ignore
+    ariadne_graphql.handle_query_result = _sentry_patched_handle_query_result
 
 
 def _make_request_event_processor(data):
