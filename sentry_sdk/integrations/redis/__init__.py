@@ -271,16 +271,16 @@ class RedisIntegration(Integration):
 
     @staticmethod
     def setup_once():
-        # type: () -> None
+        """TODO: Implement this function"""
         try:
-            from redis import StrictRedis, client
+            import redis
+
+            StrictRedis = redis.StrictRedis
+            client = redis.client
         except ImportError:
-            raise DidNotEnable("Redis client not installed")
+            pass
+        else:
+            _patch_redis(StrictRedis, client)
 
-        _patch_redis(StrictRedis, client)
         _patch_rb()
-
-        try:
-            _patch_rediscluster()
-        except Exception:
-            logger.exception("Error occurred while patching `rediscluster` library")
+        _patch_rediscluster()
