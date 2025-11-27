@@ -46,9 +46,65 @@ def request_body_within_bounds(client, content_length):
 
 
 class RequestExtractor(object):
+
+    def is_json(self):
+        # type: () -> bool
+        return _is_json_content_type(self.env().get("CONTENT_TYPE"))
+
+    def files(self):
+        # type: () -> Optional[Dict[str, Any]]
+        raise NotImplementedError()
     def __init__(self, request):
         # type: (Any) -> None
         self.request = request
+
+    def env(self):
+        # type: () -> Dict[str, Any]
+        raise NotImplementedError()
+
+    def parsed_body(self):
+        # type: () -> Optional[Dict[str, Any]]
+        form = self.form()
+        files = self.files()
+        if form or files:
+            data = dict(iteritems(form))
+            for key, _ in iteritems(files):
+                data[key] = AnnotatedValue.removed_because_raw_data()
+
+            return data
+
+        return self.json()
+
+    def size_of_file(self, file):
+        # type: (Any) -> int
+        raise NotImplementedError()
+
+    def raw_data(self):
+        # type: () -> Optional[Union[str, bytes]]
+        raise NotImplementedError()
+
+    def cookies(self):
+        # type: () -> Dict[str, Any]
+        raise NotImplementedError()
+
+    def json(self):
+        # type: () -> Optional[Any]
+        try:
+            if not self.is_json():
+                return None
+
+            raw_data = self.raw_data()
+            if raw_data is None:
+                return None
+
+            if isinstance(raw_data, text_type):
+                return json.loads(raw_data)
+            else:
+                return json.loads(raw_data.decode("utf-8"))
+        except ValueError:
+            pass
+
+        return None
 
     def extract_into_event(self, event):
         # type: (Dict[str, Any]) -> None
@@ -87,64 +143,8 @@ class RequestExtractor(object):
         except ValueError:
             return 0
 
-    def cookies(self):
-        # type: () -> Dict[str, Any]
-        raise NotImplementedError()
-
-    def raw_data(self):
-        # type: () -> Optional[Union[str, bytes]]
-        raise NotImplementedError()
-
     def form(self):
         # type: () -> Optional[Dict[str, Any]]
-        raise NotImplementedError()
-
-    def parsed_body(self):
-        # type: () -> Optional[Dict[str, Any]]
-        form = self.form()
-        files = self.files()
-        if form or files:
-            data = dict(iteritems(form))
-            for key, _ in iteritems(files):
-                data[key] = AnnotatedValue.removed_because_raw_data()
-
-            return data
-
-        return self.json()
-
-    def is_json(self):
-        # type: () -> bool
-        return _is_json_content_type(self.env().get("CONTENT_TYPE"))
-
-    def json(self):
-        # type: () -> Optional[Any]
-        try:
-            if not self.is_json():
-                return None
-
-            raw_data = self.raw_data()
-            if raw_data is None:
-                return None
-
-            if isinstance(raw_data, text_type):
-                return json.loads(raw_data)
-            else:
-                return json.loads(raw_data.decode("utf-8"))
-        except ValueError:
-            pass
-
-        return None
-
-    def files(self):
-        # type: () -> Optional[Dict[str, Any]]
-        raise NotImplementedError()
-
-    def size_of_file(self, file):
-        # type: (Any) -> int
-        raise NotImplementedError()
-
-    def env(self):
-        # type: () -> Dict[str, Any]
         raise NotImplementedError()
 
 
