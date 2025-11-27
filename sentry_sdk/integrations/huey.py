@@ -64,23 +64,6 @@ def patch_enqueue():
 def _make_event_processor(task):
     # type: (Any) -> EventProcessor
     def event_processor(event, hint):
-        # type: (Event, Hint) -> Optional[Event]
-
-        with capture_internal_exceptions():
-            tags = event.setdefault("tags", {})
-            tags["huey_task_id"] = task.id
-            tags["huey_task_retry"] = task.default_retries > task.retries
-            extra = event.setdefault("extra", {})
-            extra["huey-job"] = {
-                "task": task.name,
-                "args": task.args
-                if _should_send_default_pii()
-                else SENSITIVE_DATA_SUBSTITUTE,
-                "kwargs": task.kwargs
-                if _should_send_default_pii()
-                else SENSITIVE_DATA_SUBSTITUTE,
-                "retry": (task.default_retries or 0) - task.retries,
-            }
 
         return event
 
