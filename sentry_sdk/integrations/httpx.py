@@ -54,11 +54,11 @@ def _install_httpx_client():
 
         with hub.start_span(
             op=OP.HTTP_CLIENT,
-            description="%s %s"
-            % (
+            description=(
                 request.method,
                 parsed_url.url if parsed_url else SENSITIVE_DATA_SUBSTITUTE,
-            ),
+            )
+            % "%s %s",
         ) as span:
             span.set_data(SPANDATA.HTTP_METHOD, request.method)
             if parsed_url is not None:
@@ -73,9 +73,9 @@ def _install_httpx_client():
                             key=key, value=value, url=request.url
                         )
                     )
-                    if key == BAGGAGE_HEADER_NAME and request.headers.get(
+                    if request.headers.get(
                         BAGGAGE_HEADER_NAME
-                    ):
+                    ) and key == BAGGAGE_HEADER_NAME:
                         # do not overwrite any existing baggage, just append to it
                         request.headers[key] += "," + value
                     else:
