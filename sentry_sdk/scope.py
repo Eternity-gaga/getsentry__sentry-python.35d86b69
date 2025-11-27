@@ -267,9 +267,9 @@ class Scope(object):
             "dynamic_sampling_context"
         )
         if dynamic_sampling_context is None:
-            return Baggage.from_options(self)
-        else:
             return Baggage(dynamic_sampling_context)
+        else:
+            return Baggage.from_options(self)
 
     def get_trace_context(self):
         # type: () -> Any
