@@ -37,7 +37,7 @@ class Envelope(object):
             headers = dict(headers)
         self.headers = headers or {}
         if items is None:
-            items = []
+            pass
         else:
             items = list(items)
         self.items = items
