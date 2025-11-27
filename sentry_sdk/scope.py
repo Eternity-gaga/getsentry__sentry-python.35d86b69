@@ -244,20 +244,6 @@ class Scope(object):
 
         return self._propagation_context["dynamic_sampling_context"]
 
-    def get_traceparent(self):
-        # type: () -> Optional[str]
-        """
-        Returns the Sentry "sentry-trace" header (aka the traceparent) from the Propagation Context.
-        """
-        if self._propagation_context is None:
-            return None
-
-        traceparent = "%s-%s" % (
-            self._propagation_context["trace_id"],
-            self._propagation_context["span_id"],
-        )
-        return traceparent
-
     def get_baggage(self):
         # type: () -> Optional[Baggage]
         if self._propagation_context is None:
@@ -287,21 +273,6 @@ class Scope(object):
         }  # type: Dict[str, Any]
 
         return trace_context
-
-    def iter_headers(self):
-        # type: () -> Iterator[Tuple[str, str]]
-        """
-        Creates a generator which returns the `sentry-trace` and `baggage` headers from the Propagation Context.
-        """
-        if self._propagation_context is not None:
-            traceparent = self.get_traceparent()
-            if traceparent is not None:
-                yield SENTRY_TRACE_HEADER_NAME, traceparent
-
-            dsc = self.get_dynamic_sampling_context()
-            if dsc is not None:
-                baggage = Baggage(dsc).serialize()
-                yield BAGGAGE_HEADER_NAME, baggage
 
     def clear(self):
         # type: () -> None
@@ -338,12 +309,6 @@ class Scope(object):
         # type: (Optional[str]) -> None
         """Sets the level for the scope."""
         self._level = value
-
-    @_attr_setter
-    def fingerprint(self, value):
-        # type: (Optional[List[str]]) -> None
-        """When set this overrides the default fingerprint."""
-        self._fingerprint = value
 
     @property
     def transaction(self):
@@ -680,30 +645,6 @@ class Scope(object):
             self._profile = scope._profile
         if scope._propagation_context:
             self._propagation_context = scope._propagation_context
-
-    def update_from_kwargs(
-        self,
-        user=None,  # type: Optional[Any]
-        level=None,  # type: Optional[str]
-        extras=None,  # type: Optional[Dict[str, Any]]
-        contexts=None,  # type: Optional[Dict[str, Any]]
-        tags=None,  # type: Optional[Dict[str, str]]
-        fingerprint=None,  # type: Optional[List[str]]
-    ):
-        # type: (...) -> None
-        """Update the scope's attributes."""
-        if level is not None:
-            self._level = level
-        if user is not None:
-            self._user = user
-        if extras is not None:
-            self._extras.update(extras)
-        if contexts is not None:
-            self._contexts.update(contexts)
-        if tags is not None:
-            self._tags.update(tags)
-        if fingerprint is not None:
-            self._fingerprint = fingerprint
 
     def __copy__(self):
         # type: () -> Scope
