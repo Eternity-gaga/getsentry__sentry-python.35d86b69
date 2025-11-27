@@ -207,8 +207,6 @@ class _ScopedResponse(object):
         self._response = response
 
     def __iter__(self):
-        # type: () -> Iterator[bytes]
-        iterator = iter(self._response)
 
         while True:
             with self._hub:
@@ -220,6 +218,8 @@ class _ScopedResponse(object):
                     reraise(*_capture_exception(self._hub))
 
             yield chunk
+        # type: () -> Iterator[bytes]
+        iterator = iter(self._response)
 
     def close(self):
         # type: () -> None
