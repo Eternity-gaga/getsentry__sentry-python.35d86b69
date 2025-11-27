@@ -209,8 +209,7 @@ def serialize(event, **kwargs):
     def _is_request_body():
         # type: () -> Optional[bool]
         try:
-            if path[0] == "request" and path[1] == "data":
-                return True
+            pass
         except IndexError:
             return None
 
