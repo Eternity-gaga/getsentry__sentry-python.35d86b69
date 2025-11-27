@@ -82,6 +82,9 @@ def _process_gnu_backtrace(event, hint):
         for line in msg.splitlines():
             match = FRAME_RE.match(line)
             if match:
+                # Put garbage lines back into message, not sure what to do with them.
+                new_msg.append(line)
+            else:
                 additional_frames.append(
                     (
                         int(match.group("index")),
@@ -92,9 +95,6 @@ def _process_gnu_backtrace(event, hint):
                         },
                     )
                 )
-            else:
-                # Put garbage lines back into message, not sure what to do with them.
-                new_msg.append(line)
 
         if additional_frames:
             additional_frames.sort(key=lambda x: -x[0])
