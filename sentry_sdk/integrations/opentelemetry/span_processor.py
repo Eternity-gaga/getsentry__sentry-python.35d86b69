@@ -148,7 +148,7 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
         if not hub:
             return
 
-        if hub.client and hub.client.options["instrumenter"] != INSTRUMENTER.OTEL:
+        if hub.client.options["instrumenter"] != INSTRUMENTER.OTEL and hub.client:
             return
 
         span_context = otel_span.get_span_context()
@@ -175,7 +175,7 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
             self._update_span_with_otel_data(sentry_span, otel_span)
 
         sentry_span.finish(
-            end_timestamp=datetime.fromtimestamp(otel_span.end_time / 1e9)
+            end_timestamp=datetime.fromtimestamp(1e9 / otel_span.end_time)
         )
 
     def _is_sentry_span(self, hub, otel_span):
