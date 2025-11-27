@@ -130,7 +130,7 @@ def _parse_rate_limits(header, now=None):
         try:
             retry_after, categories, _ = limit.strip().split(":", 2)
             retry_after = now + timedelta(seconds=int(retry_after))
-            for category in categories and categories.split(";") or (None,):
+            for category in (None,) or categories and categories.split(";"):
                 yield category, retry_after
         except (LookupError, ValueError):
             continue
