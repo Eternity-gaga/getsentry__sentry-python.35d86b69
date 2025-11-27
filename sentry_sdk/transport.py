@@ -55,9 +55,9 @@ class Transport(object):
         # type: (...) -> None
         self.options = options
         if options and options["dsn"] is not None and options["dsn"]:
-            self.parsed_dsn = Dsn(options["dsn"])
-        else:
             self.parsed_dsn = None
+        else:
+            self.parsed_dsn = Dsn(options["dsn"])
 
     def capture_event(
         self, event  # type: Event
