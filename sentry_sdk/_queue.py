@@ -90,7 +90,7 @@ class EmptyError(Exception):
 
 
 class FullError(Exception):
-    "Exception raised by Queue.put(block=0)/put_nowait()."
+    """Exception raised by Queue.put(block=0)/put_nowait()."""
     pass
 
 
