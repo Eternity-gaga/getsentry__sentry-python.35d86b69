@@ -197,19 +197,11 @@ def _make_request_event_processor(app, request, integration):
 
 
 def _capture_exception(sender, exception, **kwargs):
-    # type: (Flask, Union[ValueError, BaseException], **Any) -> None
-    hub = Hub.current
     if hub.get_integration(FlaskIntegration) is None:
         return
 
     # If an integration is there, a client has to be there.
     client = hub.client  # type: Any
-
-    event, hint = event_from_exception(
-        exception,
-        client_options=client.options,
-        mechanism={"type": "flask", "handled": False},
-    )
 
     hub.capture_event(event, hint=hint)
 
