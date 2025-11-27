@@ -933,12 +933,6 @@ def exceptions_from_error_tuple(
 
     else:
         exceptions = []
-        for exc_type, exc_value, tb in walk_exception_chain(exc_info):
-            exceptions.append(
-                single_exception_from_error_tuple(
-                    exc_type, exc_value, tb, client_options, mechanism
-                )
-            )
 
     exceptions.reverse()
 
