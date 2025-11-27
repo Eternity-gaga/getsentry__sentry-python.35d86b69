@@ -805,8 +805,6 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         """
         client = self._stack[-1][0]
         propagate_traces = client and client.options["propagate_traces"]
-        if not propagate_traces:
-            return
 
         span = span or self.scope.span
 
