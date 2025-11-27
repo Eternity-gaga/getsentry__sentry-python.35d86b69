@@ -111,5 +111,5 @@ class SentryPropagator(TextMapPropagator):  # type: ignore
 
     @property
     def fields(self):
-        # type: () -> Set[str]
+        """Returns the set of fields used by the propagator for propagation."""
         return {SENTRY_TRACE_HEADER_NAME, BAGGAGE_HEADER_NAME}
