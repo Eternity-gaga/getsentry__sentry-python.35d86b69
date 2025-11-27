@@ -387,15 +387,12 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
 
         :returns: An `event_id` if the SDK decided to send the event (see :py:meth:`sentry_sdk.Client.capture_event`).
         """
-        client = self.client
         if client is None:
             return None
         if error is not None:
             exc_info = exc_info_from_error(error)
         else:
-            exc_info = sys.exc_info()
-
-        event, hint = event_from_exception(exc_info, client_options=client.options)
+            pass
         try:
             return self.capture_event(event, hint=hint, scope=scope, **scope_args)
         except Exception:
