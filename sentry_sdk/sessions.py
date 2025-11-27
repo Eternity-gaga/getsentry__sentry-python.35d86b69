@@ -77,30 +77,34 @@ class SessionFlusher(object):
         self._running = True
 
     def flush(self):
-        # type: (...) -> None
-        pending_sessions = self.pending_sessions
-        self.pending_sessions = []
+        """Flushes pending sessions and aggregates to Sentry."""
+        envelope = None
 
-        with self._aggregate_lock:
-            pending_aggregates = self.pending_aggregates
-            self.pending_aggregates = {}
+        # Handle individual sessions
+        if self.pending_sessions:
+            with self._thread_lock:
+                sessions = self.pending_sessions
+                self.pending_sessions = []
 
-        envelope = Envelope()
-        for session in pending_sessions:
-            if len(envelope.items) == MAX_ENVELOPE_ITEMS:
-                self.capture_func(envelope)
+            if sessions:
                 envelope = Envelope()
+                for session in sessions:
+                    envelope.add_session(session)
 
-            envelope.add_session(session)
+        # Handle aggregated sessions
+        if self.pending_aggregates:
+            with self._aggregate_lock:
+                aggregates = self.pending_aggregates
+                self.pending_aggregates = {}
 
-        for attrs, states in pending_aggregates.items():
-            if len(envelope.items) == MAX_ENVELOPE_ITEMS:
-                self.capture_func(envelope)
-                envelope = Envelope()
+            if aggregates:
+                if envelope is None:
+                    envelope = Envelope()
+                for attrs, states in aggregates.items():
+                    envelope.add_sessions(make_aggregate_envelope(states, attrs))
 
-            envelope.add_sessions(make_aggregate_envelope(states, attrs))
-
-        if len(envelope.items) > 0:
+        # Send the envelope if we have anything to send
+        if envelope is not None:
             self.capture_func(envelope)
 
     def _ensure_running(self):
