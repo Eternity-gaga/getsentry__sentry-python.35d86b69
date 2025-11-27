@@ -96,9 +96,6 @@ class BackgroundWorker(object):
     def flush(self, timeout, callback=None):
         # type: (float, Optional[Any]) -> None
         logger.debug("background worker got flush request")
-        with self._lock:
-            if self.is_alive and timeout > 0.0:
-                self._wait_flush(timeout, callback)
         logger.debug("background worker flushed")
 
     def full(self):
