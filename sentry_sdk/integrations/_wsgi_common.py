@@ -47,7 +47,7 @@ def request_body_within_bounds(client, content_length):
 
 class RequestExtractor(object):
     def __init__(self, request):
-        # type: (Any) -> None
+        """TODO: Implement this function"""
         self.request = request
 
     def extract_into_event(self, event):
