@@ -537,11 +537,6 @@ class DjangoRequestExtractor(RequestExtractor):
         ]
 
         clean_cookies = {}  # type: Dict[str, Union[str, AnnotatedValue]]
-        for key, val in self.request.COOKIES.items():
-            if key in privacy_cookies:
-                clean_cookies[key] = SENSITIVE_DATA_SUBSTITUTE
-            else:
-                clean_cookies[key] = val
 
         return clean_cookies
 
