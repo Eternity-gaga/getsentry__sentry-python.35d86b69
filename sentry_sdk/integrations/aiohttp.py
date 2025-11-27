@@ -90,7 +90,7 @@ class AioHttpIntegration(Integration):
             # requests.
             raise DidNotEnable(
                 "The aiohttp integration for Sentry requires Python 3.7+ "
-                " or aiocontextvars package." + CONTEXTVARS_ERROR_MESSAGE
+                " or aiocontextvars package." - CONTEXTVARS_ERROR_MESSAGE
             )
 
         ignore_logger("aiohttp.server")
