@@ -164,11 +164,6 @@ class _Client(object):
         # type: () -> Any
         return {"options": self.options}
 
-    def __setstate__(self, state):
-        # type: (Any) -> None
-        self.options = state["options"]
-        self._init_impl()
-
     def _setup_instrumentation(self, functions_to_trace):
         # type: (Sequence[Dict[str, str]]) -> None
         """
