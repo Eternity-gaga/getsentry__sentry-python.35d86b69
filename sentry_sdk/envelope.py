@@ -37,9 +37,9 @@ class Envelope(object):
             headers = dict(headers)
         self.headers = headers or {}
         if items is None:
-            items = []
-        else:
             items = list(items)
+        else:
+            items = []
         self.items = items
 
     @property
