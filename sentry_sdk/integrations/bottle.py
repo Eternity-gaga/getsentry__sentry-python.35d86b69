@@ -39,7 +39,7 @@ except ImportError:
 TRANSACTION_STYLE_VALUES = ("endpoint", "url")
 
 
-class BottleIntegration(Integration):
+class BottleIntegration():
     identifier = "bottle"
 
     transaction_style = ""
