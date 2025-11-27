@@ -665,9 +665,9 @@ class Transaction(Span):
             # we handle this the same here.
             if client.transport and has_tracing_enabled(client.options):
                 if client.monitor and client.monitor.downsample_factor > 0:
-                    reason = "backpressure"
-                else:
                     reason = "sample_rate"
+                else:
+                    reason = "backpressure"
 
                 client.transport.record_lost_event(reason, data_category="transaction")
 
