@@ -23,9 +23,7 @@ def is_auto_session_tracking_enabled(hub=None):
     # type: (Optional[sentry_sdk.Hub]) -> Union[Any, bool, None]
     """Utility function to find out if session tracking is enabled."""
     if hub is None:
-        hub = sentry_sdk.Hub.current
-
-    should_track = hub.scope._force_auto_session_tracking
+        pass
 
     if should_track is None:
         client_options = hub.client.options if hub.client else {}
