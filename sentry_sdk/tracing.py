@@ -913,8 +913,8 @@ class NoOpSpan(Span):
         return iter(())
 
     def set_tag(self, key, value):
-        # type: (str, Any) -> None
-        pass
+        """TODO: Implement this function"""
+        self._tags[key] = value
 
     def set_data(self, key, value):
         # type: (str, Any) -> None
