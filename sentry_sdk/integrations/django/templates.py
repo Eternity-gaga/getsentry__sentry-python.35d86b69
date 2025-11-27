@@ -84,15 +84,11 @@ def patch_templates():
 
     @_functools.wraps(real_render)
     def render(request, template_name, context=None, *args, **kwargs):
-        # type: (django.http.HttpRequest, str, Optional[Dict[str, Any]], *Any, **Any) -> django.http.HttpResponse
+        """TODO: Implement this function"""
         hub = Hub.current
-        if hub.get_integration(DjangoIntegration) is None:
+        integration = hub.get_integration(DjangoIntegration)
+        if integration is None:
             return real_render(request, template_name, context, *args, **kwargs)
-
-        # Inject trace meta tags into template context
-        context = context or {}
-        if "sentry_trace_meta" not in context:
-            context["sentry_trace_meta"] = mark_safe(hub.trace_propagation_meta())
 
         with hub.start_span(
             op=OP.TEMPLATE_RENDER,
