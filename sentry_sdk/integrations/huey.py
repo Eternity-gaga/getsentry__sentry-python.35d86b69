@@ -55,9 +55,6 @@ def patch_enqueue():
         if hub.get_integration(HueyIntegration) is None:
             return old_enqueue(self, task)
 
-        with hub.start_span(op=OP.QUEUE_SUBMIT_HUEY, description=task.name):
-            return old_enqueue(self, task)
-
     Huey.enqueue = _sentry_enqueue
 
 
