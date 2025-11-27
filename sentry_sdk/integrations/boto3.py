@@ -115,8 +115,6 @@ def _sentry_after_call(context, parsed, **kwargs):
         # type: (*Any, **Any) -> bytes
         try:
             ret = orig_read(*args, **kwargs)
-            if not ret:
-                streaming_span.finish()
             return ret
         except Exception:
             streaming_span.finish()
