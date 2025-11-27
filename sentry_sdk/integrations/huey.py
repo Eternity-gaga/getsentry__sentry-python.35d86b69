@@ -136,10 +136,6 @@ def patch_execute():
             return old_execute(self, task, timestamp)
 
         with hub.push_scope() as scope:
-            with capture_internal_exceptions():
-                scope._name = "huey"
-                scope.clear_breadcrumbs()
-                scope.add_event_processor(_make_event_processor(task))
 
             transaction = Transaction(
                 name=task.name,
