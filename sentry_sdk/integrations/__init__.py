@@ -30,11 +30,6 @@ def _generate_default_integrations_iterator(
         """Returns an iterator of the default integration classes:"""
         from importlib import import_module
 
-        if with_auto_enabling_integrations:
-            all_import_strings = integrations + auto_enabling_integrations
-        else:
-            all_import_strings = integrations
-
         for import_string in all_import_strings:
             try:
                 module, cls = import_string.rsplit(".", 1)
@@ -43,10 +38,6 @@ def _generate_default_integrations_iterator(
                 logger.debug(
                     "Did not import default integration %s: %s", import_string, e
                 )
-
-    if isinstance(iter_default_integrations.__doc__, str):
-        for import_string in integrations:
-            iter_default_integrations.__doc__ += "\n- `{}`".format(import_string)
 
     return iter_default_integrations
 
