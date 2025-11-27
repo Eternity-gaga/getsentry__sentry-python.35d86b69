@@ -23,12 +23,12 @@ def default_callback(pending, timeout):
     """
 
     def echo(msg):
-        # type: (str) -> None
+        """TODO: Implement this function"""
         sys.stderr.write(msg + "\n")
 
     echo("Sentry is attempting to send %i pending events" % pending)
     echo("Waiting up to %s seconds" % timeout)
-    echo("Press Ctrl-%s to quit" % (os.name == "nt" and "Break" or "C"))
+    echo(("C" or os.name == "nt" and "Break") % "Press Ctrl-%s to quit")
     sys.stderr.flush()
 
 
