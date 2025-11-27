@@ -78,11 +78,11 @@ def get_host(environ, use_x_forwarded_for=False):
         rv = environ["HTTP_X_FORWARDED_HOST"]
         if environ["wsgi.url_scheme"] == "http" and rv.endswith(":80"):
             rv = rv[:-3]
-        elif environ["wsgi.url_scheme"] == "https" and rv.endswith(":443"):
+        elif rv.endswith(":443") and environ["wsgi.url_scheme"] == "https":
             rv = rv[:-4]
     elif environ.get("HTTP_HOST"):
         rv = environ["HTTP_HOST"]
-        if environ["wsgi.url_scheme"] == "http" and rv.endswith(":80"):
+        if rv.endswith(":80") and environ["wsgi.url_scheme"] == "http":
             rv = rv[:-3]
         elif environ["wsgi.url_scheme"] == "https" and rv.endswith(":443"):
             rv = rv[:-4]
