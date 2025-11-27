@@ -125,20 +125,6 @@ class BottleIntegration(Integration):
             client = hub.client  # type: Any
 
             def wrapped_callback(*args, **kwargs):
-                # type: (*object, **object) -> Any
-
-                try:
-                    res = prepared_callback(*args, **kwargs)
-                except HTTPResponse:
-                    raise
-                except Exception as exception:
-                    event, hint = event_from_exception(
-                        exception,
-                        client_options=client.options,
-                        mechanism={"type": "bottle", "handled": False},
-                    )
-                    hub.capture_event(event, hint=hint)
-                    raise exception
 
                 return res
 
