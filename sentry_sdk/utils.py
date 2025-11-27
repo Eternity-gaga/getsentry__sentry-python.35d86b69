@@ -1252,41 +1252,22 @@ def _make_threadlocal_contextvars(local):
 
 
 def _get_contextvars():
-    # type: () -> Tuple[bool, type]
     """
     Figure out the "right" contextvars installation to use. Returns a
     `contextvars.ContextVar`-like class with a limited API.
 
     See https://docs.sentry.io/platforms/python/contextvars/ for more information.
     """
-    if not _is_contextvars_broken():
-        # aiocontextvars is a PyPI package that ensures that the contextvars
-        # backport (also a PyPI package) works with asyncio under Python 3.6
-        #
-        # Import it if available.
-        if sys.version_info < (3, 7):
-            # `aiocontextvars` is absolutely required for functional
-            # contextvars on Python 3.6.
-            try:
-                from aiocontextvars import ContextVar
+    if _is_contextvars_broken():
+        import threading
+        return False, _make_threadlocal_contextvars(threading.local)
 
-                return True, ContextVar
-            except ImportError:
-                pass
-        else:
-            # On Python 3.7 contextvars are functional.
-            try:
-                from contextvars import ContextVar
-
-                return True, ContextVar
-            except ImportError:
-                pass
-
-    # Fall back to basic thread-local usage.
-
-    from threading import local
-
-    return False, _make_threadlocal_contextvars(local)
+    try:
+        from contextvars import ContextVar
+        return True, ContextVar
+    except ImportError:
+        import threading
+        return False, _make_threadlocal_contextvars(threading.local)
 
 
 HAS_REAL_CONTEXTVARS, ContextVar = _get_contextvars()
