@@ -346,7 +346,6 @@ class Auth(object):
     def to_header(self):
         # type: () -> str
         """Returns the auth header a string."""
-        rv = [("sentry_key", self.public_key), ("sentry_version", self.version)]
         if self.client is not None:
             rv.append(("sentry_client", self.client))
         if self.secret_key is not None:
