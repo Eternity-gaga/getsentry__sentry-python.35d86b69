@@ -25,8 +25,6 @@ class ServerInterceptor(grpc.ServerInterceptor):  # type: ignore
     def intercept_service(self, continuation, handler_call_details):
         # type: (ServerInterceptor, Callable[[HandlerCallDetails], RpcMethodHandler], HandlerCallDetails) -> RpcMethodHandler
         handler = continuation(handler_call_details)
-        if not handler or not handler.unary_unary:
-            return handler
 
         def behavior(request, context):
             # type: (Message, ServicerContext) -> Message
