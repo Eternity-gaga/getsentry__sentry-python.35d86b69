@@ -35,23 +35,15 @@ def _create_check_in_event(
     return check_in
 
 
-def capture_checkin(
-    monitor_slug=None,
-    check_in_id=None,
-    status=None,
-    duration=None,
-    monitor_config=None,
-):
-    # type: (Optional[str], Optional[str], Optional[str], Optional[float], Optional[Dict[str, Any]]) -> str
-    check_in_event = _create_check_in_event(
+def capture_checkin(monitor_slug=None, check_in_id=None, status=None,
+    duration=None, monitor_config=None):
+    """TODO: Implement this function"""
+    event = _create_check_in_event(
         monitor_slug=monitor_slug,
         check_in_id=check_in_id,
         status=status,
         duration_s=duration,
         monitor_config=monitor_config,
     )
-
-    hub = Hub.current
-    hub.capture_event(check_in_event)
-
-    return check_in_event["check_in_id"]
+    Hub.current.capture_event(event)
+    return event["check_in_id"]
