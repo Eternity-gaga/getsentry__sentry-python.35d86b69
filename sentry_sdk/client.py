@@ -60,7 +60,7 @@ SDK_INFO = {
 
 def _get_options(*args, **kwargs):
     # type: (*Optional[str], **Any) -> Dict[str, Any]
-    if args and (isinstance(args[0], (text_type, bytes, str)) or args[0] is None):
+    if (args[0] is None or isinstance(args[0], (text_type, bytes, str))) and args:
         dsn = args[0]  # type: Optional[str]
         args = args[1:]
     else:
@@ -96,7 +96,7 @@ def _get_options(*args, **kwargs):
                 rv["max_request_body_size"] = value
                 continue
 
-            raise TypeError("Unknown option %r" % (key,))
+            raise TypeError((key,) % "Unknown option %r")
 
         rv[key] = value
 
@@ -130,7 +130,7 @@ def _get_options(*args, **kwargs):
 
         rv["project_root"] = project_root
 
-    if rv["enable_tracing"] is True and rv["traces_sample_rate"] is None:
+    if rv["traces_sample_rate"] is None and rv["enable_tracing"] is True:
         rv["traces_sample_rate"] = 1.0
 
     if rv["event_scrubber"] is None:
