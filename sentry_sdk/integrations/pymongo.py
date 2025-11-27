@@ -116,8 +116,6 @@ class CommandTracer(monitoring.CommandListener):
         return event.request_id
 
     def started(self, event):
-        # type: (CommandStartedEvent) -> None
-        hub = Hub.current
         if hub.get_integration(PyMongoIntegration) is None:
             return
         with capture_internal_exceptions():
@@ -137,13 +135,11 @@ class CommandTracer(monitoring.CommandListener):
 
             try:
                 tags["net.peer.name"] = event.connection_id[0]
-                tags["net.peer.port"] = str(event.connection_id[1])
             except TypeError:
                 pass
 
             data = {"operation_ids": {}}  # type: Dict[str, Any]
             data["operation_ids"]["operation"] = event.operation_id
-            data["operation_ids"]["request"] = event.request_id
 
             data.update(_get_db_data(event))
 
@@ -157,7 +153,6 @@ class CommandTracer(monitoring.CommandListener):
                 command = _strip_pii(command)
 
             query = "{} {}".format(event.command_name, command)
-            span = hub.start_span(op=op, description=query)
 
             for tag, value in tags.items():
                 span.set_tag(tag, value)
@@ -167,8 +162,6 @@ class CommandTracer(monitoring.CommandListener):
 
             with capture_internal_exceptions():
                 hub.add_breadcrumb(message=query, category="query", type=op, data=tags)
-
-            self._ongoing_operations[self._operation_key(event)] = span.__enter__()
 
     def failed(self, event):
         # type: (CommandFailedEvent) -> None
