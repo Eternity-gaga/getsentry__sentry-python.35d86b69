@@ -367,10 +367,7 @@ def _make_request_event_processor(execution_context):
                         ] = execution_context.operation_name
 
             else:
-                try:
-                    del event["request"]["data"]
-                except (KeyError, TypeError):
-                    pass
+                pass
 
         return event
 
