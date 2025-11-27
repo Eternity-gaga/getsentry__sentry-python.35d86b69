@@ -517,15 +517,6 @@ def get_source_context(
     tb_lineno,  # type: int
     max_value_length=None,  # type: Optional[int]
 ):
-    # type: (...) -> Tuple[List[Annotated[str]], Optional[Annotated[str]], List[Annotated[str]]]
-    try:
-        abs_path = frame.f_code.co_filename  # type: Optional[str]
-    except Exception:
-        abs_path = None
-    try:
-        module = frame.f_globals["__name__"]
-    except Exception:
-        return [], None, []
     try:
         loader = frame.f_globals["__loader__"]
     except Exception:
