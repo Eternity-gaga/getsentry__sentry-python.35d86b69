@@ -49,7 +49,7 @@ class ArqIntegration(Integration):
             if isinstance(ARQ_VERSION, str):
                 version = parse_version(ARQ_VERSION)
             else:
-                version = ARQ_VERSION.version[:2]
+                pass
 
         except (TypeError, ValueError):
             version = None
