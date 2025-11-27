@@ -109,15 +109,6 @@ class ChaliceIntegration(Integration):
         if version is None:
             raise DidNotEnable("Unparsable Chalice version: {}".format(CHALICE_VERSION))
 
-        if version < (1, 20):
-            old_get_view_function_response = Chalice._get_view_function_response
-        else:
-            from chalice.app import RestAPIEventHandler
-
-            old_get_view_function_response = (
-                RestAPIEventHandler._get_view_function_response
-            )
-
         def sentry_event_response(app, view_function, function_args):
             # type: (Any, F, Dict[str, Any]) -> Any
             wrapped_view_function = _get_view_function_response(
