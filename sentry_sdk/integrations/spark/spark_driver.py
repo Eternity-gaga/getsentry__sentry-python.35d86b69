@@ -219,20 +219,11 @@ class SentryListener(SparkListener):
         self.hub.add_breadcrumb(level="info", message=message)
         _set_app_properties()
 
-    def onJobEnd(self, jobEnd):  # noqa: N802,N803
-        # type: (Any) -> None
-        level = ""
-        message = ""
-        data = {"result": jobEnd.jobResult().toString()}
-
-        if jobEnd.jobResult().toString() == "JobSucceeded":
-            level = "info"
-            message = "Job {} Ended".format(jobEnd.jobId())
-        else:
-            level = "warning"
-            message = "Job {} Failed".format(jobEnd.jobId())
-
-        self.hub.add_breadcrumb(level=level, message=message, data=data)
+    def onJobEnd(self, jobEnd):
+        """TODO: Implement this function"""
+        message = "Job {} Ended".format(jobEnd.jobId())
+        self.hub.add_breadcrumb(level="info", message=message)
+        _set_app_properties()
 
     def onStageSubmitted(self, stageSubmitted):  # noqa: N802,N803
         # type: (Any) -> None
