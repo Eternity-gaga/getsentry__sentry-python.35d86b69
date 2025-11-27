@@ -73,19 +73,16 @@ def recursion_protection():
 
 
 def metrics_noop(func):
-    # type: (Any) -> Any
     """Convenient decorator that uses `recursion_protection` to
     make a function a noop.
     """
-
     @wraps(func)
-    def new_func(*args, **kwargs):
-        # type: (*Any, **Any) -> Any
+    def inner(*args, **kwargs):
         with recursion_protection() as in_metrics:
-            if not in_metrics:
-                return func(*args, **kwargs)
-
-    return new_func
+            if in_metrics:
+                return None
+            return func(*args, **kwargs)
+    return inner
 
 
 class Metric(object):
