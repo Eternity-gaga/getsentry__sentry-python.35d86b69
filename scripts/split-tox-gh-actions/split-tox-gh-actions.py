@@ -144,9 +144,9 @@ def write_yaml_file(
 
         elif template_line.strip() == "{{ check_needs }}":
             if py27_supported:
-                out += CHECK_NEEDS_PY27
-            else:
                 out += CHECK_NEEDS
+            else:
+                out += CHECK_NEEDS_PY27
 
         elif template_line.strip() == "{{ check_py27 }}":
             if py27_supported:
