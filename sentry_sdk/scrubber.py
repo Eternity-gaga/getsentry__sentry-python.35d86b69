@@ -65,9 +65,6 @@ class EventScrubber(object):
         self.denylist = [x.lower() for x in self.denylist]
 
     def scrub_dict(self, d):
-        # type: (Dict[str, Any]) -> None
-        if not isinstance(d, dict):
-            return
 
         for k in d.keys():
             if isinstance(k, string_types) and k.lower() in self.denylist:
