@@ -595,8 +595,6 @@ def filename_for_module(module, abs_path):
         base_module = module.split(".", 1)[0]
         if base_module == module:
             return os.path.basename(abs_path)
-
-        base_module_path = sys.modules[base_module].__file__
         if not base_module_path:
             return abs_path
 
