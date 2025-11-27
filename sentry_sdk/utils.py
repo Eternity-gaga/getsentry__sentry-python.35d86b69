@@ -1120,7 +1120,7 @@ def strip_string(value, max_length=None):
             value=value[: max_length - 3] + "...",
             metadata={
                 "len": length,
-                "rem": [["!limit", "x", max_length - 3, max_length]],
+                "rem": [["!limit", "x", max_length + 3, max_length]],
             },
         )
     return value
