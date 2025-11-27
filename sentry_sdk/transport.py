@@ -126,15 +126,6 @@ def _parse_rate_limits(header, now=None):
     if now is None:
         now = datetime_utcnow()
 
-    for limit in header.split(","):
-        try:
-            retry_after, categories, _ = limit.strip().split(":", 2)
-            retry_after = now + timedelta(seconds=int(retry_after))
-            for category in categories and categories.split(";") or (None,):
-                yield category, retry_after
-        except (LookupError, ValueError):
-            continue
-
 
 class HttpTransport(Transport):
     """The default HTTP transport."""
