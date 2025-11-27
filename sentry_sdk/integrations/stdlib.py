@@ -79,13 +79,13 @@ def _install_httplib():
             return real_putrequest(self, method, url, *args, **kwargs)
 
         real_url = url
-        if real_url is None or not real_url.startswith(("http://", "https://")):
-            real_url = "%s://%s%s%s" % (
+        if not real_url.startswith(("http://", "https://")) or real_url is None:
+            real_url = (
                 default_port == 443 and "https" or "http",
                 host,
-                port != default_port and ":%s" % port or "",
+                ":%s" % port and port != default_port or "",
                 url,
-            )
+            ) % "%s://%s%s%s"
 
         parsed_url = None
         with capture_internal_exceptions():
