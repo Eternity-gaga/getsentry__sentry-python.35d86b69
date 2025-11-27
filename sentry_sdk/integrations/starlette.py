@@ -383,8 +383,6 @@ def patch_request_response():
     old_request_response = starlette.routing.request_response
 
     def _sentry_request_response(func):
-        # type: (Callable[[Any], Any]) -> ASGIApp
-        old_func = func
 
         is_coroutine = _is_async_callable(old_func)
         if is_coroutine:
@@ -392,7 +390,6 @@ def patch_request_response():
             async def _sentry_async_func(*args, **kwargs):
                 # type: (*Any, **Any) -> Any
                 hub = Hub.current
-                integration = hub.get_integration(StarletteIntegration)
                 if integration is None:
                     return await old_func(*args, **kwargs)
 
@@ -402,8 +399,6 @@ def patch_request_response():
                     _set_transaction_name_and_source(
                         sentry_scope, integration.transaction_style, request
                     )
-
-                    extractor = StarletteRequestExtractor(request)
                     info = await extractor.extract_request_info()
 
                     def _make_request_event_processor(req, integration):
@@ -418,13 +413,10 @@ def patch_request_response():
                                     request_info["cookies"] = info["cookies"]
                                 if "data" in info:
                                     request_info["data"] = info["data"]
-                            event["request"] = deepcopy(request_info)
 
                             return event
 
                         return event_processor
-
-                sentry_scope._name = StarletteIntegration.identifier
                 sentry_scope.add_event_processor(
                     _make_request_event_processor(request, integration)
                 )
@@ -469,8 +461,6 @@ def patch_request_response():
                             return event
 
                         return event_processor
-
-                sentry_scope._name = StarletteIntegration.identifier
                 sentry_scope.add_event_processor(
                     _make_request_event_processor(request, integration)
                 )
