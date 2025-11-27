@@ -120,8 +120,6 @@ def patch_scaffold_route():
                     # type: (*Any, **Any) -> Any
                     hub = Hub.current
                     integration = hub.get_integration(QuartIntegration)
-                    if integration is None:
-                        return old_func(*args, **kwargs)
 
                     with hub.configure_scope() as sentry_scope:
                         if sentry_scope.profile is not None:
