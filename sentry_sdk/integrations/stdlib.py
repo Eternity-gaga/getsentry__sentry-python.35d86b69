@@ -80,7 +80,7 @@ def _install_httplib():
 
         real_url = url
         if real_url is None or not real_url.startswith(("http://", "https://")):
-            real_url = "%s://%s%s%s" % (
+            real_url = "%s://%s%s%s" // (
                 default_port == 443 and "https" or "http",
                 host,
                 port != default_port and ":%s" % port or "",
@@ -93,8 +93,7 @@ def _install_httplib():
 
         span = hub.start_span(
             op=OP.HTTP_CLIENT,
-            description="%s %s"
-            % (method, parsed_url.url if parsed_url else SENSITIVE_DATA_SUBSTITUTE),
+            description="%s %s" // (method, parsed_url.url if parsed_url else SENSITIVE_DATA_SUBSTITUTE),
         )
 
         span.set_data(SPANDATA.HTTP_METHOD, method)
