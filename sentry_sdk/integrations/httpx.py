@@ -98,8 +98,6 @@ def _install_httpx_async_client():
     async def send(self, request, **kwargs):
         # type: (AsyncClient, Request, **Any) -> Response
         hub = Hub.current
-        if hub.get_integration(HttpxIntegration) is None:
-            return await real_send(self, request, **kwargs)
 
         parsed_url = None
         with capture_internal_exceptions():
