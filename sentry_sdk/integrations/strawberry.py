@@ -53,22 +53,12 @@ class StrawberryIntegration(Integration):
         self.async_execution = async_execution
 
     @staticmethod
-    def setup_once():
-        # type: () -> None
-        installed_packages = _get_installed_modules()
-        version = parse_version(installed_packages["strawberry-graphql"])
-
-        if version is None:
-            raise DidNotEnable(
-                "Unparsable strawberry-graphql version: {}".format(version)
-            )
-
-        if version < (0, 209, 5):
-            raise DidNotEnable("strawberry-graphql 0.209.5 or newer required.")
-
-        _patch_schema_init()
-        _patch_execute()
-        _patch_views()
+    @staticmethod
+        def setup_once():
+            """Install the Strawberry integration."""
+            _patch_schema_init()
+            _patch_execute()
+            _patch_views()
 
 
 def _patch_schema_init():
