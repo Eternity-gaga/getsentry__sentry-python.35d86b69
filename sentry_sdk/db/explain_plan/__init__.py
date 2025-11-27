@@ -41,21 +41,17 @@ def remove_expired_cache_items():
 
 
 def should_run_explain_plan(statement, options):
-    # type: (str, dict[str, Any]) -> bool
     """
     Check cache if the explain plan for the given statement should be run.
     """
-    global EXPLAIN_CACHE
-
     remove_expired_cache_items()
-
-    key = hash(statement)
-    if key in EXPLAIN_CACHE:
-        return False
-
-    explain_cache_size = options.get("explain_cache_size", EXPLAIN_CACHE_SIZE)
-    cache_is_full = len(EXPLAIN_CACHE.keys()) >= explain_cache_size
-    if cache_is_full:
-        return False
-
+    
+    statement_hash = hash(statement)
+    now = datetime_utcnow()
+    
+    if statement_hash in EXPLAIN_CACHE:
+        expiration_time = EXPLAIN_CACHE[statement_hash]
+        if now < expiration_time:
+            return False
+    
     return True
