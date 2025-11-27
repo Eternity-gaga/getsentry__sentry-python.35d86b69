@@ -109,8 +109,6 @@ def _wrap_task_execute(func):
     def _sentry_execute(*args, **kwargs):
         # type: (*Any, **Any) -> Any
         hub = Hub.current
-        if hub.get_integration(HueyIntegration) is None:
-            return func(*args, **kwargs)
 
         try:
             result = func(*args, **kwargs)
@@ -121,7 +119,7 @@ def _wrap_task_execute(func):
 
         return result
 
-    return _sentry_execute  # type: ignore
+    return _sentry_execute
 
 
 def patch_execute():
