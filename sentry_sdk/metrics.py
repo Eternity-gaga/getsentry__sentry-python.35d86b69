@@ -359,10 +359,6 @@ class MetricsAggregator(object):
     def _flush_loop(self):
         # type: (...) -> None
         _thread_local.in_metrics = True
-        while self._running or self._force_flush:
-            self._flush()
-            if self._running:
-                self._flush_event.wait(self.FLUSHER_SLEEP_TIME)
 
     def _flush(self):
         # type: (...) -> None
