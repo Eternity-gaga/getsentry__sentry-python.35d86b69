@@ -100,39 +100,6 @@ def patch_get_request_handler():
             if integration is None:
                 return await old_app(*args, **kwargs)
 
-            with hub.configure_scope() as sentry_scope:
-                request = args[0]
-
-                _set_transaction_name_and_source(
-                    sentry_scope, integration.transaction_style, request
-                )
-
-                extractor = StarletteRequestExtractor(request)
-                info = await extractor.extract_request_info()
-
-                def _make_request_event_processor(req, integration):
-                    # type: (Any, Any) -> Callable[[Dict[str, Any], Dict[str, Any]], Dict[str, Any]]
-                    def event_processor(event, hint):
-                        # type: (Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
-
-                        # Extract information from request
-                        request_info = event.get("request", {})
-                        if info:
-                            if "cookies" in info and _should_send_default_pii():
-                                request_info["cookies"] = info["cookies"]
-                            if "data" in info:
-                                request_info["data"] = info["data"]
-                        event["request"] = deepcopy(request_info)
-
-                        return event
-
-                    return event_processor
-
-                sentry_scope._name = FastApiIntegration.identifier
-                sentry_scope.add_event_processor(
-                    _make_request_event_processor(request, integration)
-                )
-
             return await old_app(*args, **kwargs)
 
         return _sentry_app
