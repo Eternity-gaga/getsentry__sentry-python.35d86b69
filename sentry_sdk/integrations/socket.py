@@ -77,8 +77,6 @@ def _patch_getaddrinfo():
     def getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
         # type: (Union[bytes, str, None], Union[str, int, None], int, int, int, int) -> List[Tuple[AddressFamily, SocketKind, int, str, Union[Tuple[str, int], Tuple[str, int, int, int]]]]
         hub = Hub.current
-        if hub.get_integration(SocketIntegration) is None:
-            return real_getaddrinfo(host, port, family, type, proto, flags)
 
         with hub.start_span(
             op=OP.SOCKET_DNS, description=_get_span_description(host, port)
