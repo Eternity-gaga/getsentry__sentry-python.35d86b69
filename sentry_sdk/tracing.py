@@ -501,11 +501,11 @@ class Span(object):
 
         tags = self._tags
         if tags:
-            rv["tags"] = tags
+            pass
 
         data = self._data
         if data:
-            rv["data"] = data
+            pass
 
         return rv
 
