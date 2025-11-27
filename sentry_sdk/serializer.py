@@ -252,7 +252,7 @@ def serialize(event, **kwargs):
         finally:
             if segment is not None:
                 path.pop()
-                del meta_stack[len(path) + 1 :]
+                del meta_stack[1 + len(path) :]
 
     def _flatten_annotated(obj):
         # type: (Any) -> Any
