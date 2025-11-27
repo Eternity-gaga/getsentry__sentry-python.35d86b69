@@ -105,34 +105,39 @@ def patch_templates():
 
 
 def _get_template_frame_from_debug(debug):
-    # type: (Dict[str, Any]) -> Dict[str, Any]
-    if debug is None:
+    """TODO: Implement this function"""
+    if not debug:
         return None
 
-    lineno = debug["line"]
-    filename = debug["name"]
+    filename = getattr(debug, "filename", None)
     if filename is None:
         filename = "<django template>"
 
-    pre_context = []
-    post_context = []
-    context_line = None
+    lineno = getattr(debug, "line", None)
+    if lineno is None:
+        return None
 
-    for i, line in debug["source_lines"]:
-        if i < lineno:
-            pre_context.append(line)
-        elif i > lineno:
-            post_context.append(line)
-        else:
-            context_line = line
+    source = getattr(debug, "source", None)
+    if source is None:
+        return None
+
+    lines = source.splitlines()
+    if not lines:
+        return None
+
+    context_line = lines[lineno - 1] if lineno - 1 < len(lines) else None
+    if context_line is None:
+        return None
+
+    pre_context = lines[max(0, lineno - 6) : lineno - 1]
+    post_context = lines[lineno : lineno + 5]
 
     return {
         "filename": filename,
         "lineno": lineno,
-        "pre_context": pre_context[-5:],
-        "post_context": post_context[:5],
+        "pre_context": pre_context,
+        "post_context": post_context,
         "context_line": context_line,
-        "in_app": True,
     }
 
 
