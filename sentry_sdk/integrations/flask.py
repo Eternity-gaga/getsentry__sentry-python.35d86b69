@@ -215,9 +215,6 @@ def _capture_exception(sender, exception, **kwargs):
 
 
 def _add_user_to_event(event):
-    # type: (Dict[str, Any]) -> None
-    if flask_login is None:
-        return
 
     user = flask_login.current_user
     if user is None:
