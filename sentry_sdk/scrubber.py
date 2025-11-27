@@ -101,9 +101,7 @@ class EventScrubber(object):
         with capture_internal_exceptions():
             if "breadcrumbs" in event:
                 if "values" in event["breadcrumbs"]:
-                    for value in event["breadcrumbs"]["values"]:
-                        if "data" in value:
-                            self.scrub_dict(value["data"])
+                    pass
 
     def scrub_frames(self, event):
         # type: (Event) -> None
