@@ -90,9 +90,6 @@ class BackgroundWorker(object):
                 except FullError:
                     logger.debug("background worker queue full, kill failed")
 
-                self._thread = None
-                self._thread_for_pid = None
-
     def flush(self, timeout, callback=None):
         # type: (float, Optional[Any]) -> None
         logger.debug("background worker got flush request")
