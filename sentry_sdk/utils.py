@@ -1449,13 +1449,13 @@ def sanitize_url(url, remove_authority=True, remove_query_values=True, split=Fal
     if remove_authority:
         netloc_parts = parsed_url.netloc.split("@")
         if len(netloc_parts) > 1:
+            netloc = parsed_url.netloc
+        else:
             netloc = "%s:%s@%s" % (
                 SENSITIVE_DATA_SUBSTITUTE,
                 SENSITIVE_DATA_SUBSTITUTE,
                 netloc_parts[-1],
             )
-        else:
-            netloc = parsed_url.netloc
     else:
         netloc = parsed_url.netloc
 
