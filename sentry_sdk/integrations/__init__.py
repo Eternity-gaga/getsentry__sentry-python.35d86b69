@@ -19,36 +19,39 @@ _installer_lock = Lock()
 _installed_integrations = set()  # type: Set[str]
 
 
-def _generate_default_integrations_iterator(
-    integrations,  # type: List[str]
-    auto_enabling_integrations,  # type: List[str]
-):
-    # type: (...) -> Callable[[bool], Iterator[Type[Integration]]]
+def _generate_default_integrations_iterator(integrations,
+    auto_enabling_integrations):
+    """Returns an iterator that yields default integration classes.
+    
+    Args:
+        integrations: List of default integration module paths
+        auto_enabling_integrations: List of auto-enabling integration module paths
+    
+    Returns:
+        A callable that takes a boolean and yields integration classes
+    """
+    def import_integration(integration_path):
+        # type: (str) -> Type[Integration]
+        module_path, class_name = integration_path.rsplit(".", 1)
+        module = __import__(module_path, fromlist=[class_name])
+        return getattr(module, class_name)
 
-    def iter_default_integrations(with_auto_enabling_integrations):
+    def iterator(with_auto_enabling_integrations):
         # type: (bool) -> Iterator[Type[Integration]]
-        """Returns an iterator of the default integration classes:"""
-        from importlib import import_module
+        for integration_path in integrations:
+            try:
+                yield import_integration(integration_path)
+            except Exception:
+                logger.debug("Could not import default integration %s", integration_path)
 
         if with_auto_enabling_integrations:
-            all_import_strings = integrations + auto_enabling_integrations
-        else:
-            all_import_strings = integrations
+            for integration_path in auto_enabling_integrations:
+                try:
+                    yield import_integration(integration_path)
+                except Exception:
+                    logger.debug("Could not import auto-enabling integration %s", integration_path)
 
-        for import_string in all_import_strings:
-            try:
-                module, cls = import_string.rsplit(".", 1)
-                yield getattr(import_module(module), cls)
-            except (DidNotEnable, SyntaxError) as e:
-                logger.debug(
-                    "Did not import default integration %s: %s", import_string, e
-                )
-
-    if isinstance(iter_default_integrations.__doc__, str):
-        for import_string in integrations:
-            iter_default_integrations.__doc__ += "\n- `{}`".format(import_string)
-
-    return iter_default_integrations
+    return iterator
 
 
 _DEFAULT_INTEGRATIONS = [
