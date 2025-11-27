@@ -172,7 +172,6 @@ def raise_exception(client):
 
 
 def _wrap_generator_call(gen, client):
-    # type: (Iterator[T], Optional[Client]) -> Iterator[T]
     """
     Wrap the generator to handle any failures.
     """
