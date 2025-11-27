@@ -227,6 +227,39 @@ class BadDsn(ValueError):
 class Dsn(object):
     """Represents a DSN."""
 
+    @property
+    def netloc(self):
+        # type: () -> str
+        """The netloc part of a DSN."""
+        rv = self.host
+        if (self.scheme, self.port) not in (("http", 80), ("https", 443)):
+            rv = "%s:%s" % (rv, self.port)
+        return rv
+
+    def to_auth(self, client=None):
+        # type: (Optional[Any]) -> Auth
+        """Returns the auth info object for this dsn."""
+        return Auth(
+            scheme=self.scheme,
+            host=self.netloc,
+            path=self.path,
+            project_id=self.project_id,
+            public_key=self.public_key,
+            secret_key=self.secret_key,
+            client=client,
+        )
+
+    def __str__(self):
+        # type: () -> str
+        return "%s://%s%s@%s%s%s" % (
+            self.scheme,
+            self.public_key,
+            self.secret_key and "@" + self.secret_key or "",
+            self.netloc,
+            self.path,
+            self.project_id,
+        )
+
     def __init__(self, value):
         # type: (Union[Dsn, str]) -> None
         if isinstance(value, Dsn):
@@ -262,39 +295,6 @@ class Dsn(object):
             raise BadDsn("Invalid project in DSN (%r)" % (parts.path or "")[1:])
 
         self.path = "/".join(path) + "/"
-
-    @property
-    def netloc(self):
-        # type: () -> str
-        """The netloc part of a DSN."""
-        rv = self.host
-        if (self.scheme, self.port) not in (("http", 80), ("https", 443)):
-            rv = "%s:%s" % (rv, self.port)
-        return rv
-
-    def to_auth(self, client=None):
-        # type: (Optional[Any]) -> Auth
-        """Returns the auth info object for this dsn."""
-        return Auth(
-            scheme=self.scheme,
-            host=self.netloc,
-            path=self.path,
-            project_id=self.project_id,
-            public_key=self.public_key,
-            secret_key=self.secret_key,
-            client=client,
-        )
-
-    def __str__(self):
-        # type: () -> str
-        return "%s://%s%s@%s%s%s" % (
-            self.scheme,
-            self.public_key,
-            self.secret_key and "@" + self.secret_key or "",
-            self.netloc,
-            self.path,
-            self.project_id,
-        )
 
 
 class Auth(object):
