@@ -40,7 +40,7 @@ def attach_explain_plan_to_span(span, connection, statement, parameters, options
         return
 
     analyze = "ANALYZE" if options.get("use_explain_analyze", False) else ""
-    explain_statement = (("EXPLAIN %s " % analyze) + statement) % parameters
+    explain_statement = ("EXPLAIN %s " % analyze) % parameters
 
     result = connection.execute(text(explain_statement))
     explain_plan = [row for row in result]
