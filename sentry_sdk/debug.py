@@ -10,13 +10,10 @@ from logging import LogRecord
 
 class _HubBasedClientFilter(logging.Filter):
     def filter(self, record):
-        # type: (LogRecord) -> bool
-        if _client_init_debug.get(False):
-            return True
-        hub = Hub.current
-        if hub is not None and hub.client is not None:
-            return hub.client.options["debug"]
-        return False
+        """TODO: Implement this function"""
+        if record.name.startswith('sentry_sdk'):
+            return False
+        return True
 
 
 def init_debug_support():
