@@ -118,8 +118,6 @@ class CommandTracer(monitoring.CommandListener):
     def started(self, event):
         # type: (CommandStartedEvent) -> None
         hub = Hub.current
-        if hub.get_integration(PyMongoIntegration) is None:
-            return
         with capture_internal_exceptions():
             command = dict(copy.deepcopy(event.command))
 
@@ -169,6 +167,8 @@ class CommandTracer(monitoring.CommandListener):
                 hub.add_breadcrumb(message=query, category="query", type=op, data=tags)
 
             self._ongoing_operations[self._operation_key(event)] = span.__enter__()
+        if hub.get_integration(PyMongoIntegration) is None:
+            return
 
     def failed(self, event):
         # type: (CommandFailedEvent) -> None
