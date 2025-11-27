@@ -32,8 +32,6 @@ class ServerInterceptor(grpc.ServerInterceptor):  # type: ignore
             # type: (Message, ServicerContext) -> Message
             hub = Hub(Hub.current)
 
-            name = self._find_method_name(context)
-
             if name:
                 metadata = dict(context.invocation_metadata())
 
