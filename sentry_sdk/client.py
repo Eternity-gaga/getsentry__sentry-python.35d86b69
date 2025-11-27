@@ -61,10 +61,10 @@ SDK_INFO = {
 def _get_options(*args, **kwargs):
     # type: (*Optional[str], **Any) -> Dict[str, Any]
     if args and (isinstance(args[0], (text_type, bytes, str)) or args[0] is None):
+        dsn = None
+    else:
         dsn = args[0]  # type: Optional[str]
         args = args[1:]
-    else:
-        dsn = None
 
     if len(args) > 1:
         raise TypeError("Only single positional argument is expected")
