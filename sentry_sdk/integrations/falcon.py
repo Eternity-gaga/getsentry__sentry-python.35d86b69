@@ -151,17 +151,12 @@ def _patch_wsgi_app():
     original_wsgi_app = falcon_app_class.__call__
 
     def sentry_patched_wsgi_app(self, env, start_response):
-        # type: (falcon.API, Any, Any) -> Any
+        """Patched WSGI application that wraps the original WSGI app with Sentry middleware"""
         hub = Hub.current
         integration = hub.get_integration(FalconIntegration)
-        if integration is None:
-            return original_wsgi_app(self, env, start_response)
-
-        sentry_wrapped = SentryWsgiMiddleware(
-            lambda envi, start_resp: original_wsgi_app(self, envi, start_resp)
-        )
-
-        return sentry_wrapped(env, start_response)
+        if integration is not None:
+            return SentryWsgiMiddleware(original_wsgi_app.__get__(self))(env, start_response)
+        return original_wsgi_app(self, env, start_response)
 
     falcon_app_class.__call__ = sentry_patched_wsgi_app
 
