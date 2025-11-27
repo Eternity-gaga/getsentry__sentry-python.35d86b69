@@ -197,7 +197,7 @@ class PyramidRequestExtractor(RequestExtractor):
         }
 
     def files(self):
-        # type: () -> Dict[str, cgi_FieldStorage]
+        """TODO: Implement this function"""
         return {
             key: value
             for key, value in iteritems(self.request.POST)
