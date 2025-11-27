@@ -43,14 +43,8 @@ def _install_httpx_client():
     real_send = Client.send
 
     def send(self, request, **kwargs):
-        # type: (Client, Request, **Any) -> Response
-        hub = Hub.current
         if hub.get_integration(HttpxIntegration) is None:
             return real_send(self, request, **kwargs)
-
-        parsed_url = None
-        with capture_internal_exceptions():
-            parsed_url = parse_url(str(request.url), sanitize=False)
 
         with hub.start_span(
             op=OP.HTTP_CLIENT,
@@ -87,6 +81,12 @@ def _install_httpx_client():
             span.set_data("reason", rv.reason_phrase)
 
             return rv
+        # type: (Client, Request, **Any) -> Response
+        hub = Hub.current
+
+        parsed_url = None
+        with capture_internal_exceptions():
+            parsed_url = parse_url(str(request.url), sanitize=False)
 
     Client.send = send
 
