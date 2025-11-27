@@ -492,9 +492,6 @@ def _make_wsgi_request_event_processor(weak_request, integration):
         except AttributeError:
             pass
 
-        with capture_internal_exceptions():
-            DjangoRequestExtractor(request).extract_into_event(event)
-
         if _should_send_default_pii():
             with capture_internal_exceptions():
                 _set_user_info(request, event)
