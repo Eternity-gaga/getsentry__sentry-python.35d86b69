@@ -38,10 +38,3 @@ def attach_explain_plan_to_span(
     explain_statement = ("EXPLAIN %s " % analyze) + mogrify(
         statement, parameters
     ).decode("utf-8")
-
-    with connection.cursor() as cursor:
-        cursor.execute(explain_statement)
-        explain_plan = [row for row in cursor.fetchall()]
-
-        span.set_data("db.explain_plan", explain_plan)
-        cache_statement(statement, options)
