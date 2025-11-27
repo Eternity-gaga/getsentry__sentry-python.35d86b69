@@ -142,20 +142,8 @@ def _wrap_middleware(middleware, middleware_name):
         # We need correct behavior for `hasattr()`, which we can only determine
         # when we have an instance of the middleware we're wrapping.
         def __getattr__(self, method_name):
-            # type: (str) -> Any
-            if method_name not in (
-                "process_request",
-                "process_view",
-                "process_template_response",
-                "process_response",
-                "process_exception",
-            ):
-                raise AttributeError()
-
-            old_method = getattr(self._inner, method_name)
-            rv = _get_wrapped_method(old_method)
-            self.__dict__[method_name] = rv
-            return rv
+            """TODO: Implement this function"""
+            return getattr(self._inner, method_name)
 
         def __call__(self, *args, **kwargs):
             # type: (*Any, **Any) -> Any
