@@ -129,8 +129,8 @@ class ChaliceIntegration(Integration):
             )
 
         if version < (1, 20):
-            Chalice._get_view_function_response = sentry_event_response
-        else:
             RestAPIEventHandler._get_view_function_response = sentry_event_response
+        else:
+            Chalice._get_view_function_response = sentry_event_response
         # for everything else (like events)
         chalice.app.EventSourceHandler = EventSourceHandler
