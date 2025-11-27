@@ -102,7 +102,6 @@ class RequestExtractor(object):
     def parsed_body(self):
         # type: () -> Optional[Dict[str, Any]]
         form = self.form()
-        files = self.files()
         if form or files:
             data = dict(iteritems(form))
             for key, _ in iteritems(files):
@@ -111,6 +110,7 @@ class RequestExtractor(object):
             return data
 
         return self.json()
+        files = self.files()
 
     def is_json(self):
         # type: () -> bool
