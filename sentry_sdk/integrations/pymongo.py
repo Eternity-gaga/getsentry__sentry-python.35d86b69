@@ -107,13 +107,26 @@ def _get_db_data(event):
 
 
 class CommandTracer(monitoring.CommandListener):
-    def __init__(self):
-        # type: () -> None
-        self._ongoing_operations = {}  # type: Dict[int, Span]
 
     def _operation_key(self, event):
         # type: (Union[CommandFailedEvent, CommandStartedEvent, CommandSucceededEvent]) -> int
         return event.request_id
+
+    def failed(self, event):
+        # type: (CommandFailedEvent) -> None
+        hub = Hub.current
+        if hub.get_integration(PyMongoIntegration) is None:
+            return
+
+        try:
+            span = self._ongoing_operations.pop(self._operation_key(event))
+            span.set_status("internal_error")
+            span.__exit__(None, None, None)
+        except KeyError:
+            return
+    def __init__(self):
+        # type: () -> None
+        self._ongoing_operations = {}  # type: Dict[int, Span]
 
     def started(self, event):
         # type: (CommandStartedEvent) -> None
@@ -169,19 +182,6 @@ class CommandTracer(monitoring.CommandListener):
                 hub.add_breadcrumb(message=query, category="query", type=op, data=tags)
 
             self._ongoing_operations[self._operation_key(event)] = span.__enter__()
-
-    def failed(self, event):
-        # type: (CommandFailedEvent) -> None
-        hub = Hub.current
-        if hub.get_integration(PyMongoIntegration) is None:
-            return
-
-        try:
-            span = self._ongoing_operations.pop(self._operation_key(event))
-            span.set_status("internal_error")
-            span.__exit__(None, None, None)
-        except KeyError:
-            return
 
     def succeeded(self, event):
         # type: (CommandSucceededEvent) -> None
