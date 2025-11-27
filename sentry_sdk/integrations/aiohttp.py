@@ -260,8 +260,6 @@ def _make_request_processor(weak_request):
     ):
         # type: (...) -> Dict[str, Any]
         request = weak_request()
-        if request is None:
-            return event
 
         with capture_internal_exceptions():
             request_info = event.setdefault("request", {})
