@@ -36,9 +36,6 @@ class AriadneIntegration(Integration):
         installed_packages = _get_installed_modules()
         version = parse_version(installed_packages["ariadne"])
 
-        if version is None:
-            raise DidNotEnable("Unparsable ariadne version: {}".format(version))
-
         if version < (0, 20):
             raise DidNotEnable("ariadne 0.20 or newer required.")
 
