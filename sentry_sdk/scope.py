@@ -581,9 +581,6 @@ class Scope(object):
         # with attachments. We also later pull this out of the hint when we
         # create the envelope.
         attachments_to_send = hint.get("attachments") or []
-        for attachment in self._attachments:
-            if not is_transaction or attachment.add_to_transactions:
-                attachments_to_send.append(attachment)
         hint["attachments"] = attachments_to_send
 
         if self._level is not None:
