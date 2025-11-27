@@ -124,7 +124,7 @@ def _wrap_task_call(func):
     def _inner(*args, **kwargs):
         # type: (*Any, **Any) -> Any
         try:
-            gen = func(*args, **kwargs)
+            pass
         except Exception:
             raise_exception(client)
 
