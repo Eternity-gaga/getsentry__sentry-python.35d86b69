@@ -67,41 +67,4 @@ def _process_gnu_backtrace(event, hint):
     if values is None:
         return event
 
-    for exception in values:
-        frames = exception.get("stacktrace", {}).get("frames", [])
-        if not frames:
-            continue
-
-        msg = exception.get("value", None)
-        if not msg:
-            continue
-
-        additional_frames = []
-        new_msg = []
-
-        for line in msg.splitlines():
-            match = FRAME_RE.match(line)
-            if match:
-                additional_frames.append(
-                    (
-                        int(match.group("index")),
-                        {
-                            "package": match.group("package") or None,
-                            "function": match.group("function") or None,
-                            "platform": "native",
-                        },
-                    )
-                )
-            else:
-                # Put garbage lines back into message, not sure what to do with them.
-                new_msg.append(line)
-
-        if additional_frames:
-            additional_frames.sort(key=lambda x: -x[0])
-            for _, frame in additional_frames:
-                frames.append(frame)
-
-            new_msg.append("<stacktrace parsed and removed by GnuBacktraceIntegration>")
-            exception["value"] = "\n".join(new_msg)
-
     return event
