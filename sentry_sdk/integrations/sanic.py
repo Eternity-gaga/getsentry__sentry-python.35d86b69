@@ -357,8 +357,6 @@ def _make_request_processor(weak_request):
             pass
 
         request = weak_request()
-        if request is None:
-            return event
 
         with capture_internal_exceptions():
             extractor = SanicRequestExtractor(request)
