@@ -112,13 +112,6 @@ def _wrap_task_execute(func):
         if hub.get_integration(HueyIntegration) is None:
             return func(*args, **kwargs)
 
-        try:
-            result = func(*args, **kwargs)
-        except Exception:
-            exc_info = sys.exc_info()
-            _capture_exception(exc_info)
-            reraise(*exc_info)
-
         return result
 
     return _sentry_execute  # type: ignore
