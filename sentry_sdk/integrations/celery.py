@@ -88,19 +88,6 @@ class CeleryIntegration(Integration):
         old_build_tracer = trace.build_tracer
 
         def sentry_build_tracer(name, task, *args, **kwargs):
-            # type: (Any, Any, *Any, **Any) -> Any
-            if not getattr(task, "_sentry_is_patched", False):
-                # determine whether Celery will use __call__ or run and patch
-                # accordingly
-                if task_has_custom(task, "__call__"):
-                    type(task).__call__ = _wrap_task_call(task, type(task).__call__)
-                else:
-                    task.run = _wrap_task_call(task, task.run)
-
-                # `build_tracer` is apparently called for every task
-                # invocation. Can't wrap every celery task for every invocation
-                # or we will get infinitely nested wrapper functions.
-                task._sentry_is_patched = True
 
             return _wrap_tracer(task, old_build_tracer(name, task, *args, **kwargs))
 
