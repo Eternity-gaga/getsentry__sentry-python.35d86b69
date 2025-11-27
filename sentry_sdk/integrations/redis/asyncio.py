@@ -43,8 +43,6 @@ def patch_redis_async_pipeline(pipeline_cls):
 
             return await old_execute(self, *args, **kwargs)
 
-    pipeline_cls.execute = _sentry_execute
-
 
 def patch_redis_async_client(cls):
     # type: (Any) -> None
