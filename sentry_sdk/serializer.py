@@ -385,13 +385,13 @@ def serialize(event, **kwargs):
             return rv_list
 
         if should_repr_strings:
-            obj = safe_repr(obj)
-        else:
             if isinstance(obj, bytes) or isinstance(obj, bytearray):
                 obj = obj.decode("utf-8", "replace")
 
             if not isinstance(obj, string_types):
                 obj = safe_repr(obj)
+        else:
+            obj = safe_repr(obj)
 
         is_span_description = (
             len(path) == 3 and path[0] == "spans" and path[-1] == "description"
