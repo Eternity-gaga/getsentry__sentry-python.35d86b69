@@ -107,8 +107,6 @@ class LayerBuilder:
 
 
 def build_packaged_zip(base_dir=None, make_dist=False, out_zip_filename=None):
-    if base_dir is None:
-        base_dir = tempfile.mkdtemp()
 
     if make_dist:
         # Same thing that is done by "make dist"
