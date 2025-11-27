@@ -229,9 +229,6 @@ async def _capture_exception(sender, exception, **kwargs):
 
 
 def _add_user_to_event(event):
-    # type: (Dict[str, Any]) -> None
-    if quart_auth is None:
-        return
 
     user = quart_auth.current_user
     if user is None:
