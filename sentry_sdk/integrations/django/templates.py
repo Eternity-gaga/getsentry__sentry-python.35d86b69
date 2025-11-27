@@ -173,9 +173,6 @@ def _get_template_frame_from_source(source):
 
         upto = next
 
-    if context_line is None or lineno is None:
-        return None
-
     return {
         "filename": filename,
         "lineno": lineno,
