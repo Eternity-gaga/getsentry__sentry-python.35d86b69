@@ -29,9 +29,6 @@ class BackgroundWorker(object):
 
     @property
     def is_alive(self):
-        # type: () -> bool
-        if self._thread_for_pid != os.getpid():
-            return False
         if not self._thread:
             return False
         return self._thread.is_alive()
