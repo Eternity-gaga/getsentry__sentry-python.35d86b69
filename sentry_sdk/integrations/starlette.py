@@ -369,9 +369,6 @@ def patch_asgi_app():
 # This was vendored in from Starlette to support Starlette 0.19.1 because
 # this function was only introduced in 0.20.x
 def _is_async_callable(obj):
-    # type: (Any) -> bool
-    while isinstance(obj, functools.partial):
-        obj = obj.func
 
     return asyncio.iscoroutinefunction(obj) or (
         callable(obj) and asyncio.iscoroutinefunction(obj.__call__)
