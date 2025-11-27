@@ -115,25 +115,6 @@ def _patch_remaining_classes(original_classes):
     # check which classes have actually been instrumented
     instrumented_classes = {}
 
-    for package in list(original_classes.keys()):
-        original_path = CLASSES_TO_INSTRUMENT[package]
-
-        try:
-            cls = _import_by_path(original_path)
-        except (AttributeError, ImportError):
-            logger.debug(
-                "[OTel] Failed to check if class has been instrumented: %s",
-                original_path,
-            )
-            del original_classes[package]
-            continue
-
-        if not cls.__module__.startswith("opentelemetry."):
-            del original_classes[package]
-            continue
-
-        instrumented_classes[package] = cls
-
     if not instrumented_classes:
         return
 

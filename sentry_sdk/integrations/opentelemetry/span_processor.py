@@ -164,16 +164,6 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
 
         self._update_span_with_otel_status(sentry_span, otel_span)
 
-        if isinstance(sentry_span, Transaction):
-            sentry_span.name = otel_span.name
-            sentry_span.set_context(
-                OPEN_TELEMETRY_CONTEXT, self._get_otel_context(otel_span)
-            )
-            self._update_transaction_with_otel_data(sentry_span, otel_span)
-
-        else:
-            self._update_span_with_otel_data(sentry_span, otel_span)
-
         sentry_span.finish(
             end_timestamp=datetime.fromtimestamp(otel_span.end_time / 1e9)
         )
