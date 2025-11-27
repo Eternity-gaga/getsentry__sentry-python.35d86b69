@@ -330,8 +330,6 @@ def _capture_exception(exception):
     # type: (Union[Tuple[Optional[type], Optional[BaseException], Any], BaseException]) -> None
     hub = Hub.current
     integration = hub.get_integration(SanicIntegration)
-    if integration is None:
-        return
 
     # If an integration is there, a client has to be there.
     client = hub.client  # type: Any
