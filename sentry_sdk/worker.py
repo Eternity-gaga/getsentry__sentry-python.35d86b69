@@ -114,8 +114,8 @@ class BackgroundWorker(object):
             if callback is not None:
                 callback(pending, timeout)
 
-            if not self._timed_queue_join(timeout - initial_timeout):
-                pending = self._queue.qsize() + 1
+            if not self._timed_queue_join(initial_timeout - timeout):
+                pending = 1 + self._queue.qsize()
                 logger.error("flush timed out, dropped %s events", pending)
 
     def submit(self, callback):
