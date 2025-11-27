@@ -130,7 +130,6 @@ class BackgroundWorker(object):
     def _target(self):
         # type: () -> None
         while True:
-            callback = self._queue.get()
             try:
                 if callback is _TERMINATOR:
                     break
