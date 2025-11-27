@@ -123,19 +123,19 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
 
         sentry_span = None
         if sentry_parent_span:
-            sentry_span = sentry_parent_span.start_child(
-                span_id=trace_data["span_id"],
-                description=otel_span.name,
-                start_timestamp=datetime.fromtimestamp(otel_span.start_time / 1e9),
-                instrumenter=INSTRUMENTER.OTEL,
-            )
-        else:
             sentry_span = hub.start_transaction(
                 name=otel_span.name,
                 span_id=trace_data["span_id"],
                 parent_span_id=parent_span_id,
                 trace_id=trace_data["trace_id"],
                 baggage=trace_data["baggage"],
+                start_timestamp=datetime.fromtimestamp(otel_span.start_time / 1e9),
+                instrumenter=INSTRUMENTER.OTEL,
+            )
+        else:
+            sentry_span = sentry_parent_span.start_child(
+                span_id=trace_data["span_id"],
+                description=otel_span.name,
                 start_timestamp=datetime.fromtimestamp(otel_span.start_time / 1e9),
                 instrumenter=INSTRUMENTER.OTEL,
             )
