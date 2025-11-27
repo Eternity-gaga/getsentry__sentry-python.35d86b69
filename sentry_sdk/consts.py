@@ -212,60 +212,73 @@ class OP:
 # This type exists to trick mypy and PyCharm into thinking `init` and `Client`
 # take these arguments (even though they take opaque **kwargs)
 class ClientConstructor(object):
-    def __init__(
-        self,
-        dsn=None,  # type: Optional[str]
-        max_breadcrumbs=DEFAULT_MAX_BREADCRUMBS,  # type: int
-        release=None,  # type: Optional[str]
-        environment=None,  # type: Optional[str]
-        server_name=None,  # type: Optional[str]
-        shutdown_timeout=2,  # type: float
-        integrations=[],  # type: Sequence[Integration]  # noqa: B006
-        in_app_include=[],  # type: List[str]  # noqa: B006
-        in_app_exclude=[],  # type: List[str]  # noqa: B006
-        default_integrations=True,  # type: bool
-        dist=None,  # type: Optional[str]
-        transport=None,  # type: Optional[Union[sentry_sdk.transport.Transport, Type[sentry_sdk.transport.Transport], Callable[[Event], None]]]
-        transport_queue_size=DEFAULT_QUEUE_SIZE,  # type: int
-        sample_rate=1.0,  # type: float
-        send_default_pii=False,  # type: bool
-        http_proxy=None,  # type: Optional[str]
-        https_proxy=None,  # type: Optional[str]
-        ignore_errors=[],  # type: Sequence[Union[type, str]]  # noqa: B006
-        max_request_body_size="medium",  # type: str
-        before_send=None,  # type: Optional[EventProcessor]
-        before_breadcrumb=None,  # type: Optional[BreadcrumbProcessor]
-        debug=None,  # type: Optional[bool]
-        attach_stacktrace=False,  # type: bool
-        ca_certs=None,  # type: Optional[str]
-        propagate_traces=True,  # type: bool
-        traces_sample_rate=None,  # type: Optional[float]
-        traces_sampler=None,  # type: Optional[TracesSampler]
-        profiles_sample_rate=None,  # type: Optional[float]
-        profiles_sampler=None,  # type: Optional[TracesSampler]
-        profiler_mode=None,  # type: Optional[ProfilerMode]
-        auto_enabling_integrations=True,  # type: bool
-        auto_session_tracking=True,  # type: bool
-        send_client_reports=True,  # type: bool
-        _experiments={},  # type: Experiments  # noqa: B006
-        proxy_headers=None,  # type: Optional[Dict[str, str]]
-        instrumenter=INSTRUMENTER.SENTRY,  # type: Optional[str]
-        before_send_transaction=None,  # type: Optional[TransactionProcessor]
-        project_root=None,  # type: Optional[str]
-        enable_tracing=None,  # type: Optional[bool]
-        include_local_variables=True,  # type: Optional[bool]
-        include_source_context=True,  # type: Optional[bool]
-        trace_propagation_targets=[  # noqa: B006
-            MATCH_ALL
-        ],  # type: Optional[Sequence[str]]
-        functions_to_trace=[],  # type: Sequence[Dict[str, str]]  # noqa: B006
-        event_scrubber=None,  # type: Optional[sentry_sdk.scrubber.EventScrubber]
-        max_value_length=DEFAULT_MAX_VALUE_LENGTH,  # type: int
-        enable_backpressure_handling=True,  # type: bool
-        error_sampler=None,  # type: Optional[Callable[[Event, Hint], Union[float, bool]]]
-    ):
-        # type: (...) -> None
-        pass
+
+    def __init__(self, dsn=None, max_breadcrumbs=DEFAULT_MAX_BREADCRUMBS,
+        release=None, environment=None, server_name=None, shutdown_timeout=
+        2, integrations=[], in_app_include=[], in_app_exclude=[],
+        default_integrations=True, dist=None, transport=None,
+        transport_queue_size=DEFAULT_QUEUE_SIZE, sample_rate=1.0,
+        send_default_pii=False, http_proxy=None, https_proxy=None,
+        ignore_errors=[], max_request_body_size='medium', before_send=None,
+        before_breadcrumb=None, debug=None, attach_stacktrace=False,
+        ca_certs=None, propagate_traces=True, traces_sample_rate=None,
+        traces_sampler=None, profiles_sample_rate=None, profiles_sampler=
+        None, profiler_mode=None, auto_enabling_integrations=True,
+        auto_session_tracking=True, send_client_reports=True, _experiments=
+        {}, proxy_headers=None, instrumenter=INSTRUMENTER.SENTRY,
+        before_send_transaction=None, project_root=None, enable_tracing=
+        None, include_local_variables=True, include_source_context=True,
+        trace_propagation_targets=[MATCH_ALL], functions_to_trace=[],
+        event_scrubber=None, max_value_length=DEFAULT_MAX_VALUE_LENGTH,
+        enable_backpressure_handling=True, error_sampler=None):
+        """TODO: Implement this function"""
+        self.dsn = dsn
+        self.max_breadcrumbs = max_breadcrumbs
+        self.release = release
+        self.environment = environment
+        self.server_name = server_name
+        self.shutdown_timeout = shutdown_timeout
+        self.integrations = integrations
+        self.in_app_include = in_app_include
+        self.in_app_exclude = in_app_exclude
+        self.default_integrations = default_integrations
+        self.dist = dist
+        self.transport = transport
+        self.transport_queue_size = transport_queue_size
+        self.sample_rate = sample_rate
+        self.send_default_pii = send_default_pii
+        self.http_proxy = http_proxy
+        self.https_proxy = https_proxy
+        self.ignore_errors = ignore_errors
+        self.max_request_body_size = max_request_body_size
+        self.before_send = before_send
+        self.before_breadcrumb = before_breadcrumb
+        self.debug = debug
+        self.attach_stacktrace = attach_stacktrace
+        self.ca_certs = ca_certs
+        self.propagate_traces = propagate_traces
+        self.traces_sample_rate = traces_sample_rate
+        self.traces_sampler = traces_sampler
+        self.profiles_sample_rate = profiles_sample_rate
+        self.profiles_sampler = profiles_sampler
+        self.profiler_mode = profiler_mode
+        self.auto_enabling_integrations = auto_enabling_integrations
+        self.auto_session_tracking = auto_session_tracking
+        self.send_client_reports = send_client_reports
+        self._experiments = _experiments
+        self.proxy_headers = proxy_headers
+        self.instrumenter = instrumenter
+        self.before_send_transaction = before_send_transaction
+        self.project_root = project_root
+        self.enable_tracing = enable_tracing
+        self.include_local_variables = include_local_variables
+        self.include_source_context = include_source_context
+        self.trace_propagation_targets = trace_propagation_targets
+        self.functions_to_trace = functions_to_trace
+        self.event_scrubber = event_scrubber
+        self.max_value_length = max_value_length
+        self.enable_backpressure_handling = enable_backpressure_handling
+        self.error_sampler = error_sampler
 
 
 def _get_default_options():
