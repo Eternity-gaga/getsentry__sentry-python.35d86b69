@@ -17,7 +17,7 @@ except ImportError:
     raise DidNotEnable("executing is not installed")
 
 
-class ExecutingIntegration(Integration):
+class ExecutingIntegration():
     identifier = "executing"
 
     @staticmethod
