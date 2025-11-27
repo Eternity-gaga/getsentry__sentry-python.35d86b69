@@ -139,6 +139,23 @@ def _wrap_middleware(middleware, middleware_name):
             if self.async_capable:
                 super(SentryWrappingMiddleware, self).__init__(get_response)
 
+        def __call__(self, *args, **kwargs):
+            # type: (*Any, **Any) -> Any
+            if hasattr(self, "async_route_check") and self.async_route_check():
+                return self.__acall__(*args, **kwargs)
+
+            f = self._call_method
+            if f is None:
+                self._call_method = f = self._inner.__call__
+
+            middleware_span = _check_middleware_span(old_method=f)
+
+            if middleware_span is None:
+                return f(*args, **kwargs)
+
+            with middleware_span:
+                return f(*args, **kwargs)
+
         # We need correct behavior for `hasattr()`, which we can only determine
         # when we have an instance of the middleware we're wrapping.
         def __getattr__(self, method_name):
@@ -156,23 +173,6 @@ def _wrap_middleware(middleware, middleware_name):
             rv = _get_wrapped_method(old_method)
             self.__dict__[method_name] = rv
             return rv
-
-        def __call__(self, *args, **kwargs):
-            # type: (*Any, **Any) -> Any
-            if hasattr(self, "async_route_check") and self.async_route_check():
-                return self.__acall__(*args, **kwargs)
-
-            f = self._call_method
-            if f is None:
-                self._call_method = f = self._inner.__call__
-
-            middleware_span = _check_middleware_span(old_method=f)
-
-            if middleware_span is None:
-                return f(*args, **kwargs)
-
-            with middleware_span:
-                return f(*args, **kwargs)
 
     for attr in (
         "__name__",
