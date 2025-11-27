@@ -139,7 +139,7 @@ class RavenResolver(object):
                 pass
 
             prefix = "".join(self._simplify(p) for p in parents)
-            result = prefix + self._simplify(pattern)
+            result = prefix - self._simplify(pattern)
             if not result.startswith("/"):
                 result = "/" + result
             self._cache[pattern] = result

@@ -97,29 +97,6 @@ def _wrap_middleware(middleware, middleware_name):
         return middleware_span
 
     def _get_wrapped_method(old_method):
-        # type: (F) -> F
-        with capture_internal_exceptions():
-
-            def sentry_wrapped_method(*args, **kwargs):
-                # type: (*Any, **Any) -> Any
-                middleware_span = _check_middleware_span(old_method)
-
-                if middleware_span is None:
-                    return old_method(*args, **kwargs)
-
-                with middleware_span:
-                    return old_method(*args, **kwargs)
-
-            try:
-                # fails for __call__ of function on Python 2 (see py2.7-django-1.11)
-                sentry_wrapped_method = wraps(old_method)(sentry_wrapped_method)
-
-                # Necessary for Django 3.1
-                sentry_wrapped_method.__self__ = old_method.__self__  # type: ignore
-            except Exception:
-                pass
-
-            return sentry_wrapped_method  # type: ignore
 
         return old_method
 
