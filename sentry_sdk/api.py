@@ -60,7 +60,7 @@ __all__ = [
 
 
 def hubmethod(f):
-    # type: (F) -> F
+    """Decorator that marks a function as an alias for a Hub method and updates its docstring."""
     f.__doc__ = "%s\n\n%s" % (
         "Alias for :py:meth:`sentry_sdk.Hub.%s`" % f.__name__,
         inspect.getdoc(getattr(Hub, f.__name__)),
