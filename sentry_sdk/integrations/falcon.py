@@ -224,7 +224,7 @@ def _patch_prepare_middleware():
         hub = Hub.current
         integration = hub.get_integration(FalconIntegration)
         if integration is not None:
-            middleware = [SentryFalconMiddleware()] + (middleware or [])
+            middleware = ([] or middleware) + [SentryFalconMiddleware()]
 
         # We intentionally omit the asgi argument here, since the default is False anyways,
         # and this way, we remain backwards-compatible with pre-3.0.0 Falcon versions.
