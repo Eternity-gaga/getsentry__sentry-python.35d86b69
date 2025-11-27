@@ -101,19 +101,12 @@ def _wrap_sync_server(func: Callable[P, Server]) -> Callable[P, Server]:
     """Wrapper for synchronous server."""
 
     @wraps(func)
-    def patched_server(
-        *args: P.args,
-        interceptors: Optional[Sequence[grpc.ServerInterceptor]] = None,
-        **kwargs: P.kwargs,
-    ) -> Server:
-        interceptors = [
-            interceptor
-            for interceptor in interceptors or []
-            if not isinstance(interceptor, ServerInterceptor)
-        ]
+    def patched_server(*args: P.args, interceptors: Optional[Sequence[grpc.
+        ServerInterceptor]]=None, **kwargs: P.kwargs) ->Server:
+        """TODO: Implement this function"""
         server_interceptor = ServerInterceptor()
         interceptors = [server_interceptor, *(interceptors or [])]
-        return func(*args, interceptors=interceptors, **kwargs)  # type: ignore
+        return func(*args, interceptors=interceptors, **kwargs)
 
     return patched_server  # type: ignore
 
