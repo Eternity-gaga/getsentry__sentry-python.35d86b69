@@ -673,54 +673,25 @@ class Profile(object):
         }
 
     def to_json(self, event_opt, options):
-        # type: (Any, Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
-        profile = self.process()
-
-        set_in_app_in_frames(
-            profile["frames"],
-            options["in_app_exclude"],
-            options["in_app_include"],
-            options["project_root"],
-        )
+        """Converts the profile data into a JSON-serializable format."""
+        processed = self.process()
 
         return {
             "environment": event_opt.get("environment"),
             "event_id": self.event_id,
             "platform": "python",
-            "profile": profile,
-            "release": event_opt.get("release", ""),
-            "timestamp": event_opt["start_timestamp"],
+            "profile": processed,
+            "release": event_opt.get("release"),
+            "timestamp": event_opt.get("timestamp"),
+            "transaction": {
+                "active_thread_id": str(
+                    self.active_thread_id or self._default_active_thread_id
+                ),
+                "id": event_opt.get("event_id"),
+                "name": event_opt.get("transaction"),
+                "trace_id": event_opt.get("contexts", {}).get("trace", {}).get("trace_id"),
+            },
             "version": "1",
-            "device": {
-                "architecture": platform.machine(),
-            },
-            "os": {
-                "name": platform.system(),
-                "version": platform.release(),
-            },
-            "runtime": {
-                "name": platform.python_implementation(),
-                "version": platform.python_version(),
-            },
-            "transactions": [
-                {
-                    "id": event_opt["event_id"],
-                    "name": event_opt["transaction"],
-                    # we start the transaction before the profile and this is
-                    # the transaction start time relative to the profile, so we
-                    # hardcode it to 0 until we can start the profile before
-                    "relative_start_ns": "0",
-                    # use the duration of the profile instead of the transaction
-                    # because we end the transaction after the profile
-                    "relative_end_ns": str(self.stop_ns - self.start_ns),
-                    "trace_id": event_opt["contexts"]["trace"]["trace_id"],
-                    "active_thread_id": str(
-                        self._default_active_thread_id
-                        if self.active_thread_id is None
-                        else self.active_thread_id
-                    ),
-                }
-            ],
         }
 
     def valid(self):
