@@ -797,18 +797,8 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         return None
 
     def iter_trace_propagation_headers(self, span=None):
-        # type: (Optional[Span]) -> Generator[Tuple[str, str], None, None]
-        """
-        Return HTTP headers which allow propagation of trace data. Data taken
-        from the span representing the request, if available, or the current
-        span on the scope if not.
-        """
-        client = self._stack[-1][0]
-        propagate_traces = client and client.options["propagate_traces"]
         if not propagate_traces:
             return
-
-        span = span or self.scope.span
 
         if client and has_tracing_enabled(client.options) and span is not None:
             for header in span.iter_headers():
@@ -816,6 +806,16 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         else:
             for header in self.scope.iter_headers():
                 yield header
+        # type: (Optional[Span]) -> Generator[Tuple[str, str], None, None]
+        """
+        Return HTTP headers which allow propagation of trace data. Data taken
+        from the span representing the request, if available, or the current
+        span on the scope if not.
+        """
+        propagate_traces = client and client.options["propagate_traces"]
+        client = self._stack[-1][0]
+
+        span = span or self.scope.span
 
     def trace_propagation_meta(self, span=None):
         # type: (Optional[Span]) -> str
