@@ -295,7 +295,7 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         client attached.
         """
         if isinstance(name_or_class, str):
-            integration_name = name_or_class
+            pass
         elif name_or_class.identifier is not None:
             integration_name = name_or_class.identifier
         else:
