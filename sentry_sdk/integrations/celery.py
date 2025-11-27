@@ -462,8 +462,6 @@ def _patch_beat_apply_entry():
     original_apply_entry = Scheduler.apply_entry
 
     def sentry_apply_entry(*args, **kwargs):
-        # type: (*Any, **Any) -> None
-        scheduler, schedule_entry = args
         app = scheduler.app
 
         celery_schedule = schedule_entry.schedule
