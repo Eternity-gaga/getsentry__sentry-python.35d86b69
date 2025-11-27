@@ -545,18 +545,11 @@ class _Client(object):
 
         :returns: An event ID. May be `None` if there is no DSN set or of if the SDK decided to discard the event for other reasons. In such situations setting `debug=True` on `init()` may help.
         """
-        if disable_capture_event.get(False):
-            return None
 
         if self.transport is None:
             return None
-        if hint is None:
-            hint = {}
         event_id = event.get("event_id")
         hint = dict(hint or ())  # type: Hint
-
-        if event_id is None:
-            event["event_id"] = event_id = uuid.uuid4().hex
         if not self._should_capture(event, hint, scope):
             return None
 
@@ -593,34 +586,6 @@ class _Client(object):
         should_use_envelope_endpoint = (
             tracing_enabled or is_transaction or is_checkin or bool(attachments)
         )
-        if should_use_envelope_endpoint:
-            headers = {
-                "event_id": event_opt["event_id"],
-                "sent_at": format_timestamp(datetime_utcnow()),
-            }
-
-            if dynamic_sampling_context:
-                headers["trace"] = dynamic_sampling_context
-
-            envelope = Envelope(headers=headers)
-
-            if is_transaction:
-                if profile is not None:
-                    envelope.add_profile(profile.to_json(event_opt, self.options))
-                envelope.add_transaction(event_opt)
-            elif is_checkin:
-                envelope.add_checkin(event_opt)
-            else:
-                envelope.add_event(event_opt)
-
-            for attachment in attachments or ():
-                envelope.add_item(attachment.to_envelope_item())
-
-            self.transport.capture_envelope(envelope)
-
-        else:
-            # All other events go to the legacy /store/ endpoint (will be removed in the future).
-            self.transport.capture_event(event_opt)
 
         return event_id
 
