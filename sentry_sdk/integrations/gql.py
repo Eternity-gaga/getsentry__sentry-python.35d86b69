@@ -106,8 +106,6 @@ def _patch_execute():
             hub.capture_event(event, hint)
             raise e
 
-    gql.Client.execute = sentry_patched_execute
-
 
 def _make_gql_event_processor(client, document):
     # type: (gql.Client, DocumentNode) -> EventProcessor
