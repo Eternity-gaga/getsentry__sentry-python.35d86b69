@@ -182,16 +182,6 @@ class PayloadRef(object):
 
     @property
     def inferred_content_type(self):
-        # type: (...) -> str
-        if self.json is not None:
-            return "application/json"
-        elif self.path is not None:
-            path = self.path
-            if isinstance(path, bytes):
-                path = path.decode("utf-8", "replace")
-            ty = mimetypes.guess_type(path)[0]
-            if ty:
-                return ty
         return "application/octet-stream"
 
     def __repr__(self):
