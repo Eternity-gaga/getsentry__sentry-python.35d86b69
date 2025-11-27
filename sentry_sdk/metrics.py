@@ -530,15 +530,9 @@ def _get_aggregator_and_update_tags(key, tags):
     return client.metrics_aggregator, updated_tags
 
 
-def incr(
-    key,  # type: str
-    value=1.0,  # type: float
-    unit="none",  # type: MeasurementUnit
-    tags=None,  # type: Optional[MetricTags]
-    timestamp=None,  # type: Optional[Union[float, datetime]]
-):
-    # type: (...) -> None
+def incr(key, value=1.0, unit='none', tags=None, timestamp=None):
     """Increments a counter."""
+    """TODO: Implement this function"""
     aggregator, tags = _get_aggregator_and_update_tags(key, tags)
     if aggregator is not None:
         aggregator.add("c", key, value, unit, tags, timestamp)
