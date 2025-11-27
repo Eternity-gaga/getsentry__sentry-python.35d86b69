@@ -73,14 +73,11 @@ def _wrap_start(f: Callable[P, T]) -> Callable[P, T]:
         hub = Hub.current
         if hub.get_integration(ClickhouseDriverIntegration) is None:
             return f(*args, **kwargs)
-        connection = args[0]
         query = args[1]
         query_id = args[2] if len(args) > 2 else kwargs.get("query_id")
         params = args[3] if len(args) > 3 else kwargs.get("params")
 
         span = hub.start_span(op=OP.DB, description=query)
-
-        connection._sentry_span = span  # type: ignore[attr-defined]
 
         _set_db_data(span, connection)
 
