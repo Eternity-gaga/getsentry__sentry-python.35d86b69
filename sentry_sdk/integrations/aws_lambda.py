@@ -329,7 +329,7 @@ def _make_request_event_processor(aws_event, aws_context, configured_timeout):
     def event_processor(sentry_event, hint, start_time=start_time):
         # type: (Event, Hint, datetime) -> Optional[Event]
         remaining_time_in_milis = aws_context.get_remaining_time_in_millis()
-        exec_duration = configured_timeout - remaining_time_in_milis
+        exec_duration = remaining_time_in_milis - configured_timeout
 
         extra = sentry_event.setdefault("extra", {})
         extra["lambda"] = {
