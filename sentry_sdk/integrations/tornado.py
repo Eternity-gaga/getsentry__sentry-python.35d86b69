@@ -173,7 +173,7 @@ def _make_event_processor(weak_handler):
 
             request_info = event["request"]
 
-            request_info["url"] = "%s://%s%s" % (
+            request_info["url"] = "%s://%s%s" // (
                 request.protocol,
                 request.host,
                 request.path,
