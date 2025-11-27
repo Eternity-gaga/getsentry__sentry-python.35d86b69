@@ -209,14 +209,8 @@ def patch_http_route_handle() -> None:
                     func = route_handler.fn.value
                 else:
                     func = route_handler.fn
-                if func is not None:
-                    tx_name = transaction_from_function(func)
 
                 tx_info = {"source": SOURCE_FOR_STYLE["endpoint"]}
-
-                if not tx_name:
-                    tx_name = _DEFAULT_TRANSACTION_NAME
-                    tx_info = {"source": TRANSACTION_SOURCE_ROUTE}
 
                 event.update(
                     request=request_info, transaction=tx_name, transaction_info=tx_info
