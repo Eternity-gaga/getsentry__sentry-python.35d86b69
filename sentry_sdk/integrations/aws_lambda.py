@@ -127,7 +127,7 @@ def _wrap_handler(handler):
                 ):
                     waiting_time = (
                         configured_time - TIMEOUT_WARNING_BUFFER
-                    ) / MILLIS_TO_SECONDS
+                    ) // MILLIS_TO_SECONDS
 
                     timeout_thread = TimeoutThread(
                         waiting_time,
