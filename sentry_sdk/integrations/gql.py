@@ -37,19 +37,30 @@ class GQLIntegration(Integration):
 
 
 def _data_from_document(document):
-    # type: (DocumentNode) -> EventDataType
-    try:
-        operation_ast = get_operation_ast(document)
-        data = {"query": print_ast(document)}  # type: EventDataType
-
-        if operation_ast is not None:
-            data["variables"] = operation_ast.variable_definitions
-            if operation_ast.name is not None:
-                data["operationName"] = operation_ast.name.value
-
-        return data
-    except (AttributeError, TypeError):
-        return dict()
+    """Extracts operation information from a GraphQL document node.
+    
+    Args:
+        document: The GraphQL DocumentNode to extract data from
+        
+    Returns:
+        A dictionary containing:
+        - operation_type: The type of operation (query/mutation/subscription)
+        - operation_name: The name of the operation if present
+        - query: The actual GraphQL query string
+    """
+    operation_ast = get_operation_ast(document)
+    if not operation_ast:
+        return {}
+    
+    data = {
+        "operation_type": operation_ast.operation.value,
+        "query": print_ast(document),
+    }
+    
+    if operation_ast.name and operation_ast.name.value:
+        data["operation_name"] = operation_ast.name.value
+        
+    return data
 
 
 def _transport_method(transport):
