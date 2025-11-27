@@ -15,40 +15,30 @@ if TYPE_CHECKING:
 
 
 class TrytondWSGIIntegration(sentry_sdk.integrations.Integration):
-    identifier = "trytond_wsgi"
+    identifier = 'trytond_wsgi'
 
-    def __init__(self):  # type: () -> None
+    def __init__(self):
+        """Initialize the Trytond WSGI integration."""
         pass
 
     @staticmethod
-    def setup_once():  # type: () -> None
-        app.wsgi_app = sentry_sdk.integrations.wsgi.SentryWsgiMiddleware(app.wsgi_app)
+    def setup_once():
+        """Setup the Trytond WSGI integration.
+        
+        This wraps Trytond's WSGI application with Sentry's error capturing middleware.
+        """
+        old_app = app.wsgi_app
 
-        def error_handler(e):  # type: (Exception) -> None
+        def sentry_patched_app(environ, start_response):
             hub = sentry_sdk.hub.Hub.current
+            integration = hub.get_integration(TrytondWSGIIntegration)
+            if integration is None:
+                return old_app(environ, start_response)
 
-            if hub.get_integration(TrytondWSGIIntegration) is None:
-                return
-            elif isinstance(e, TrytonException):
-                return
-            else:
-                # If an integration is there, a client has to be there.
-                client = hub.client  # type: Any
-                event, hint = sentry_sdk.utils.event_from_exception(
-                    e,
-                    client_options=client.options,
-                    mechanism={"type": "trytond", "handled": False},
-                )
-                hub.capture_event(event, hint=hint)
+            sentry_wrapped = sentry_sdk.integrations.wsgi.SentryWsgiMiddleware(
+                lambda e, s: old_app(e, s)
+            )
 
-        # Expected error handlers signature was changed
-        # when the error_handler decorator was introduced
-        # in Tryton-5.4
-        if hasattr(app, "error_handler"):
+            return sentry_wrapped(environ, start_response)
 
-            @app.error_handler
-            def _(app, request, e):  # type: ignore
-                error_handler(e)
-
-        else:
-            app.error_handlers.append(error_handler)
+        app.wsgi_app = sentry_patched_app
