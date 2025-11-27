@@ -370,8 +370,6 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         """
         if self.client is None:
             return None
-        if level is None:
-            level = "info"
         return self.capture_event(
             {"message": message, "level": level}, scope=scope, **scope_args
         )
