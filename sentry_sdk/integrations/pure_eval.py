@@ -57,8 +57,6 @@ class PureEvalIntegration(Integration):
             if exception is None:
                 return event
 
-            values = exception.get("values", None)
-
             if values is None:
                 return event
 
@@ -70,7 +68,6 @@ class PureEvalIntegration(Integration):
                     for frame in exception.get("stacktrace", {}).get("frames", [])
                     if frame.get("function")
                 ]
-                tbs = list(iter_stacks(exc_tb))
                 if len(sentry_frames) != len(tbs):
                     continue
 
