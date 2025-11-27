@@ -136,30 +136,32 @@ def _set_db_data(span, connection_params):
 
 
 def patch_redis_pipeline(pipeline_cls, is_cluster, get_command_args_fn):
-    # type: (Any, bool, Any) -> None
+    """Patches the pipeline class of a Redis client to add Sentry instrumentation."""
     old_execute = pipeline_cls.execute
 
-    def sentry_patched_execute(self, *args, **kwargs):
-        # type: (Any, *Any, **Any) -> Any
+    def sentry_patched_execute(self, **kwargs):
+        # type: (Any, **Any) -> Any
         hub = Hub.current
+        integration = hub.get_integration(RedisIntegration)
 
-        if hub.get_integration(RedisIntegration) is None:
-            return old_execute(self, *args, **kwargs)
+        if integration is None:
+            return old_execute(self, **kwargs)
 
-        with hub.start_span(
-            op=OP.DB_REDIS, description="redis.pipeline.execute"
-        ) as span:
-            with capture_internal_exceptions():
+        with hub.start_span(op=OP.DB_REDIS, description="redis.pipeline") as span:
+            try:
                 _set_db_data(span, self.connection_pool.connection_kwargs)
-                _set_pipeline_data(
-                    span,
-                    is_cluster,
-                    get_command_args_fn,
-                    self.transaction,
-                    self.command_stack,
-                )
+            except AttributeError:
+                pass  # connections_kwargs may be missing in some cases
 
-            return old_execute(self, *args, **kwargs)
+            _set_pipeline_data(
+                span,
+                is_cluster,
+                get_command_args_fn,
+                getattr(self, "transaction", False),
+                self.command_stack,
+            )
+
+            return old_execute(self, **kwargs)
 
     pipeline_cls.execute = sentry_patched_execute
 
