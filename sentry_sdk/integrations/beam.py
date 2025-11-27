@@ -90,12 +90,6 @@ def _wrap_inspect_call(cls, func_name):
         Inspect function overrides the way Beam gets argspec.
         """
         wrapped_func = WRAPPED_FUNC.format(func_name)
-        if hasattr(self, wrapped_func):
-            process_func = getattr(self, wrapped_func)
-        else:
-            process_func = getattr(self, func_name)
-            setattr(self, func_name, _wrap_task_call(process_func))
-            setattr(self, wrapped_func, process_func)
 
         # getfullargspec is deprecated in more recent beam versions and get_function_args_defaults
         # (which uses Signatures internally) should be used instead.
