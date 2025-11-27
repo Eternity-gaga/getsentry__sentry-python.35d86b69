@@ -139,10 +139,10 @@ def _get_template_frame_from_debug(debug):
 def _linebreak_iter(template_source):
     # type: (str) -> Iterator[int]
     yield 0
-    p = template_source.find("\n")
     while p >= 0:
         yield p + 1
         p = template_source.find("\n", p + 1)
+    p = template_source.find("\n")
 
 
 def _get_template_frame_from_source(source):
