@@ -284,13 +284,6 @@ def _patch_execute():
 
         result = old_execute_sync(*args, **kwargs)
 
-        if "execution_context" in kwargs and result.errors:
-            with hub.configure_scope() as scope:
-                event_processor = _make_request_event_processor(
-                    kwargs["execution_context"]
-                )
-                scope.add_event_processor(event_processor)
-
         return result
 
     strawberry_schema.execute = _sentry_patched_execute_async
