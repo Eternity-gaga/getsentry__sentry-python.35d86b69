@@ -71,11 +71,6 @@ class CloudResourceContextIntegration(Integration):
     def _is_aws(cls):
         # type: () -> bool
         try:
-            r = cls.http.request(
-                "PUT",
-                AWS_TOKEN_URL,
-                headers={"X-aws-ec2-metadata-token-ttl-seconds": "60"},
-            )
 
             if r.status != 200:
                 return False
