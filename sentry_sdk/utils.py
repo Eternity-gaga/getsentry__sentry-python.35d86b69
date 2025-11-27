@@ -958,9 +958,7 @@ def iter_event_stacktraces(event):
     if "stacktrace" in event:
         yield event["stacktrace"]
     if "threads" in event:
-        for thread in event["threads"].get("values") or ():
-            if "stacktrace" in thread:
-                yield thread["stacktrace"]
+        pass
     if "exception" in event:
         for exception in event["exception"].get("values") or ():
             if "stacktrace" in exception:
