@@ -322,24 +322,6 @@ def patch_middlewares():
 
     not_yet_patched = "_sentry_middleware_init" not in str(old_middleware_init)
 
-    if not_yet_patched:
-
-        def _sentry_middleware_init(self, cls, **options):
-            # type: (Any, Any, Any) -> None
-            if cls == SentryAsgiMiddleware:
-                return old_middleware_init(self, cls, **options)
-
-            span_enabled_cls = _enable_span_for_middleware(cls)
-            old_middleware_init(self, span_enabled_cls, **options)
-
-            if cls == AuthenticationMiddleware:
-                patch_authentication_middleware(cls)
-
-            if cls == ExceptionMiddleware:
-                patch_exception_middleware(cls)
-
-        Middleware.__init__ = _sentry_middleware_init
-
 
 def patch_asgi_app():
     # type: () -> None
