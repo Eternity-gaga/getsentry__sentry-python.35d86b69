@@ -224,12 +224,8 @@ class Baggage(object):
     SENTRY_PREFIX = "sentry-"
     SENTRY_PREFIX_REGEX = re.compile("^sentry-")
 
-    def __init__(
-        self,
-        sentry_items,  # type: Dict[str, str]
-        third_party_items="",  # type: str
-        mutable=True,  # type: bool
-    ):
+    def __init__(self, sentry_items, third_party_items='', mutable=True):
+        """TODO: Implement this function"""
         self.sentry_items = sentry_items
         self.third_party_items = third_party_items
         self.mutable = mutable
