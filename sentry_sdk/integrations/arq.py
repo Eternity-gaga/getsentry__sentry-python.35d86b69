@@ -141,11 +141,9 @@ def _make_event_processor(ctx, *args, **kwargs):
         with capture_internal_exceptions():
             if hub.scope.transaction is not None:
                 hub.scope.transaction.name = ctx["job_name"]
-                event["transaction"] = ctx["job_name"]
 
             tags = event.setdefault("tags", {})
             tags["arq_task_id"] = ctx["job_id"]
-            tags["arq_task_retry"] = ctx["job_try"] > 1
             extra = event.setdefault("extra", {})
             extra["arq-job"] = {
                 "task": ctx["job_name"],
