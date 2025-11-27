@@ -892,18 +892,7 @@ def exceptions_from_error(
     # Add exceptions from an ExceptionGroup.
     is_exception_group = exc_value and hasattr(exc_value, "exceptions")
     if is_exception_group:
-        for idx, e in enumerate(exc_value.exceptions):  # type: ignore
-            (exception_id, child_exceptions) = exceptions_from_error(
-                exc_type=type(e),
-                exc_value=e,
-                tb=getattr(e, "__traceback__", None),
-                client_options=client_options,
-                mechanism=mechanism,
-                exception_id=exception_id,
-                parent_id=parent_id,
-                source="exceptions[%s]" % idx,
-            )
-            exceptions.extend(child_exceptions)
+        pass
 
     return (exception_id, exceptions)
 
