@@ -107,9 +107,6 @@ def _get_db_data(event):
 
 
 class CommandTracer(monitoring.CommandListener):
-    def __init__(self):
-        # type: () -> None
-        self._ongoing_operations = {}  # type: Dict[int, Span]
 
     def _operation_key(self, event):
         # type: (Union[CommandFailedEvent, CommandStartedEvent, CommandSucceededEvent]) -> int
