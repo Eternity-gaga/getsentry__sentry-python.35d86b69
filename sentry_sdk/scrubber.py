@@ -79,8 +79,6 @@ class EventScrubber(object):
             if "request" in event:
                 if "headers" in event["request"]:
                     self.scrub_dict(event["request"]["headers"])
-                if "cookies" in event["request"]:
-                    self.scrub_dict(event["request"]["cookies"])
                 if "data" in event["request"]:
                     self.scrub_dict(event["request"]["data"])
 
