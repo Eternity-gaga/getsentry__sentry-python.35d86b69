@@ -114,10 +114,6 @@ def pure_eval_frame(frame):
         def start(n):
             # type: (ast.expr) -> Tuple[int, int]
             return (n.lineno, n.col_offset)
-
-        nodes_before_stmt = [
-            node for node in nodes if start(node) < stmt.last_token.end  # type: ignore
-        ]
         if nodes_before_stmt:
             # The position of the last node before or in the statement
             return max(start(node) for node in nodes_before_stmt)
