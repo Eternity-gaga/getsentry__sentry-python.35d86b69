@@ -58,8 +58,6 @@ def patch_templates():
     from django.template.response import SimpleTemplateResponse
     from sentry_sdk.integrations.django import DjangoIntegration
 
-    real_rendered_content = SimpleTemplateResponse.rendered_content
-
     @property  # type: ignore
     def rendered_content(self):
         # type: (SimpleTemplateResponse) -> str
@@ -73,8 +71,6 @@ def patch_templates():
         ) as span:
             span.set_data("context", self.context_data)
             return real_rendered_content.fget(self)
-
-    SimpleTemplateResponse.rendered_content = rendered_content
 
     if DJANGO_VERSION < (1, 7):
         return
