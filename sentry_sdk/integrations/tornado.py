@@ -105,8 +105,6 @@ def _handle_request_impl(self):
     if integration is None:
         yield
 
-    weak_handler = weakref.ref(self)
-
     with Hub(hub) as hub:
         headers = self.request.headers
 
