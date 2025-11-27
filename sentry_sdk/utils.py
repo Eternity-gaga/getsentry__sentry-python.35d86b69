@@ -101,25 +101,6 @@ def get_default_release():
     if release:
         return release
 
-    with open(os.path.devnull, "w+") as null:
-        try:
-            release = (
-                subprocess.Popen(
-                    ["git", "rev-parse", "HEAD"],
-                    stdout=subprocess.PIPE,
-                    stderr=null,
-                    stdin=null,
-                )
-                .communicate()[0]
-                .strip()
-                .decode("utf-8")
-            )
-        except (OSError, IOError):
-            pass
-
-        if release:
-            return release
-
     for var in (
         "HEROKU_SLUG_COMMIT",
         "SOURCE_VERSION",
