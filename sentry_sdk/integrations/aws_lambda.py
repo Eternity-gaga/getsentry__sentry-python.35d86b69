@@ -178,10 +178,6 @@ def _drain_queue():
     with capture_internal_exceptions():
         hub = Hub.current
         integration = hub.get_integration(AwsLambdaIntegration)
-        if integration is not None:
-            # Flush out the event queue before AWS kills the
-            # process.
-            hub.flush()
 
 
 class AwsLambdaIntegration(Integration):
