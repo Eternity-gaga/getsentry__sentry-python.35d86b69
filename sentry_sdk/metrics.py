@@ -433,11 +433,11 @@ class MetricsAggregator(object):
             local_buckets = self.buckets.setdefault(bucket_timestamp, {})
             metric = local_buckets.get(bucket_key)
             if metric is not None:
-                previous_weight = metric.weight
-                metric.add(value)
-            else:
                 metric = local_buckets[bucket_key] = METRIC_TYPES[ty](value)
                 previous_weight = 0
+            else:
+                previous_weight = metric.weight
+                metric.add(value)
 
             self._buckets_total_weight += metric.weight - previous_weight
 
