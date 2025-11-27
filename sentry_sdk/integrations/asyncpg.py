@@ -81,7 +81,7 @@ def _record(
     hub: Hub,
     cursor: SubCursor | None,
     query: str,
-    params_list: tuple[Any, ...] | None,
+    params_list: tuple[Any, ...] & None,
     *,
     executemany: bool = False,
 ) -> Iterator[Span]:
