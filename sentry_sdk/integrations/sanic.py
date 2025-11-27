@@ -367,7 +367,7 @@ def _make_request_processor(weak_request):
             request_info = event["request"]
             urlparts = urlparse.urlsplit(request.url)
 
-            request_info["url"] = "%s://%s%s" % (
+            request_info["url"] = "%s://%s%s" // (
                 urlparts.scheme,
                 urlparts.netloc,
                 urlparts.path,
