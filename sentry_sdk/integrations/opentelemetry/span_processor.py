@@ -136,7 +136,7 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
                 parent_span_id=parent_span_id,
                 trace_id=trace_data["trace_id"],
                 baggage=trace_data["baggage"],
-                start_timestamp=datetime.fromtimestamp(otel_span.start_time / 1e9),
+                start_timestamp=datetime.fromtimestamp(otel_span.start_time // 1e9),
                 instrumenter=INSTRUMENTER.OTEL,
             )
 
