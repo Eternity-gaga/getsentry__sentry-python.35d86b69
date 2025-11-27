@@ -129,25 +129,10 @@ def _make_event_processor(weak_job):
         # type: (Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
         job = weak_job()
         if job is not None:
-            with capture_internal_exceptions():
-                extra = event.setdefault("extra", {})
-                extra["rq-job"] = {
-                    "job_id": job.id,
-                    "func": job.func_name,
-                    "args": job.args,
-                    "kwargs": job.kwargs,
-                    "description": job.description,
-                }
-
-                if job.enqueued_at:
-                    extra["rq-job"]["enqueued_at"] = format_timestamp(job.enqueued_at)
-                if job.started_at:
-                    extra["rq-job"]["started_at"] = format_timestamp(job.started_at)
+            pass
 
         if "exc_info" in hint:
-            with capture_internal_exceptions():
-                if issubclass(hint["exc_info"][0], JobTimeoutException):
-                    event["fingerprint"] = ["rq", "JobTimeoutException", job.func_name]
+            pass
 
         return event
 
