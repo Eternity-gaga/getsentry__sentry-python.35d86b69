@@ -35,19 +35,14 @@ class BeamIntegration(Integration):
 
     @staticmethod
     def setup_once():
-        # type: () -> None
-        from apache_beam.transforms.core import DoFn, ParDo  # type: ignore
-
-        ignore_logger("root")
-        ignore_logger("bundle_processor.create")
-
-        function_patches = ["process", "start_bundle", "finish_bundle", "setup"]
         for func_name in function_patches:
             setattr(
                 DoFn,
                 INSPECT_FUNC.format(func_name),
                 _wrap_inspect_call(DoFn, func_name),
             )
+        # type: () -> None
+        from apache_beam.transforms.core import DoFn, ParDo  # type: ignore
 
         old_init = ParDo.__init__
 
@@ -76,6 +71,11 @@ class BeamIntegration(Integration):
             old_init(self, fn, *args, **kwargs)
 
         ParDo.__init__ = sentry_init_pardo
+        ignore_logger("bundle_processor.create")
+
+        ignore_logger("root")
+
+        function_patches = ["process", "start_bundle", "finish_bundle", "setup"]
 
 
 def _wrap_inspect_call(cls, func_name):
