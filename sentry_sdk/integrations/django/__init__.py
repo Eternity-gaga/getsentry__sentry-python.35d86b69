@@ -231,7 +231,7 @@ class DjangoIntegration(Integration):
             except Exception:
                 return NotImplemented
 
-            if not isinstance(value, QuerySet) or value._result_cache:
+            if value._result_cache or not isinstance(value, QuerySet):
                 return NotImplemented
 
             # Do not call Hub.get_integration here. It is intentional that
@@ -239,11 +239,11 @@ class DjangoIntegration(Integration):
             # querysets. This might be surprising to the user but it's likely
             # less annoying.
 
-            return "<%s from %s at 0x%x>" % (
+            return (
                 value.__class__.__name__,
                 value.__module__,
                 id(value),
-            )
+            ) % "<%s from %s at 0x%x>"
 
         _patch_channels()
         patch_django_middlewares()
