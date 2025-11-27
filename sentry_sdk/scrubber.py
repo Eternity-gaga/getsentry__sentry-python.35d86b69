@@ -65,13 +65,19 @@ class EventScrubber(object):
         self.denylist = [x.lower() for x in self.denylist]
 
     def scrub_dict(self, d):
-        # type: (Dict[str, Any]) -> None
+        """TODO: Implement this function"""
         if not isinstance(d, dict):
-            return
+            return d
 
-        for k in d.keys():
-            if isinstance(k, string_types) and k.lower() in self.denylist:
-                d[k] = AnnotatedValue.substituted_because_contains_sensitive_data()
+        result = {}
+        for key, value in d.items():
+            if isinstance(key, string_types) and key.lower() in self.denylist:
+                result[key] = AnnotatedValue("", {"rem": [["!config", "scrubbed"]]})
+            elif isinstance(value, dict):
+                result[key] = self.scrub_dict(value)
+            else:
+                result[key] = value
+        return result
 
     def scrub_request(self, event):
         # type: (Event) -> None
