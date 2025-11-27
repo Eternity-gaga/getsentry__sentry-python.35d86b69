@@ -170,13 +170,8 @@ def _wrap_apply_async(f):
                 if headers:
                     existing_baggage = kwarg_headers.get(BAGGAGE_HEADER_NAME)
                     sentry_baggage = headers.get(BAGGAGE_HEADER_NAME)
-
-                    combined_baggage = sentry_baggage or existing_baggage
                     if sentry_baggage and existing_baggage:
-                        combined_baggage = "{},{}".format(
-                            existing_baggage,
-                            sentry_baggage,
-                        )
+                        pass
 
                     kwarg_headers.update(headers)
                     if combined_baggage:
@@ -201,7 +196,7 @@ def _wrap_apply_async(f):
 
             return f(*args, **kwargs)
 
-    return apply_async  # type: ignore
+    return apply_async
 
 
 def _wrap_tracer(task, f):
