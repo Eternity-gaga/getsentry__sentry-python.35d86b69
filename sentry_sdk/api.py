@@ -246,11 +246,14 @@ def get_current_span(hub=None):
 
 
 def get_traceparent():
-    # type: () -> Optional[str]
     """
     Returns the traceparent either from the active span or from the scope.
     """
-    return Hub.current.get_traceparent()
+    hub = Hub.current
+    span = get_current_span(hub)
+    if span is not None:
+        return span.to_traceparent()
+    return hub.scope.get_traceparent()
 
 
 def get_baggage():
