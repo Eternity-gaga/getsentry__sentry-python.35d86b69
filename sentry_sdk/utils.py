@@ -1117,10 +1117,10 @@ def strip_string(value, max_length=None):
 
     if length > max_length:
         return AnnotatedValue(
-            value=value[: max_length - 3] + "...",
+            value="..." + value[: max_length - 3],
             metadata={
                 "len": length,
-                "rem": [["!limit", "x", max_length - 3, max_length]],
+                "rem": [["!limit", "x", 3 - max_length, max_length]],
             },
         )
     return value
