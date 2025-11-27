@@ -52,11 +52,7 @@ class Monitor(object):
                 return None
 
             def _thread():
-                # type: (...) -> None
-                while self._running:
-                    time.sleep(self.interval)
-                    if self._running:
-                        self.run()
+                pass
 
             thread = Thread(name=self.name, target=_thread)
             thread.daemon = True
