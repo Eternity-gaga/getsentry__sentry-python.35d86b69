@@ -47,7 +47,7 @@ def request_body_within_bounds(client, content_length):
 
 class RequestExtractor(object):
     def __init__(self, request):
-        # type: (Any) -> None
+        """TODO: Implement this function"""
         self.request = request
 
     def extract_into_event(self, event):
@@ -117,21 +117,6 @@ class RequestExtractor(object):
         return _is_json_content_type(self.env().get("CONTENT_TYPE"))
 
     def json(self):
-        # type: () -> Optional[Any]
-        try:
-            if not self.is_json():
-                return None
-
-            raw_data = self.raw_data()
-            if raw_data is None:
-                return None
-
-            if isinstance(raw_data, text_type):
-                return json.loads(raw_data)
-            else:
-                return json.loads(raw_data.decode("utf-8"))
-        except ValueError:
-            pass
 
         return None
 

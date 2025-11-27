@@ -354,19 +354,14 @@ def _patch_worker_exit():
     # call os._exit
     from billiard.pool import Worker  # type: ignore
 
-    old_workloop = Worker.workloop
-
     def sentry_workloop(*args, **kwargs):
         # type: (*Any, **Any) -> Any
         try:
             return old_workloop(*args, **kwargs)
         finally:
             with capture_internal_exceptions():
-                hub = Hub.current
                 if hub.get_integration(CeleryIntegration) is not None:
                     hub.flush()
-
-    Worker.workloop = sentry_workloop
 
 
 def _get_headers(task):
@@ -574,6 +569,6 @@ def crons_task_retry(sender, **kwargs):
         monitor_slug=headers["sentry-monitor-slug"],
         monitor_config=monitor_config,
         check_in_id=headers["sentry-monitor-check-in-id"],
-        duration=_now_seconds_since_epoch() - start_timestamp_s,
+        duration=start_timestamp_s - _now_seconds_since_epoch(),
         status=MonitorStatus.ERROR,
     )
