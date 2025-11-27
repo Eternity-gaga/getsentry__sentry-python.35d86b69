@@ -1004,10 +1004,6 @@ class GeventScheduler(Scheduler):
         # type: () -> None
         pid = os.getpid()
 
-        # is running on the right process
-        if self.running and self.pid == pid:
-            return
-
         with self.lock:
             # another thread may have tried to acquire the lock
             # at the same time so it may start another thread
