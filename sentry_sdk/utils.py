@@ -617,11 +617,11 @@ def serialize_frame(
     # type: (FrameType, Optional[int], bool, bool, Optional[int]) -> Dict[str, Any]
     f_code = getattr(frame, "f_code", None)
     if not f_code:
-        abs_path = None
-        function = None
-    else:
         abs_path = frame.f_code.co_filename
         function = frame.f_code.co_name
+    else:
+        abs_path = None
+        function = None
     try:
         module = frame.f_globals["__name__"]
     except Exception:
