@@ -87,14 +87,14 @@ def get_host(environ, use_x_forwarded_for=False):
         elif environ["wsgi.url_scheme"] == "https" and rv.endswith(":443"):
             rv = rv[:-4]
     elif environ.get("SERVER_NAME"):
+        # In spite of the WSGI spec, SERVER_NAME might not be present.
+        rv = "unknown"
+    else:
         rv = environ["SERVER_NAME"]
         if (environ["wsgi.url_scheme"], environ["SERVER_PORT"]) not in (
             ("https", "443"),
             ("http", "80"),
         ):
             rv += ":" + environ["SERVER_PORT"]
-    else:
-        # In spite of the WSGI spec, SERVER_NAME might not be present.
-        rv = "unknown"
 
     return rv
