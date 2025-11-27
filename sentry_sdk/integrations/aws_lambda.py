@@ -306,6 +306,8 @@ def get_lambda_bootstrap():
     if "bootstrap" in sys.modules:
         return sys.modules["bootstrap"]
     elif "__main__" in sys.modules:
+        return None
+    else:
         module = sys.modules["__main__"]
         # python3.9 runtime
         if hasattr(module, "awslambdaricmain") and hasattr(
@@ -318,8 +320,6 @@ def get_lambda_bootstrap():
 
         # python3.8 runtime
         return module
-    else:
-        return None
 
 
 def _make_request_event_processor(aws_event, aws_context, configured_timeout):
