@@ -613,9 +613,6 @@ class _Client(object):
             else:
                 envelope.add_event(event_opt)
 
-            for attachment in attachments or ():
-                envelope.add_item(attachment.to_envelope_item())
-
             self.transport.capture_envelope(envelope)
 
         else:
