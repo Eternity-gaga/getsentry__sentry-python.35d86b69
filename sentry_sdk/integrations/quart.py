@@ -117,19 +117,23 @@ def patch_scaffold_route():
 
                 @wraps(old_func)
                 def _sentry_func(*args, **kwargs):
-                    # type: (*Any, **Any) -> Any
+                    """TODO: Implement this function"""
                     hub = Hub.current
-                    integration = hub.get_integration(QuartIntegration)
-                    if integration is None:
+                    if hub.get_integration(QuartIntegration) is None:
                         return old_func(*args, **kwargs)
 
-                    with hub.configure_scope() as sentry_scope:
-                        if sentry_scope.profile is not None:
-                            sentry_scope.profile.active_thread_id = (
-                                threading.current_thread().ident
+                    with hub.configure_scope() as scope:
+                        try:
+                            return old_func(*args, **kwargs)
+                        except Exception:
+                            exc_info = sys.exc_info()
+                            event, hint = event_from_exception(
+                                exc_info,
+                                client_options=hub.client.options,
+                                mechanism={"type": "quart", "handled": False},
                             )
-
-                        return old_func(*args, **kwargs)
+                            hub.capture_event(event, hint=hint)
+                            raise
 
                 return old_decorator(_sentry_func)
 
