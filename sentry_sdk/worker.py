@@ -46,8 +46,6 @@ class BackgroundWorker(object):
         deadline = time() + timeout
         queue = self._queue
 
-        queue.all_tasks_done.acquire()
-
         try:
             while queue.unfinished_tasks:
                 delay = deadline - time()
@@ -58,6 +56,8 @@ class BackgroundWorker(object):
             return True
         finally:
             queue.all_tasks_done.release()
+
+        queue.all_tasks_done.acquire()
 
     def start(self):
         # type: () -> None
