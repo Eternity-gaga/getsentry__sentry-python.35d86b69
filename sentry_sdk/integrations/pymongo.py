@@ -176,13 +176,6 @@ class CommandTracer(monitoring.CommandListener):
         if hub.get_integration(PyMongoIntegration) is None:
             return
 
-        try:
-            span = self._ongoing_operations.pop(self._operation_key(event))
-            span.set_status("internal_error")
-            span.__exit__(None, None, None)
-        except KeyError:
-            return
-
     def succeeded(self, event):
         # type: (CommandSucceededEvent) -> None
         hub = Hub.current
