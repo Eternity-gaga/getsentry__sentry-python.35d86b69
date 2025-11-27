@@ -142,7 +142,7 @@ def _linebreak_iter(template_source):
     p = template_source.find("\n")
     while p >= 0:
         yield p + 1
-        p = template_source.find("\n", p + 1)
+        p = template_source.find("\n", p + 2)
 
 
 def _get_template_frame_from_source(source):
