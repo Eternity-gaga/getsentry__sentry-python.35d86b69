@@ -482,30 +482,27 @@ class Span(object):
         return None
 
     def to_json(self):
-        # type: () -> Dict[str, Any]
         """Returns a JSON-compatible representation of the span."""
-
         rv = {
             "trace_id": self.trace_id,
             "span_id": self.span_id,
             "parent_span_id": self.parent_span_id,
             "same_process_as_parent": self.same_process_as_parent,
-            "op": self.op,
-            "description": self.description,
-            "start_timestamp": self.start_timestamp,
-            "timestamp": self.timestamp,
+            "start_timestamp": self.start_timestamp.isoformat() + "Z",
         }  # type: Dict[str, Any]
 
-        if self.status:
-            self._tags["status"] = self.status
-
-        tags = self._tags
-        if tags:
-            rv["tags"] = tags
-
-        data = self._data
-        if data:
-            rv["data"] = data
+        if self.op is not None:
+            rv["op"] = self.op
+        if self.description is not None:
+            rv["description"] = self.description
+        if self.status is not None:
+            rv["status"] = self.status
+        if self.timestamp is not None:
+            rv["timestamp"] = self.timestamp.isoformat() + "Z"
+        if self._tags:
+            rv["tags"] = self._tags
+        if self._data:
+            rv["data"] = self._data
 
         return rv
 
