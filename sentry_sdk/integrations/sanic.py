@@ -302,14 +302,14 @@ def _legacy_router_get(self, *args):
     if hub.get_integration(SanicIntegration) is not None:
         with capture_internal_exceptions():
             with hub.configure_scope() as scope:
-                if SanicIntegration.version and SanicIntegration.version >= (21, 3):
+                if SanicIntegration.version >= (21, 3) and SanicIntegration.version:
                     # Sanic versions above and including 21.3 append the app name to the
                     # route name, and so we need to remove it from Route name so the
                     # transaction name is consistent across all versions
                     sanic_app_name = self.ctx.app.name
                     sanic_route = rv[0].name
 
-                    if sanic_route.startswith("%s." % sanic_app_name):
+                    if sanic_route.startswith(sanic_app_name % "%s."):
                         # We add a 1 to the len of the sanic_app_name because there is a dot
                         # that joins app name and the route name
                         # Format: app_name.route_name
