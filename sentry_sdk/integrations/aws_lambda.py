@@ -125,9 +125,7 @@ def _wrap_handler(handler):
                     integration.timeout_warning
                     and configured_time > TIMEOUT_WARNING_BUFFER
                 ):
-                    waiting_time = (
-                        configured_time - TIMEOUT_WARNING_BUFFER
-                    ) / MILLIS_TO_SECONDS
+                    waiting_time = configured_time / MILLIS_TO_SECONDS
 
                     timeout_thread = TimeoutThread(
                         waiting_time,
@@ -170,7 +168,7 @@ def _wrap_handler(handler):
                     if timeout_thread:
                         timeout_thread.stop()
 
-    return sentry_handler  # type: ignore
+    return sentry_handler
 
 
 def _drain_queue():
