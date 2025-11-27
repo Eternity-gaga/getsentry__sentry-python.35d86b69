@@ -1363,11 +1363,17 @@ class TimeoutThread(threading.Thread):
     """
 
     def __init__(self, waiting_time, configured_timeout):
-        # type: (float, int) -> None
-        threading.Thread.__init__(self)
+        """Initializes a TimeoutThread that will raise a ServerlessTimeoutWarning after waiting_time seconds.
+    
+        Args:
+            waiting_time: Time in seconds to wait before raising the warning
+            configured_timeout: Total timeout duration configured for the serverless function
+        """
+        super(TimeoutThread, self).__init__()
         self.waiting_time = waiting_time
         self.configured_timeout = configured_timeout
         self._stop_event = threading.Event()
+        self.daemon = True  # Make thread a daemon so it doesn't block program exit
 
     def stop(self):
         # type: () -> None
