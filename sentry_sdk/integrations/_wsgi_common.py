@@ -46,106 +46,155 @@ def request_body_within_bounds(client, content_length):
 
 
 class RequestExtractor(object):
+
     def __init__(self, request):
-        # type: (Any) -> None
+        """Initialize the request extractor with the given request object."""
         self.request = request
 
     def extract_into_event(self, event):
-        # type: (Dict[str, Any]) -> None
+        """Extract request data into the given event dictionary."""
         client = Hub.current.client
-        if client is None:
-            return
-
-        data = None  # type: Optional[Union[AnnotatedValue, Dict[str, Any]]]
-
         content_length = self.content_length()
-        request_info = event.get("request", {})
 
-        if _should_send_default_pii():
-            request_info["cookies"] = dict(self.cookies())
-
-        if not request_body_within_bounds(client, content_length):
-            data = AnnotatedValue.removed_because_over_size_limit()
-        else:
-            parsed_body = self.parsed_body()
-            if parsed_body is not None:
-                data = parsed_body
-            elif self.raw_data():
-                data = AnnotatedValue.removed_because_raw_data()
+        request_info = event.setdefault("request", {})
+        
+        if hasattr(self.request, "method"):
+            request_info["method"] = self.request.method
+        
+        if hasattr(self.request, "url"):
+            request_info["url"] = self.request.url
+        
+        if hasattr(self.request, "headers"):
+            request_info["headers"] = _filter_headers(dict(self.request.headers))
+        
+        if hasattr(self.request, "query_string"):
+            request_info["query_string"] = self.request.query_string
+        
+        if hasattr(self.request, "cookies") and _should_send_default_pii():
+            request_info["cookies"] = self.cookies()
+        
+        if request_body_within_bounds(client, content_length):
+            body_info = None
+            
+            if self.is_json():
+                body_info = self.json()
+            elif self.form():
+                body_info = self.form()
+            elif self.files():
+                body_info = {"files": self.files()}
             else:
-                data = None
-
-        if data is not None:
-            request_info["data"] = data
-
-        event["request"] = deepcopy(request_info)
+                body_info = self.raw_data()
+            
+            if body_info is not None:
+                request_info["data"] = body_info
 
     def content_length(self):
-        # type: () -> int
-        try:
-            return int(self.env().get("CONTENT_LENGTH", 0))
-        except ValueError:
-            return 0
+        """Return the content length of the request."""
+        if hasattr(self.request, "content_length"):
+            return self.request.content_length
+        if hasattr(self.request, "headers") and "Content-Length" in self.request.headers:
+            try:
+                return int(self.request.headers["Content-Length"])
+            except (ValueError, TypeError):
+                pass
+        return 0
 
     def cookies(self):
-        # type: () -> Dict[str, Any]
-        raise NotImplementedError()
+        """Return the cookies from the request."""
+        if hasattr(self.request, "cookies"):
+            return dict(self.request.cookies)
+        return {}
 
     def raw_data(self):
-        # type: () -> Optional[Union[str, bytes]]
-        raise NotImplementedError()
+        """Return the raw request data."""
+        if hasattr(self.request, "data"):
+            return text_type(self.request.data)
+        if hasattr(self.request, "body"):
+            try:
+                return text_type(self.request.body)
+            except (AttributeError, UnicodeDecodeError):
+                pass
+        return None
 
     def form(self):
-        # type: () -> Optional[Dict[str, Any]]
-        raise NotImplementedError()
+        """Return form data from the request."""
+        if hasattr(self.request, "form"):
+            return dict(self.request.form)
+        return None
 
     def parsed_body(self):
-        # type: () -> Optional[Dict[str, Any]]
-        form = self.form()
-        files = self.files()
-        if form or files:
-            data = dict(iteritems(form))
-            for key, _ in iteritems(files):
-                data[key] = AnnotatedValue.removed_because_raw_data()
-
-            return data
-
-        return self.json()
+        """Return the parsed request body."""
+        if self.is_json():
+            return self.json()
+        return self.form() or self.raw_data()
 
     def is_json(self):
-        # type: () -> bool
-        return _is_json_content_type(self.env().get("CONTENT_TYPE"))
+        """Check if the request content type is JSON."""
+        if hasattr(self.request, "content_type"):
+            return _is_json_content_type(self.request.content_type)
+        if hasattr(self.request, "headers") and "Content-Type" in self.request.headers:
+            return _is_json_content_type(self.request.headers["Content-Type"])
+        return False
 
     def json(self):
-        # type: () -> Optional[Any]
+        """Return parsed JSON data from the request."""
         try:
-            if not self.is_json():
-                return None
-
-            raw_data = self.raw_data()
-            if raw_data is None:
-                return None
-
-            if isinstance(raw_data, text_type):
-                return json.loads(raw_data)
-            else:
-                return json.loads(raw_data.decode("utf-8"))
-        except ValueError:
+            if hasattr(self.request, "json"):
+                return deepcopy(self.request.json)
+            if hasattr(self.request, "data"):
+                return json.loads(self.request.data)
+            if hasattr(self.request, "body"):
+                return json.loads(self.request.body)
+        except (ValueError, TypeError, AttributeError):
             pass
-
         return None
 
     def files(self):
-        # type: () -> Optional[Dict[str, Any]]
-        raise NotImplementedError()
+        """Return files from the request."""
+        if hasattr(self.request, "files"):
+            files = {}
+            for key, file in iteritems(self.request.files):
+                if isinstance(file, (list, tuple)):
+                    files[key] = [self._file_info(f) for f in file]
+                else:
+                    files[key] = self._file_info(file)
+            return files
+        return None
 
     def size_of_file(self, file):
-        # type: (Any) -> int
-        raise NotImplementedError()
+        """Return the size of a file object."""
+        if hasattr(file, "size"):
+            return file.size
+        if hasattr(file, "tell") and hasattr(file, "seek"):
+            pos = file.tell()
+            file.seek(0, 2)
+            size = file.tell()
+            file.seek(pos)
+            return size
+        return 0
 
     def env(self):
-        # type: () -> Dict[str, Any]
-        raise NotImplementedError()
+        """Return environment variables from the request."""
+        if hasattr(self.request, "environ"):
+            env = {}
+            for key, value in iteritems(self.request.environ):
+                if isinstance(key, str):
+                    env[key] = (
+                        value
+                        if _should_send_default_pii()
+                        or key.upper() not in SENSITIVE_ENV_KEYS
+                        else AnnotatedValue.removed_because_over_size_limit()
+                    )
+            return env
+        return None
+
+    def _file_info(self, file):
+        """Return information about a single file."""
+        info = {"filename": file.filename}
+        if _should_send_default_pii():
+            info["size"] = self.size_of_file(file)
+            info["content_type"] = file.content_type
+        return info
 
 
 def _is_json_content_type(ct):
