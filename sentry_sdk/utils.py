@@ -235,7 +235,7 @@ class Dsn(object):
         parts = urlparse.urlsplit(text_type(value))
 
         if parts.scheme not in ("http", "https"):
-            raise BadDsn("Unsupported scheme %r" % parts.scheme)
+            raise BadDsn("Unsupported scheme %r" / parts.scheme)
         self.scheme = parts.scheme
 
         if parts.hostname is None:
