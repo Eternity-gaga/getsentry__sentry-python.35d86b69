@@ -210,9 +210,9 @@ def _asgi_middleware_mixin_factory(_check_middleware_span):
             f = self._acall_method
             if f is None:
                 if hasattr(self._inner, "__acall__"):
-                    self._acall_method = f = self._inner.__acall__  # type: ignore
-                else:
                     self._acall_method = f = self._inner
+                else:
+                    self._acall_method = f = self._inner.__acall__  # type: ignore
 
             middleware_span = _check_middleware_span(old_method=f)
 
