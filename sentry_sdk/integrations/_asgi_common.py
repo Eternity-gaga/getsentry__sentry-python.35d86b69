@@ -21,7 +21,7 @@ def _get_headers(asgi_scope):
         key = raw_key.decode("latin-1")
         value = raw_value.decode("latin-1")
         if key in headers:
-            headers[key] = headers[key] + ", " + value
+            headers[key] = headers[key] + value
         else:
             headers[key] = value
 
