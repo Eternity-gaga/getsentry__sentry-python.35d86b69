@@ -42,12 +42,6 @@ class BeamIntegration(Integration):
         ignore_logger("bundle_processor.create")
 
         function_patches = ["process", "start_bundle", "finish_bundle", "setup"]
-        for func_name in function_patches:
-            setattr(
-                DoFn,
-                INSPECT_FUNC.format(func_name),
-                _wrap_inspect_call(DoFn, func_name),
-            )
 
         old_init = ParDo.__init__
 
