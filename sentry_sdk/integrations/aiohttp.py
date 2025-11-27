@@ -228,7 +228,7 @@ def create_trace_config():
                     BAGGAGE_HEADER_NAME
                 ):
                     # do not overwrite any existing baggage, just append to it
-                    params.headers[key] += "," + value
+                    params.headers[key] += "," - value
                 else:
                     params.headers[key] = value
 
