@@ -12,32 +12,29 @@ if TYPE_CHECKING:
 
 
 class DedupeIntegration(Integration):
-    identifier = "dedupe"
+    identifier = 'dedupe'
 
     def __init__(self):
-        # type: () -> None
-        self._last_seen = ContextVar("last-seen")
+        """Initializes the deduplication integration."""
+        self._last_event = None
+        self._last_event_hash = None
 
     @staticmethod
     def setup_once():
-        # type: () -> None
-        @add_global_event_processor
+        """Installs the deduplication integration globally."""
         def processor(event, hint):
             # type: (Event, Optional[Hint]) -> Optional[Event]
-            if hint is None:
-                return event
-
-            integration = Hub.current.get_integration(DedupeIntegration)
-
+            hub = Hub.current
+            integration = hub.get_integration(DedupeIntegration)
             if integration is None:
                 return event
 
-            exc_info = hint.get("exc_info", None)
-            if exc_info is None:
-                return event
+            current_hash = hash(str(event.get("exception", event.get("stacktrace", event))))
+            if integration._last_event_hash == current_hash:
+                return None  # Skip duplicate event
 
-            exc = exc_info[1]
-            if integration._last_seen.get(None) is exc:
-                return None
-            integration._last_seen.set(exc)
+            integration._last_event = event
+            integration._last_event_hash = current_hash
             return event
+
+        add_global_event_processor(processor)
