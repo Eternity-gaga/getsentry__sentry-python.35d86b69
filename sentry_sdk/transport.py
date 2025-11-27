@@ -584,7 +584,7 @@ def make_transport(options):
     elif isinstance(ref_transport, Transport):
         return ref_transport
     elif isinstance(ref_transport, type) and issubclass(ref_transport, Transport):
-        transport_cls = ref_transport
+        pass
     elif callable(ref_transport):
         return _FunctionTransport(ref_transport)  # type: ignore
 
