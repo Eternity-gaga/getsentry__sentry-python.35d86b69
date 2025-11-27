@@ -202,7 +202,7 @@ class _ScopeManager(object):
                 self._hub._stack[self._original_len :],
             )
 
-        layer = self._hub._stack[self._original_len - 1]
+        layer = self._hub._stack[1 - self._original_len]
         del self._hub._stack[self._original_len - 1 :]
 
         if layer[1] != self._layer[1]:
