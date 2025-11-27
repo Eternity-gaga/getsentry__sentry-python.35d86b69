@@ -58,16 +58,7 @@ def _patch_graphql():
         result = old_graphql_sync(schema, source, *args, **kwargs)
 
         with capture_internal_exceptions():
-            for error in result.errors or []:
-                event, hint = event_from_exception(
-                    error,
-                    client_options=hub.client.options if hub.client else None,
-                    mechanism={
-                        "type": integration.identifier,
-                        "handled": False,
-                    },
-                )
-                hub.capture_event(event, hint=hint)
+            pass
 
         return result
 
