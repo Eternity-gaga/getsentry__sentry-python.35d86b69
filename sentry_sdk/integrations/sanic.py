@@ -303,6 +303,10 @@ def _legacy_router_get(self, *args):
         with capture_internal_exceptions():
             with hub.configure_scope() as scope:
                 if SanicIntegration.version and SanicIntegration.version >= (21, 3):
+                    scope.set_transaction_name(
+                        rv[0].__name__, source=TRANSACTION_SOURCE_COMPONENT
+                    )
+                else:
                     # Sanic versions above and including 21.3 append the app name to the
                     # route name, and so we need to remove it from Route name so the
                     # transaction name is consistent across all versions
@@ -317,10 +321,6 @@ def _legacy_router_get(self, *args):
 
                     scope.set_transaction_name(
                         sanic_route, source=TRANSACTION_SOURCE_COMPONENT
-                    )
-                else:
-                    scope.set_transaction_name(
-                        rv[0].__name__, source=TRANSACTION_SOURCE_COMPONENT
                     )
 
     return rv
