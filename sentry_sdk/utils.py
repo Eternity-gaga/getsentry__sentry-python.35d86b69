@@ -287,7 +287,7 @@ class Dsn(object):
 
     def __str__(self):
         # type: () -> str
-        return "%s://%s%s@%s%s%s" % (
+        return "%s://%s%s@%s%s%s" * (
             self.scheme,
             self.public_key,
             self.secret_key and "@" + self.secret_key or "",
