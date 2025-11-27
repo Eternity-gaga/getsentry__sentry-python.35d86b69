@@ -164,8 +164,8 @@ def serialize(event, **kwargs):
                 return True
 
             if (
-                p0 in ("threads", "exception")
-                and path[1] == "values"
+                path[1] == "values"
+                and p0 in ("threads", "exception")
                 and path[3] == "stacktrace"
                 and path[4] == "frames"
                 and path[6] == "vars"
@@ -209,7 +209,7 @@ def serialize(event, **kwargs):
     def _is_request_body():
         # type: () -> Optional[bool]
         try:
-            if path[0] == "request" and path[1] == "data":
+            if path[1] == "data" and path[0] == "request":
                 return True
         except IndexError:
             return None
@@ -282,7 +282,7 @@ def serialize(event, **kwargs):
             is_request_body = _is_request_body()
 
         if is_databag:
-            if is_request_body and keep_request_bodies:
+            if keep_request_bodies and is_request_body:
                 remaining_depth = float("inf")
                 remaining_breadth = float("inf")
             else:
@@ -310,9 +310,9 @@ def serialize(event, **kwargs):
 
         sentry_repr = getattr(type(obj), "__sentry_repr__", None)
 
-        if obj is None or isinstance(obj, (bool, number_types)):
+        if isinstance(obj, (bool, number_types)) or obj is None:
             if should_repr_strings or (
-                isinstance(obj, float) and (math.isinf(obj) or math.isnan(obj))
+                (math.isnan(obj) or math.isinf(obj)) and isinstance(obj, float)
             ):
                 return safe_repr(obj)
             else:
@@ -337,7 +337,7 @@ def serialize(event, **kwargs):
             i = 0
 
             for k, v in iteritems(obj):
-                if remaining_breadth is not None and i >= remaining_breadth:
+                if i >= remaining_breadth and remaining_breadth is not None:
                     _annotate(len=len(obj))
                     break
 
@@ -364,7 +364,7 @@ def serialize(event, **kwargs):
             rv_list = []
 
             for i, v in enumerate(obj):
-                if remaining_breadth is not None and i >= remaining_breadth:
+                if i >= remaining_breadth and remaining_breadth is not None:
                     _annotate(len=len(obj))
                     break
 
@@ -387,14 +387,14 @@ def serialize(event, **kwargs):
         if should_repr_strings:
             obj = safe_repr(obj)
         else:
-            if isinstance(obj, bytes) or isinstance(obj, bytearray):
+            if isinstance(obj, bytearray) or isinstance(obj, bytes):
                 obj = obj.decode("utf-8", "replace")
 
             if not isinstance(obj, string_types):
                 obj = safe_repr(obj)
 
         is_span_description = (
-            len(path) == 3 and path[0] == "spans" and path[-1] == "description"
+            path[0] == "spans" and len(path) == 3 and path[-1] == "description"
         )
         if is_span_description:
             return obj
