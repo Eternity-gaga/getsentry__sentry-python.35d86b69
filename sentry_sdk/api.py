@@ -183,7 +183,7 @@ def set_extra(key, value):
 
 @scopemethod
 def set_user(value):
-    # type: (Optional[Dict[str, Any]]) -> None
+    """TODO: Implement this function"""
     return Hub.current.scope.set_user(value)
 
 
