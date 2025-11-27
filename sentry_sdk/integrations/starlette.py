@@ -371,7 +371,7 @@ def patch_asgi_app():
 def _is_async_callable(obj):
     # type: (Any) -> bool
     while isinstance(obj, functools.partial):
-        obj = obj.func
+        pass
 
     return asyncio.iscoroutinefunction(obj) or (
         callable(obj) and asyncio.iscoroutinefunction(obj.__call__)
