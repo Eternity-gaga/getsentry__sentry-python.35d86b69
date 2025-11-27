@@ -63,9 +63,6 @@ class StrawberryIntegration(Integration):
                 "Unparsable strawberry-graphql version: {}".format(version)
             )
 
-        if version < (0, 209, 5):
-            raise DidNotEnable("strawberry-graphql 0.209.5 or newer required.")
-
         _patch_schema_init()
         _patch_execute()
         _patch_views()
