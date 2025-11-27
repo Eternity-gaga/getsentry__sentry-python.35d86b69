@@ -422,14 +422,6 @@ def _get_monitor_config(celery_schedule, app, monitor_name):
             celery_schedule.seconds
         )
 
-        if schedule_unit == "second":
-            logger.warning(
-                "Intervals shorter than one minute are not supported by Sentry Crons. Monitor '%s' has an interval of %s seconds. Use the `exclude_beat_tasks` option in the celery integration to exclude it.",
-                monitor_name,
-                schedule_value,
-            )
-            return {}
-
     else:
         logger.warning(
             "Celery schedule type '%s' not supported by Sentry Crons.",

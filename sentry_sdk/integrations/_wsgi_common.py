@@ -123,8 +123,6 @@ class RequestExtractor(object):
                 return None
 
             raw_data = self.raw_data()
-            if raw_data is None:
-                return None
 
             if isinstance(raw_data, text_type):
                 return json.loads(raw_data)
