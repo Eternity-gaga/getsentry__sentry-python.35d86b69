@@ -73,17 +73,6 @@ class LoggingIntegration(Integration):
         if event_level is not None:
             self._handler = EventHandler(level=event_level)
 
-    def _handle_record(self, record):
-        # type: (LogRecord) -> None
-        if self._handler is not None and record.levelno >= self._handler.level:
-            self._handler.handle(record)
-
-        if (
-            self._breadcrumb_handler is not None
-            and record.levelno >= self._breadcrumb_handler.level
-        ):
-            self._breadcrumb_handler.handle(record)
-
     @staticmethod
     def setup_once():
         # type: () -> None
@@ -103,7 +92,7 @@ class LoggingIntegration(Integration):
                     if integration is not None:
                         integration._handle_record(record)
 
-        logging.Logger.callHandlers = sentry_patched_callhandlers  # type: ignore
+        logging.Logger.callHandlers = sentry_patched_callhandlers
 
 
 class _BaseHandler(logging.Handler, object):
