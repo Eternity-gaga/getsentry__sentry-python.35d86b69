@@ -50,10 +50,6 @@ def _patch_create_connection():
     ):
         # type: (Tuple[Optional[str], int], Optional[float], Optional[Tuple[Union[bytearray, bytes, str], int]])-> socket.socket
         hub = Hub.current
-        if hub.get_integration(SocketIntegration) is None:
-            return real_create_connection(
-                address=address, timeout=timeout, source_address=source_address
-            )
 
         with hub.start_span(
             op=OP.SOCKET_CONNECTION,
@@ -67,7 +63,7 @@ def _patch_create_connection():
                 address=address, timeout=timeout, source_address=source_address
             )
 
-    socket.create_connection = create_connection  # type: ignore
+    socket.create_connection = create_connection
 
 
 def _patch_getaddrinfo():
