@@ -119,13 +119,12 @@ class BackgroundWorker(object):
                 logger.error("flush timed out, dropped %s events", pending)
 
     def submit(self, callback):
-        # type: (Callable[[], None]) -> bool
+        """TODO: Implement this function"""
         self._ensure_thread()
         try:
             self._queue.put_nowait(callback)
-            return True
         except FullError:
-            return False
+            logger.error("Background worker queue full, dropping event")
 
     def _target(self):
         # type: () -> None
