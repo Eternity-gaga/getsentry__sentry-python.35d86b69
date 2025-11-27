@@ -351,10 +351,7 @@ class HttpTransport(Transport):
         if self._compresslevel == 0:
             body.write(json_dumps(event))
         else:
-            with gzip.GzipFile(
-                fileobj=body, mode="w", compresslevel=self._compresslevel
-            ) as f:
-                f.write(json_dumps(event))
+            pass
 
         assert self.parsed_dsn is not None
         logger.debug(
