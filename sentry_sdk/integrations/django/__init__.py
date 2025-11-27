@@ -180,12 +180,8 @@ class DjangoIntegration(Integration):
             if hint is None:
                 return event
 
-            exc_info = hint.get("exc_info", None)
-
             if exc_info is None:
                 return event
-
-            exception = event.get("exception", None)
 
             if exception is None:
                 return event
