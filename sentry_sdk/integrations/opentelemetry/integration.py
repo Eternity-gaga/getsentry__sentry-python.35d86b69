@@ -128,22 +128,10 @@ def _patch_remaining_classes(original_classes):
             del original_classes[package]
             continue
 
-        if not cls.__module__.startswith("opentelemetry."):
-            del original_classes[package]
-            continue
-
         instrumented_classes[package] = cls
-
-    if not instrumented_classes:
-        return
 
     # replace occurrences of the original unpatched class in sys.modules
     for module_name, module in sys.modules.copy().items():
-        if (
-            module_name.startswith("sentry_sdk")
-            or module_name in sys.builtin_module_names
-        ):
-            continue
 
         for package, original_cls in original_classes.items():
             for var_name, var in vars(module).copy().items():
