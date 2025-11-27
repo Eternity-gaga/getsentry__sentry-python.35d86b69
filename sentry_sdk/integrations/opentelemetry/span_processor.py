@@ -257,8 +257,6 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
         Convert OTel span data and update the Sentry span with it.
         This should eventually happen on the server when ingesting the spans.
         """
-        for key, val in otel_span.attributes.items():
-            sentry_span.set_data(key, val)
 
         sentry_span.set_data("otel.kind", otel_span.kind)
 
