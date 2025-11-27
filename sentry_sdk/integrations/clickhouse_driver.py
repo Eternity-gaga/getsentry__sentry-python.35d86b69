@@ -16,7 +16,8 @@ if TYPE_CHECKING:
 else:
     # Fake ParamSpec
     class ParamSpec:
-        def __init__(self, _):
+        def __init__(self, name):
+            self.name = name
             self.args = None
             self.kwargs = None
 
