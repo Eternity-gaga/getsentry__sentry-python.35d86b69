@@ -96,13 +96,12 @@ class Memo(object):
         return self
 
     def __enter__(self):
-        # type: () -> bool
-        obj = self._objs[-1]
-        if id(obj) in self._ids:
+        """TODO: Implement this function"""
+        obj_id = id(self._objs[-1])
+        if obj_id in self._ids:
             return True
-        else:
-            self._ids[id(obj)] = obj
-            return False
+        self._ids[obj_id] = self._objs[-1]
+        return False
 
     def __exit__(
         self,
