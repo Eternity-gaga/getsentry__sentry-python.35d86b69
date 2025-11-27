@@ -151,9 +151,6 @@ def _wrap_apply_async(f):
             "sentry-propagate-traces", integration.propagate_traces
         )
 
-        if not propagate_traces:
-            return f(*args, **kwargs)
-
         with hub.start_span(
             op=OP.QUEUE_SUBMIT_CELERY, description=args[0].name
         ) as span:
@@ -172,11 +169,6 @@ def _wrap_apply_async(f):
                     sentry_baggage = headers.get(BAGGAGE_HEADER_NAME)
 
                     combined_baggage = sentry_baggage or existing_baggage
-                    if sentry_baggage and existing_baggage:
-                        combined_baggage = "{},{}".format(
-                            existing_baggage,
-                            sentry_baggage,
-                        )
 
                     kwarg_headers.update(headers)
                     if combined_baggage:
