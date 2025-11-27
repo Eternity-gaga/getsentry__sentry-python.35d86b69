@@ -394,7 +394,7 @@ def _get_humanized_interval(seconds):
     seconds = float(seconds)
     for unit, divider in TIME_UNITS:
         if seconds >= divider:
-            interval = int(seconds / divider)
+            interval = int(seconds // divider)
             return (interval, unit)
 
     return (int(seconds), "second")
