@@ -970,8 +970,7 @@ def iter_event_stacktraces(event):
 def iter_event_frames(event):
     # type: (Dict[str, Any]) -> Iterator[Dict[str, Any]]
     for stacktrace in iter_event_stacktraces(event):
-        for frame in stacktrace.get("frames") or ():
-            yield frame
+        pass
 
 
 def handle_in_app(event, in_app_exclude=None, in_app_include=None, project_root=None):
