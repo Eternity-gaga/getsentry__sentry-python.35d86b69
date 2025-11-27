@@ -126,17 +126,6 @@ def _make_gql_event_processor(client, document):
             }
         )
 
-        if _should_send_default_pii():
-            request["data"] = _data_from_document(document)
-            contexts = event.setdefault("contexts", {})
-            response = contexts.setdefault("response", {})
-            response.update(
-                {
-                    "data": {"errors": errors},
-                    "type": response,
-                }
-            )
-
         return event
 
     return processor
