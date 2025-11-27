@@ -206,8 +206,6 @@ def _format_sql(cursor, sql):
     try:
         if hasattr(cursor, "mogrify"):
             real_sql = cursor.mogrify(sql)
-            if isinstance(real_sql, bytes):
-                real_sql = real_sql.decode(cursor.connection.encoding)
     except Exception:
         real_sql = None
 
