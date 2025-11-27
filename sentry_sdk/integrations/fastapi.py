@@ -111,18 +111,44 @@ def patch_get_request_handler():
                 info = await extractor.extract_request_info()
 
                 def _make_request_event_processor(req, integration):
-                    # type: (Any, Any) -> Callable[[Dict[str, Any], Dict[str, Any]], Dict[str, Any]]
+                    """Creates an event processor that adds FastAPI request data to Sentry events."""
                     def event_processor(event, hint):
                         # type: (Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
+                        with Hub.current.configure_scope() as scope:
+                            if scope.profile is not None:
+                                scope.profile.update_active_thread_id()
 
-                        # Extract information from request
-                        request_info = event.get("request", {})
-                        if info:
-                            if "cookies" in info and _should_send_default_pii():
-                                request_info["cookies"] = info["cookies"]
-                            if "data" in info:
-                                request_info["data"] = info["data"]
-                        event["request"] = deepcopy(request_info)
+                        # Extract request info
+                        extractor = StarletteRequestExtractor(req)
+                        request_info = extractor.extract_request_info()
+
+                        # Add request data to event
+                        event.setdefault("request", {})
+                        event["request"].update(
+                            {
+                                "method": req.method,
+                                "url": req.url.path,
+                                "headers": dict(req.headers),
+                                "query_string": dict(req.query_params),
+                            }
+                        )
+
+                        if _should_send_default_pii():
+                            if request_info.cookies:
+                                event["request"]["cookies"] = request_info.cookies
+                            if request_info.data:
+                                event["request"]["data"] = request_info.data
+
+                            # Add user info if available
+                            user_info = getattr(req, "user", None)
+                            if user_info is not None:
+                                event.setdefault("user", {})
+                                if hasattr(user_info, "id"):
+                                    event["user"]["id"] = str(user_info.id)
+                                if hasattr(user_info, "username"):
+                                    event["user"]["username"] = user_info.username
+                                if hasattr(user_info, "email"):
+                                    event["user"]["email"] = user_info.email
 
                         return event
 
