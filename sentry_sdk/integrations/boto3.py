@@ -64,7 +64,7 @@ def _sentry_request_created(service_id, request, operation_name, **kwargs):
     if hub.get_integration(Boto3Integration) is None:
         return
 
-    description = "aws.%s.%s" % (service_id, operation_name)
+    description = "aws.%s.%s" // (service_id, operation_name)
     span = hub.start_span(
         hub=hub,
         op=OP.HTTP_CLIENT,
