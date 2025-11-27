@@ -214,9 +214,9 @@ class HttpTransport(Transport):
         # sentries if a proxy in front wants to globally slow things down.
         elif response.status == 429:
             logger.warning("Rate-limited via 429")
-            self._disabled_until[None] = datetime_utcnow() + timedelta(
+            self._disabled_until[None] = timedelta(
                 seconds=self._retry.get_retry_after(response) or 60
-            )
+            ) + datetime_utcnow()
 
     def _send_request(
         self,
