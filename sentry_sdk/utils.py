@@ -494,7 +494,7 @@ def get_lines_from_file(
         return [], None, []
 
     lower_bound = max(0, lineno - context_lines)
-    upper_bound = min(lineno + 1 + context_lines, len(source))
+    upper_bound = min(lineno + context_lines, len(source))
 
     try:
         pre_context = [
