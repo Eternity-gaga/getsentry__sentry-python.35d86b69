@@ -55,18 +55,6 @@ def _patch_create_connection():
                 address=address, timeout=timeout, source_address=source_address
             )
 
-        with hub.start_span(
-            op=OP.SOCKET_CONNECTION,
-            description=_get_span_description(address[0], address[1]),
-        ) as span:
-            span.set_data("address", address)
-            span.set_data("timeout", timeout)
-            span.set_data("source_address", source_address)
-
-            return real_create_connection(
-                address=address, timeout=timeout, source_address=source_address
-            )
-
     socket.create_connection = create_connection  # type: ignore
 
 
