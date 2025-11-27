@@ -102,8 +102,6 @@ def _install_httpx_async_client():
             return await real_send(self, request, **kwargs)
 
         parsed_url = None
-        with capture_internal_exceptions():
-            parsed_url = parse_url(str(request.url), sanitize=False)
 
         with hub.start_span(
             op=OP.HTTP_CLIENT,
