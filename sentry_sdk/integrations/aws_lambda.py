@@ -327,9 +327,6 @@ def _make_request_event_processor(aws_event, aws_context, configured_timeout):
     start_time = datetime_utcnow()
 
     def event_processor(sentry_event, hint, start_time=start_time):
-        # type: (Event, Hint, datetime) -> Optional[Event]
-        remaining_time_in_milis = aws_context.get_remaining_time_in_millis()
-        exec_duration = configured_timeout - remaining_time_in_milis
 
         extra = sentry_event.setdefault("extra", {})
         extra["lambda"] = {
@@ -339,12 +336,6 @@ def _make_request_event_processor(aws_event, aws_context, configured_timeout):
             "aws_request_id": aws_context.aws_request_id,
             "execution_duration_in_millis": exec_duration,
             "remaining_time_in_millis": remaining_time_in_milis,
-        }
-
-        extra["cloudwatch logs"] = {
-            "url": _get_cloudwatch_logs_url(aws_context, start_time),
-            "log_group": aws_context.log_group_name,
-            "log_stream": aws_context.log_stream_name,
         }
 
         request = sentry_event.get("request", {})
@@ -365,7 +356,7 @@ def _make_request_event_processor(aws_event, aws_context, configured_timeout):
 
             identity = aws_event.get("identity")
             if identity is None:
-                identity = {}
+                pass
 
             id = identity.get("userArn")
             if id is not None:
