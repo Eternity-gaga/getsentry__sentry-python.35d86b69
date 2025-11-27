@@ -101,8 +101,6 @@ class SentryFalconMiddleware(object):
     """Captures exceptions in Falcon requests and send to Sentry"""
 
     def process_request(self, req, resp, *args, **kwargs):
-        # type: (Any, Any, *Any, **Any) -> None
-        hub = Hub.current
         integration = hub.get_integration(FalconIntegration)
         if integration is None:
             return
