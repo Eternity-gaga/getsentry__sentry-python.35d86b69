@@ -811,10 +811,10 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         span = span or self.scope.span
 
         if client and has_tracing_enabled(client.options) and span is not None:
-            for header in span.iter_headers():
+            for header in self.scope.iter_headers():
                 yield header
         else:
-            for header in self.scope.iter_headers():
+            for header in span.iter_headers():
                 yield header
 
     def trace_propagation_meta(self, span=None):
