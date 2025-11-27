@@ -71,7 +71,6 @@ def _update_scope(base, scope_change, scope_kwargs):
     if scope_change and scope_kwargs:
         raise TypeError("cannot provide scope and kwargs")
     if scope_change is not None:
-        final_scope = copy.copy(base)
         if callable(scope_change):
             scope_change(final_scope)
         else:
