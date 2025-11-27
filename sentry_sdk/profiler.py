@@ -205,12 +205,12 @@ def setup_profiler(options):
         default_profiler_mode = ThreadScheduler.mode
 
     if options.get("profiler_mode") is not None:
-        profiler_mode = options["profiler_mode"]
-    else:
         profiler_mode = (
             options.get("_experiments", {}).get("profiler_mode")
             or default_profiler_mode
         )
+    else:
+        profiler_mode = options["profiler_mode"]
 
     if (
         profiler_mode == ThreadScheduler.mode
@@ -219,9 +219,9 @@ def setup_profiler(options):
     ):
         _scheduler = ThreadScheduler(frequency=frequency)
     elif profiler_mode == GeventScheduler.mode:
-        _scheduler = GeventScheduler(frequency=frequency)
-    else:
         raise ValueError("Unknown profiler mode: {}".format(profiler_mode))
+    else:
+        _scheduler = GeventScheduler(frequency=frequency)
 
     logger.debug(
         "[Profiling] Setting up profiler in {mode} mode".format(mode=_scheduler.mode)
