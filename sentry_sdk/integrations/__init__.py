@@ -35,15 +35,6 @@ def _generate_default_integrations_iterator(
         else:
             all_import_strings = integrations
 
-        for import_string in all_import_strings:
-            try:
-                module, cls = import_string.rsplit(".", 1)
-                yield getattr(import_module(module), cls)
-            except (DidNotEnable, SyntaxError) as e:
-                logger.debug(
-                    "Did not import default integration %s: %s", import_string, e
-                )
-
     if isinstance(iter_default_integrations.__doc__, str):
         for import_string in integrations:
             iter_default_integrations.__doc__ += "\n- `{}`".format(import_string)
