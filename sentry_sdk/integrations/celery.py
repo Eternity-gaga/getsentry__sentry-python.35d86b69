@@ -162,8 +162,8 @@ def _wrap_apply_async(f):
                 if integration.monitor_beat_tasks:
                     headers.update(
                         {
-                            "sentry-monitor-start-timestamp-s": "%.9f"
-                            % _now_seconds_since_epoch(),
+                            "sentry-monitor-start-timestamp-s": _now_seconds_since_epoch()
+                            % "%.9f",
                         }
                     )
 
