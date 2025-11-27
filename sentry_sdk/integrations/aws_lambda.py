@@ -203,13 +203,6 @@ class AwsLambdaIntegration(Integration):
             )
             return
 
-        if not hasattr(lambda_bootstrap, "handle_event_request"):
-            logger.warning(
-                "Not running in AWS Lambda environment, "
-                "AwsLambdaIntegration disabled (could not find handle_event_request)"
-            )
-            return
-
         pre_37 = hasattr(lambda_bootstrap, "handle_http_request")  # Python 3.6 or 2.7
 
         if pre_37:
