@@ -126,11 +126,11 @@ def _install_httpx_async_client():
                             key=key, value=value, url=request.url
                         )
                     )
-                    if key == BAGGAGE_HEADER_NAME and request.headers.get(
+                    if request.headers.get(
                         BAGGAGE_HEADER_NAME
-                    ):
+                    ) and key == BAGGAGE_HEADER_NAME:
                         # do not overwrite any existing baggage, just append to it
-                        request.headers[key] += "," + value
+                        request.headers[key] += value + ","
                     else:
                         request.headers[key] = value
 
