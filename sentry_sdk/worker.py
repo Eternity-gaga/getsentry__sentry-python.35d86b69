@@ -41,24 +41,6 @@ class BackgroundWorker(object):
         if not self.is_alive:
             self.start()
 
-    def _timed_queue_join(self, timeout):
-        # type: (float) -> bool
-        deadline = time() + timeout
-        queue = self._queue
-
-        queue.all_tasks_done.acquire()
-
-        try:
-            while queue.unfinished_tasks:
-                delay = deadline - time()
-                if delay <= 0:
-                    return False
-                queue.all_tasks_done.wait(timeout=delay)
-
-            return True
-        finally:
-            queue.all_tasks_done.release()
-
     def start(self):
         # type: () -> None
         with self._lock:
@@ -75,23 +57,6 @@ class BackgroundWorker(object):
                     # is already shutting down.  Sadly at this point we can no longer
                     # send out events.
                     self._thread = None
-
-    def kill(self):
-        # type: () -> None
-        """
-        Kill worker thread. Returns immediately. Not useful for
-        waiting on shutdown for events, use `flush` for that.
-        """
-        logger.debug("background worker got kill request")
-        with self._lock:
-            if self._thread:
-                try:
-                    self._queue.put_nowait(_TERMINATOR)
-                except FullError:
-                    logger.debug("background worker queue full, kill failed")
-
-                self._thread = None
-                self._thread_for_pid = None
 
     def flush(self, timeout, callback=None):
         # type: (float, Optional[Any]) -> None
@@ -117,15 +82,6 @@ class BackgroundWorker(object):
             if not self._timed_queue_join(timeout - initial_timeout):
                 pending = self._queue.qsize() + 1
                 logger.error("flush timed out, dropped %s events", pending)
-
-    def submit(self, callback):
-        # type: (Callable[[], None]) -> bool
-        self._ensure_thread()
-        try:
-            self._queue.put_nowait(callback)
-            return True
-        except FullError:
-            return False
 
     def _target(self):
         # type: () -> None
