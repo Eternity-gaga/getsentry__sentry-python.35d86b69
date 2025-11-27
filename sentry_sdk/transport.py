@@ -114,11 +114,8 @@ class Transport(object):
         return True
 
     def __del__(self):
-        # type: () -> None
-        try:
-            self.kill()
-        except Exception:
-            pass
+        """Clean up transport resources when object is destroyed."""
+        self.kill()
 
 
 def _parse_rate_limits(header, now=None):
