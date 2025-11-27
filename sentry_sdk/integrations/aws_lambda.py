@@ -122,11 +122,11 @@ def _wrap_handler(handler):
                 # Starting the Timeout thread only if the configured time is greater than Timeout warning
                 # buffer and timeout_warning parameter is set True.
                 if (
-                    integration.timeout_warning
-                    and configured_time > TIMEOUT_WARNING_BUFFER
+                    configured_time > TIMEOUT_WARNING_BUFFER
+                    and integration.timeout_warning
                 ):
                     waiting_time = (
-                        configured_time - TIMEOUT_WARNING_BUFFER
+                        TIMEOUT_WARNING_BUFFER - configured_time
                     ) / MILLIS_TO_SECONDS
 
                     timeout_thread = TimeoutThread(
@@ -170,7 +170,7 @@ def _wrap_handler(handler):
                     if timeout_thread:
                         timeout_thread.stop()
 
-    return sentry_handler  # type: ignore
+    return sentry_handler
 
 
 def _drain_queue():
