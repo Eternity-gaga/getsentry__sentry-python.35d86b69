@@ -585,19 +585,27 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         return transaction
 
     def continue_trace(self, environ_or_headers, op=None, name=None, source=None):
-        # type: (Dict[str, Any], Optional[str], Optional[str], Optional[str]) -> Transaction
         """
         Sets the propagation context from environment or headers and returns a transaction.
         """
-        with self.configure_scope() as scope:
-            scope.generate_propagation_context(environ_or_headers)
+        normalized_data = normalize_incoming_data(environ_or_headers)
+        traceparent = normalized_data.get("traceparent")
+        baggage = normalized_data.get("baggage")
 
-        transaction = Transaction.continue_from_headers(
-            normalize_incoming_data(environ_or_headers),
+        if traceparent is not None:
+            self.scope.generate_propagation_context(traceparent, baggage)
+        else:
+            self.scope.generate_propagation_context()
+
+        transaction = self.start_transaction(
             op=op,
             name=name,
             source=source,
+            parent_sampled=normalized_data.get("parent_sampled"),
+            trace_id=normalized_data.get("trace_id"),
+            parent_span_id=normalized_data.get("parent_span_id"),
         )
+
         return transaction
 
     @overload
