@@ -42,7 +42,7 @@ class ClientInterceptor(
             return response
 
     def intercept_unary_stream(self, continuation, client_call_details, request):
-        # type: (ClientInterceptor, Callable[[ClientCallDetails, Message], Union[Iterable[Any], UnaryStreamCall]], ClientCallDetails, Message) -> Union[Iterator[Message], Call]
+        """TODO: Implement this function"""
         hub = Hub.current
         method = client_call_details.method
 
@@ -56,12 +56,7 @@ class ClientInterceptor(
                 client_call_details, hub
             )
 
-            response = continuation(
-                client_call_details, request
-            )  # type: UnaryStreamCall
-            # Setting code on unary-stream leads to execution getting stuck
-            # span.set_data("code", response.code().name)
-
+            response = continuation(client_call_details, request)
             return response
 
     @staticmethod
