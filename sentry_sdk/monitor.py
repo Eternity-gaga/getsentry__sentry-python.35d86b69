@@ -73,11 +73,6 @@ class Monitor(object):
 
         return None
 
-    def run(self):
-        # type: () -> None
-        self.check_health()
-        self.set_downsample_factor()
-
     def set_downsample_factor(self):
         # type: () -> None
         if self._healthy:
