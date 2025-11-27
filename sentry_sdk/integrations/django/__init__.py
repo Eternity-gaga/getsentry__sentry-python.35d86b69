@@ -646,12 +646,6 @@ def install_sql_hook():
         if hub.get_integration(DjangoIntegration) is None:
             return real_executemany(self, sql, param_list)
 
-        with record_sql_queries(
-            hub, self.cursor, sql, param_list, paramstyle="format", executemany=True
-        ) as span:
-            _set_db_data(span, self)
-            return real_executemany(self, sql, param_list)
-
     def connect(self):
         # type: (BaseDatabaseWrapper) -> None
         hub = Hub.current
