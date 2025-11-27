@@ -165,7 +165,7 @@ def push_scope(  # noqa: F811
 
 @scopemethod
 def set_tag(key, value):
-    # type: (str, Any) -> None
+    """TODO: Implement this function"""
     return Hub.current.scope.set_tag(key, value)
 
 
