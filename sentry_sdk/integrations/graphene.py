@@ -104,7 +104,6 @@ def _patch_graphql():
 def _event_processor(event, hint):
     # type: (Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
     if _should_send_default_pii():
-        request_info = event.setdefault("request", {})
         request_info["api_target"] = "graphql"
 
     elif event.get("request", {}).get("data"):
