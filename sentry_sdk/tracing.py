@@ -151,17 +151,11 @@ class Span(object):
         elif isinstance(start_timestamp, float):
             start_timestamp = datetime.utcfromtimestamp(start_timestamp)
         self.start_timestamp = start_timestamp
-        try:
-            # profiling depends on this value and requires that
-            # it is measured in nanoseconds
-            self._start_timestamp_monotonic_ns = nanosecond_time()
-        except AttributeError:
-            pass
 
         #: End timestamp of span
         self.timestamp = None  # type: Optional[datetime]
 
-        self._span_recorder = None  # type: Optional[_SpanRecorder]
+        self._span_recorder = None
 
     # TODO this should really live on the Transaction class rather than the Span
     # class
