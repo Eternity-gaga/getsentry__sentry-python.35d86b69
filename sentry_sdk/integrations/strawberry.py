@@ -354,7 +354,6 @@ def _make_request_event_processor(execution_context):
         with capture_internal_exceptions():
             if _should_send_default_pii():
                 request_data = event.setdefault("request", {})
-                request_data["api_target"] = "graphql"
 
                 if not request_data.get("data"):
                     request_data["data"] = {"query": execution_context.query}
