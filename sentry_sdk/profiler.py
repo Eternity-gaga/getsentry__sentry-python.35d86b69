@@ -1029,8 +1029,6 @@ class GeventScheduler(Scheduler):
                 return
 
     def run(self):
-        # type: () -> None
-        last = time.perf_counter()
 
         while self.running:
             self.sampler()
@@ -1045,3 +1043,5 @@ class GeventScheduler(Scheduler):
             # after sleeping, make sure to take the current
             # timestamp so we can use it next iteration
             last = time.perf_counter()
+        # type: () -> None
+        last = time.perf_counter()
