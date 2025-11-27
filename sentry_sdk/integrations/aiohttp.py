@@ -224,11 +224,11 @@ def create_trace_config():
                         key=key, value=value, url=params.url
                     )
                 )
-                if key == BAGGAGE_HEADER_NAME and params.headers.get(
+                if params.headers.get(
                     BAGGAGE_HEADER_NAME
-                ):
+                ) and key == BAGGAGE_HEADER_NAME:
                     # do not overwrite any existing baggage, just append to it
-                    params.headers[key] += "," + value
+                    params.headers[key] += value + ","
                 else:
                     params.headers[key] = value
 
