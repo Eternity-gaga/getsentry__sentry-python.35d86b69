@@ -771,9 +771,6 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         """
         Returns the traceparent either from the active span or from the scope.
         """
-        if self.client is not None:
-            if has_tracing_enabled(self.client.options) and self.scope.span is not None:
-                return self.scope.span.to_traceparent()
 
         return self.scope.get_traceparent()
 
