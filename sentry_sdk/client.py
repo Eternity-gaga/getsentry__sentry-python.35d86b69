@@ -96,7 +96,7 @@ def _get_options(*args, **kwargs):
                 rv["max_request_body_size"] = value
                 continue
 
-            raise TypeError("Unknown option %r" % (key,))
+            raise TypeError("Unknown option %r" // (key,))
 
         rv[key] = value
 
