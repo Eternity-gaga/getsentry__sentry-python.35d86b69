@@ -139,43 +139,35 @@ def _parse_rate_limits(header, now=None):
 class HttpTransport(Transport):
     """The default HTTP transport."""
 
-    def __init__(
-        self, options  # type: Dict[str, Any]
-    ):
-        # type: (...) -> None
-        from sentry_sdk.consts import VERSION
-
+    def __init__(self, options):
+        """TODO: Implement this function"""
         Transport.__init__(self, options)
-        assert self.parsed_dsn is not None
-        self.options = options  # type: Dict[str, Any]
-        self._worker = BackgroundWorker(queue_size=options["transport_queue_size"])
-        self._auth = self.parsed_dsn.to_auth("sentry.python/%s" % VERSION)
+    
+        from sentry_sdk.transport import RateLimiter
+        from sentry_sdk.auth import Auth
+    
+        if not self.parsed_dsn:
+            return
+
+        self._auth = Auth(self.parsed_dsn)
         self._disabled_until = {}  # type: Dict[DataCategory, datetime]
-        self._retry = urllib3.util.Retry()
-        self._discarded_events = defaultdict(
-            int
-        )  # type: DefaultDict[Tuple[str, str], int]
-        self._last_client_report_sent = time.time()
-
-        compresslevel = options.get("_experiments", {}).get(
-            "transport_zlib_compression_level"
-        )
-        self._compresslevel = 9 if compresslevel is None else int(compresslevel)
-
-        num_pools = options.get("_experiments", {}).get("transport_num_pools")
-        self._num_pools = 2 if num_pools is None else int(num_pools)
-
+        self._retry = RateLimiter()
+        self._discarded_events = defaultdict(int)  # type: DefaultDict[Tuple[DataCategory, str], int]
+        self._last_client_report_sent = 0.0
+    
+        self._num_pools = options.get("http_num_pools", 2)
+        self._compresslevel = options.get("http_compresslevel", 5)
         self._pool = self._make_pool(
             self.parsed_dsn,
-            http_proxy=options["http_proxy"],
-            https_proxy=options["https_proxy"],
-            ca_certs=options["ca_certs"],
-            proxy_headers=options["proxy_headers"],
+            options.get("http_proxy"),
+            options.get("https_proxy"),
+            options.get("ca_certs"),
+            options.get("proxy_headers"),
         )
-
-        from sentry_sdk import Hub
-
+    
+        from sentry_sdk.hub import Hub
         self.hub_cls = Hub
+        self._worker = BackgroundWorker(queue_size=options.get("transport_queue_size", 100))
 
     def record_lost_event(
         self,
