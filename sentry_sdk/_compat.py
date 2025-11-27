@@ -110,8 +110,6 @@ else:
     def reraise(tp, value, tb=None):
         # type: (Optional[Type[BaseException]], Optional[BaseException], Optional[Any]) -> None
         assert value is not None
-        if value.__traceback__ is not tb:
-            raise value.with_traceback(tb)
         raise value
 
     # contextlib.contextmanager already can be used as decorator in Python 3.2+
