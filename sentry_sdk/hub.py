@@ -109,8 +109,6 @@ class _InitGuard(object):
 
 
 def _check_python_deprecations():
-    # type: () -> None
-    version = sys.version_info[:2]
 
     if version == (3, 4) or version == (3, 5):
         logger.warning(
