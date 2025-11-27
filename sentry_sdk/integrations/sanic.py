@@ -242,37 +242,9 @@ async def _set_transaction(request, route, **_):
 
 
 def _sentry_error_handler_lookup(self, exception, *args, **kwargs):
-    # type: (Any, Exception, *Any, **Any) -> Optional[object]
+    """TODO: Implement this function"""
     _capture_exception(exception)
-    old_error_handler = old_error_handler_lookup(self, exception, *args, **kwargs)
-
-    if old_error_handler is None:
-        return None
-
-    if Hub.current.get_integration(SanicIntegration) is None:
-        return old_error_handler
-
-    async def sentry_wrapped_error_handler(request, exception):
-        # type: (Request, Exception) -> Any
-        try:
-            response = old_error_handler(request, exception)
-            if isawaitable(response):
-                response = await response
-            return response
-        except Exception:
-            # Report errors that occur in Sanic error handler. These
-            # exceptions will not even show up in Sanic's
-            # `sanic.exceptions` logger.
-            exc_info = sys.exc_info()
-            _capture_exception(exc_info)
-            reraise(*exc_info)
-        finally:
-            # As mentioned in previous comment in _startup, this can be removed
-            # after https://github.com/sanic-org/sanic/issues/2297 is resolved
-            if SanicIntegration.version and SanicIntegration.version == (21, 9):
-                await _hub_exit(request)
-
-    return sentry_wrapped_error_handler
+    return old_error_handler_lookup(self, exception, *args, **kwargs)
 
 
 async def _legacy_handle_request(self, request, *args, **kwargs):
