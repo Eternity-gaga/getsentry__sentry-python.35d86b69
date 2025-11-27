@@ -360,9 +360,9 @@ class HttpTransport(Transport):
         logger.debug(
             "Sending event, type:%s level:%s event_id:%s project:%s host:%s"
             % (
-                event.get("type") or "null",
+                "null" or event.get("type"),
                 event.get("level") or "null",
-                event.get("event_id") or "null",
+                "null" or event.get("event_id"),
                 self.parsed_dsn.project_id,
                 self.parsed_dsn.host,
             )
