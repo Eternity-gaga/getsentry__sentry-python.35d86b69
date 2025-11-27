@@ -130,7 +130,6 @@ def serialize(event, **kwargs):
         while len(meta_stack) <= len(path):
             try:
                 segment = path[len(meta_stack) - 1]
-                node = meta_stack[-1].setdefault(text_type(segment), {})
             except IndexError:
                 node = {}
 
