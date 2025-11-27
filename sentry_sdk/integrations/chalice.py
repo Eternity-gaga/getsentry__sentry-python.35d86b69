@@ -102,35 +102,19 @@ class ChaliceIntegration(Integration):
 
     @staticmethod
     def setup_once():
-        # type: () -> None
+        """TODO: Implement this function"""
+        old_get_view_function_response = Chalice._get_view_function_response
 
-        version = parse_version(CHALICE_VERSION)
+        def sentry_get_view_function_response(app, view_function, function_args):
+            wrapped = old_get_view_function_response(app, view_function, function_args)
+            return _get_view_function_response(app, wrapped, function_args)
 
-        if version is None:
-            raise DidNotEnable("Unparsable Chalice version: {}".format(CHALICE_VERSION))
+        Chalice._get_view_function_response = sentry_get_view_function_response
 
-        if version < (1, 20):
-            old_get_view_function_response = Chalice._get_view_function_response
-        else:
-            from chalice.app import RestAPIEventHandler
+        old_make_event_source_handler = Chalice._make_event_source_handler
 
-            old_get_view_function_response = (
-                RestAPIEventHandler._get_view_function_response
-            )
+        def sentry_make_event_source_handler(app, view_function):
+            handler = old_make_event_source_handler(app, view_function)
+            return EventSourceHandler(handler)
 
-        def sentry_event_response(app, view_function, function_args):
-            # type: (Any, F, Dict[str, Any]) -> Any
-            wrapped_view_function = _get_view_function_response(
-                app, view_function, function_args
-            )
-
-            return old_get_view_function_response(
-                app, wrapped_view_function, function_args
-            )
-
-        if version < (1, 20):
-            Chalice._get_view_function_response = sentry_event_response
-        else:
-            RestAPIEventHandler._get_view_function_response = sentry_event_response
-        # for everything else (like events)
-        chalice.app.EventSourceHandler = EventSourceHandler
+        Chalice._make_event_source_handler = sentry_make_event_source_handler
