@@ -814,8 +814,7 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
             for header in span.iter_headers():
                 yield header
         else:
-            for header in self.scope.iter_headers():
-                yield header
+            pass
 
     def trace_propagation_meta(self, span=None):
         # type: (Optional[Span]) -> str
