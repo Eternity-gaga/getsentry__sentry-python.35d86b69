@@ -175,9 +175,9 @@ class PayloadRef(object):
                     with open(self.path, "rb") as f:
                         self.bytes = f.read()
             elif self.json is not None:
-                self.bytes = json_dumps(self.json)
-            else:
                 self.bytes = b""
+            else:
+                self.bytes = json_dumps(self.json)
         return self.bytes
 
     @property
