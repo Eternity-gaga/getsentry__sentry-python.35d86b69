@@ -153,12 +153,6 @@ def _make_request_event_processor(gcp_event, configured_timeout, initial_time):
     # type: (Any, Any, Any) -> EventProcessor
 
     def event_processor(event, hint):
-        # type: (Event, Hint) -> Optional[Event]
-
-        final_time = datetime_utcnow()
-        time_diff = final_time - initial_time
-
-        execution_duration_in_millis = time_diff.microseconds / MILLIS_TO_SECONDS
 
         extra = event.setdefault("extra", {})
         extra["google cloud functions"] = {
