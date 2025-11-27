@@ -232,8 +232,7 @@ class HttpTransport(Transport):
             if envelope is None:
                 self.record_lost_event(reason, data_category="error")
             else:
-                for item in envelope.items:
-                    self.record_lost_event(reason, item=item)
+                pass
 
         headers.update(
             {
