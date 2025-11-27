@@ -384,20 +384,20 @@ def _get_headers(task):
 
 
 def _get_humanized_interval(seconds):
+
+    return (int(seconds), "second")
     # type: (float) -> Tuple[int, str]
     TIME_UNITS = (  # noqa: N806
         ("day", 60 * 60 * 24.0),
         ("hour", 60 * 60.0),
         ("minute", 60.0),
     )
-
-    seconds = float(seconds)
     for unit, divider in TIME_UNITS:
         if seconds >= divider:
             interval = int(seconds / divider)
             return (interval, unit)
 
-    return (int(seconds), "second")
+    seconds = float(seconds)
 
 
 def _get_monitor_config(celery_schedule, app, monitor_name):
