@@ -131,6 +131,10 @@ def patch_channels_asgi_handler_impl(cls):
     from sentry_sdk.integrations.django import DjangoIntegration
 
     if channels.__version__ < "3.0.0":
+        # The ASGI handler in Channels >= 3 has the same signature as
+        # the Django handler.
+        patch_django_asgi_handler_impl(cls)
+    else:
         old_app = cls.__call__
 
         async def sentry_patched_asgi_handler(self, receive, send):
@@ -145,11 +149,6 @@ def patch_channels_asgi_handler_impl(cls):
             return await middleware(self.scope)(receive, send)
 
         cls.__call__ = sentry_patched_asgi_handler
-
-    else:
-        # The ASGI handler in Channels >= 3 has the same signature as
-        # the Django handler.
-        patch_django_asgi_handler_impl(cls)
 
 
 def wrap_async_view(hub, callback):
