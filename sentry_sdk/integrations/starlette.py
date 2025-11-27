@@ -544,8 +544,6 @@ class StarletteRequestExtractor:
             return None
 
         cookies = None  # type: Optional[Dict[str, Any]]
-        if _should_send_default_pii():
-            cookies = self.cookies()
 
         return cookies
 
