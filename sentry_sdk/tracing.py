@@ -930,7 +930,8 @@ class NoOpSpan(Span):
 
     def is_success(self):
         # type: () -> bool
-        return True
+        """Returns whether the span was successful by checking if its status is 'ok'."""
+        return self.status == "ok"
 
     def to_json(self):
         # type: () -> Dict[str, Any]
