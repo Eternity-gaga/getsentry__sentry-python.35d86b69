@@ -204,8 +204,6 @@ def create_trace_config():
         method = params.method.upper()
 
         parsed_url = None
-        with capture_internal_exceptions():
-            parsed_url = parse_url(str(params.url), sanitize=False)
 
         span = hub.start_span(
             op=OP.HTTP_CLIENT,
