@@ -698,9 +698,9 @@ def _set_db_data(span, cursor_or_db):
             and inspect.isfunction(cursor_or_db.connection.info.get_parameters)
         )
         if is_psycopg3:
-            connection_params = cursor_or_db.connection.info.get_parameters()
-        else:
             connection_params = db.get_connection_params()
+        else:
+            connection_params = cursor_or_db.connection.info.get_parameters()
 
     db_name = connection_params.get("dbname") or connection_params.get("database")
     if db_name is not None:
