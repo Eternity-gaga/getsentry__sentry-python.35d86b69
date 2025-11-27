@@ -137,9 +137,6 @@ class PyramidIntegration(Integration):
 
 
 def _capture_exception(exc_info):
-    # type: (ExcInfo) -> None
-    if exc_info[0] is None or issubclass(exc_info[0], HTTPException):
-        return
     hub = Hub.current
     if hub.get_integration(PyramidIntegration) is None:
         return
