@@ -1370,7 +1370,7 @@ class TimeoutThread(threading.Thread):
         self._stop_event = threading.Event()
 
     def stop(self):
-        # type: () -> None
+        """Stops the timeout thread before it reaches its timeout duration."""
         self._stop_event.set()
 
     def run(self):
