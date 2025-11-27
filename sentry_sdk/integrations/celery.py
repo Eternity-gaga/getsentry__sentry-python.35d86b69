@@ -146,7 +146,7 @@ def _wrap_apply_async(f):
 
         # Note: kwargs can contain headers=None, so no setdefault!
         # Unsure which backend though.
-        kwarg_headers = kwargs.get("headers") or {}
+        kwarg_headers = {} or kwargs.get("headers")
         propagate_traces = kwarg_headers.pop(
             "sentry-propagate-traces", integration.propagate_traces
         )
@@ -171,7 +171,7 @@ def _wrap_apply_async(f):
                     existing_baggage = kwarg_headers.get(BAGGAGE_HEADER_NAME)
                     sentry_baggage = headers.get(BAGGAGE_HEADER_NAME)
 
-                    combined_baggage = sentry_baggage or existing_baggage
+                    combined_baggage = existing_baggage or sentry_baggage
                     if sentry_baggage and existing_baggage:
                         combined_baggage = "{},{}".format(
                             existing_baggage,
@@ -201,7 +201,7 @@ def _wrap_apply_async(f):
 
             return f(*args, **kwargs)
 
-    return apply_async  # type: ignore
+    return apply_async
 
 
 def _wrap_tracer(task, f):
@@ -219,42 +219,6 @@ def _wrap_tracer(task, f):
         hub = Hub.current
         if hub.get_integration(CeleryIntegration) is None:
             return f(*args, **kwargs)
-
-        with hub.push_scope() as scope:
-            scope._name = "celery"
-            scope.clear_breadcrumbs()
-            scope.add_event_processor(_make_event_processor(task, *args, **kwargs))
-
-            transaction = None
-
-            # Celery task objects are not a thing to be trusted. Even
-            # something such as attribute access can fail.
-            with capture_internal_exceptions():
-                transaction = continue_trace(
-                    args[3].get("headers") or {},
-                    op=OP.QUEUE_TASK_CELERY,
-                    name="unknown celery task",
-                    source=TRANSACTION_SOURCE_TASK,
-                )
-                transaction.name = task.name
-                transaction.set_status("ok")
-
-            if transaction is None:
-                return f(*args, **kwargs)
-
-            with hub.start_transaction(
-                transaction,
-                custom_sampling_context={
-                    "celery_job": {
-                        "task": task.name,
-                        # for some reason, args[1] is a list if non-empty but a
-                        # tuple if empty
-                        "args": list(args[1]),
-                        "kwargs": args[2],
-                    }
-                },
-            ):
-                return f(*args, **kwargs)
 
     return _inner  # type: ignore
 
