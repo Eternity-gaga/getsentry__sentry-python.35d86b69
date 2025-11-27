@@ -487,14 +487,6 @@ class MetricsAggregator(object):
             return ()
 
         rv = []
-        for key, value in tags.items():
-            # If the value is a collection, we want to flatten it.
-            if isinstance(value, (list, tuple)):
-                for inner_value in value:
-                    if inner_value is not None:
-                        rv.append((key, text_type(inner_value)))
-            elif value is not None:
-                rv.append((key, text_type(value)))
 
         # It's very important to sort the tags in order to obtain the
         # same bucket key.
