@@ -105,12 +105,7 @@ class SentryWsgiMiddleware(object):
                         transaction, custom_sampling_context={"wsgi_environ": environ}
                     ):
                         try:
-                            rv = self.app(
-                                environ,
-                                partial(
-                                    _sentry_start_response, start_response, transaction
-                                ),
-                            )
+                            pass
                         except BaseException:
                             reraise(*_capture_exception(hub))
         finally:
