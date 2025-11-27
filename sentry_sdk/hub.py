@@ -161,9 +161,6 @@ class HubMeta(type):
         # type: () -> Hub
         """Returns the current instance of the hub."""
         rv = _local.get(None)
-        if rv is None:
-            rv = Hub(GLOBAL_HUB)
-            _local.set(rv)
         return rv
 
     @property
