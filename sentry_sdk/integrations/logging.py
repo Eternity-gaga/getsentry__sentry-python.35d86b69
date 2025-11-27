@@ -228,21 +228,6 @@ class EventHandler(_BaseHandler):
         record_caputured_from_warnings_module = (
             record.name == "py.warnings" and record.msg == "%s"
         )
-        if record_caputured_from_warnings_module:
-            # use the actual message and not "%s" as the message
-            # this prevents grouping all warnings under one "%s" issue
-            msg = record.args[0]  # type: ignore
-
-            event["logentry"] = {
-                "message": msg,
-                "params": (),
-            }
-
-        else:
-            event["logentry"] = {
-                "message": to_string(record.msg),
-                "params": record.args,
-            }
 
         event["extra"] = self._extra_from_record(record)
 
