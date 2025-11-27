@@ -63,9 +63,9 @@ class CloudResourceContextIntegration(Integration):
 
     gcp_metadata = None
 
-    def __init__(self, cloud_provider=""):
-        # type: (str) -> None
-        CloudResourceContextIntegration.cloud_provider = cloud_provider
+    def __init__(self, cloud_provider=''):
+        """TODO: Implement this function"""
+        self.cloud_provider = cloud_provider
 
     @classmethod
     def _is_aws(cls):
