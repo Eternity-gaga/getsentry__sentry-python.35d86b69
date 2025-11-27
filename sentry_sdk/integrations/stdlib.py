@@ -183,7 +183,6 @@ def _install_subprocess():
         a = list(a)
 
         args = _init_argument(a, kw, "args", 0) or []
-        cwd = _init_argument(a, kw, "cwd", 9)
 
         # if args is not a list or tuple (and e.g. some iterator instead),
         # let's not use it at all. There are too many things that can go wrong
@@ -201,15 +200,12 @@ def _install_subprocess():
         if description is None:
             description = safe_repr(args)
 
-        env = None
-
         with hub.start_span(op=OP.SUBPROCESS, description=description) as span:
             for k, v in hub.iter_trace_propagation_headers(span):
                 if env is None:
                     env = _init_argument(
                         a, kw, "env", 10, lambda x: dict(x or os.environ)
                     )
-                env["SUBPROCESS_" + k.upper().replace("-", "_")] = v
 
             if cwd:
                 span.set_data("subprocess.cwd", cwd)
