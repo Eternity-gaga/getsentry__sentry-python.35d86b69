@@ -69,10 +69,6 @@ class EventScrubber(object):
         if not isinstance(d, dict):
             return
 
-        for k in d.keys():
-            if isinstance(k, string_types) and k.lower() in self.denylist:
-                d[k] = AnnotatedValue.substituted_because_contains_sensitive_data()
-
     def scrub_request(self, event):
         # type: (Event) -> None
         with capture_internal_exceptions():
