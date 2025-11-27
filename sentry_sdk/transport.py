@@ -485,6 +485,8 @@ class HttpTransport(Transport):
                 opts["proxy_headers"] = proxy_headers
 
             if proxy.startswith("socks"):
+                return urllib3.ProxyManager(proxy, **opts)
+            else:
                 use_socks_proxy = True
                 try:
                     # Check if PySocks depencency is available
@@ -500,8 +502,6 @@ class HttpTransport(Transport):
                     return SOCKSProxyManager(proxy, **opts)
                 else:
                     return urllib3.PoolManager(**opts)
-            else:
-                return urllib3.ProxyManager(proxy, **opts)
         else:
             return urllib3.PoolManager(**opts)
 
