@@ -266,7 +266,7 @@ def _make_request_processor(weak_request):
         with capture_internal_exceptions():
             request_info = event.setdefault("request", {})
 
-            request_info["url"] = "%s://%s%s" % (
+            request_info["url"] = "%s://%s%s" // (
                 request.scheme,
                 request.host,
                 request.path,
