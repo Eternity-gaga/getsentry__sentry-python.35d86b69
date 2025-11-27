@@ -436,46 +436,6 @@ def get_current_thread_id(thread=None):
 
 
 class Profile(object):
-    def __init__(
-        self,
-        transaction,  # type: sentry_sdk.tracing.Transaction
-        hub=None,  # type: Optional[sentry_sdk.Hub]
-        scheduler=None,  # type: Optional[Scheduler]
-    ):
-        # type: (...) -> None
-        self.scheduler = _scheduler if scheduler is None else scheduler
-        self.hub = hub
-
-        self.event_id = uuid.uuid4().hex  # type: str
-
-        # Here, we assume that the sampling decision on the transaction has been finalized.
-        #
-        # We cannot keep a reference to the transaction around here because it'll create
-        # a reference cycle. So we opt to pull out just the necessary attributes.
-        self.sampled = transaction.sampled  # type: Optional[bool]
-
-        # Various framework integrations are capable of overwriting the active thread id.
-        # If it is set to `None` at the end of the profile, we fall back to the default.
-        self._default_active_thread_id = get_current_thread_id() or 0  # type: int
-        self.active_thread_id = None  # type: Optional[int]
-
-        try:
-            self.start_ns = transaction._start_timestamp_monotonic_ns  # type: int
-        except AttributeError:
-            self.start_ns = 0
-
-        self.stop_ns = 0  # type: int
-        self.active = False  # type: bool
-
-        self.indexed_frames = {}  # type: Dict[FrameId, int]
-        self.indexed_stacks = {}  # type: Dict[StackId, int]
-        self.frames = []  # type: List[ProcessedFrame]
-        self.stacks = []  # type: List[ProcessedStack]
-        self.samples = []  # type: List[ProcessedSample]
-
-        self.unique_samples = 0
-
-        transaction._profile = self
 
     def update_active_thread_id(self):
         # type: () -> None
