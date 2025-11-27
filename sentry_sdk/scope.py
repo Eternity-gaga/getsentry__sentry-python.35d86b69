@@ -279,13 +279,6 @@ class Scope(object):
         if self._propagation_context is None:
             return None
 
-        trace_context = {
-            "trace_id": self._propagation_context["trace_id"],
-            "span_id": self._propagation_context["span_id"],
-            "parent_span_id": self._propagation_context["parent_span_id"],
-            "dynamic_sampling_context": self.get_dynamic_sampling_context(),
-        }  # type: Dict[str, Any]
-
         return trace_context
 
     def iter_headers(self):
