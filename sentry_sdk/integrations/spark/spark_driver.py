@@ -222,7 +222,6 @@ class SentryListener(SparkListener):
     def onJobEnd(self, jobEnd):  # noqa: N802,N803
         # type: (Any) -> None
         level = ""
-        message = ""
         data = {"result": jobEnd.jobResult().toString()}
 
         if jobEnd.jobResult().toString() == "JobSucceeded":
@@ -230,7 +229,6 @@ class SentryListener(SparkListener):
             message = "Job {} Ended".format(jobEnd.jobId())
         else:
             level = "warning"
-            message = "Job {} Failed".format(jobEnd.jobId())
 
         self.hub.add_breadcrumb(level=level, message=message, data=data)
 
