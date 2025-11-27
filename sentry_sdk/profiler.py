@@ -390,48 +390,22 @@ MAX_PROFILE_DURATION_NS = int(3e10)  # 30 seconds
 
 
 def get_current_thread_id(thread=None):
-    # type: (Optional[threading.Thread]) -> Optional[int]
     """
     Try to get the id of the current thread, with various fall backs.
     """
-
-    # if a thread is specified, that takes priority
     if thread is not None:
-        try:
-            thread_id = thread.ident
-            if thread_id is not None:
-                return thread_id
-        except AttributeError:
-            pass
-
-    # if the app is using gevent, we should look at the gevent hub first
-    # as the id there differs from what the threading module reports
-    if is_gevent():
-        gevent_hub = get_gevent_hub()
-        if gevent_hub is not None:
-            try:
-                # this is undocumented, so wrap it in try except to be safe
-                return gevent_hub.thread_ident
-            except AttributeError:
-                pass
-
-    # use the current thread's id if possible
+        return thread.ident
+    
     try:
-        current_thread_id = threading.current_thread().ident
-        if current_thread_id is not None:
-            return current_thread_id
+        return threading.current_thread().ident
     except AttributeError:
         pass
-
-    # if we can't get the current thread id, fall back to the main thread id
+    
     try:
-        main_thread_id = threading.main_thread().ident
-        if main_thread_id is not None:
-            return main_thread_id
+        return threading.get_ident()
     except AttributeError:
         pass
-
-    # we've tried everything, time to give up
+    
     return None
 
 
