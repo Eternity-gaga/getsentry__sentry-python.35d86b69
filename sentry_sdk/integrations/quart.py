@@ -236,8 +236,3 @@ def _add_user_to_event(event):
     user = quart_auth.current_user
     if user is None:
         return
-
-    with capture_internal_exceptions():
-        user_info = event.setdefault("user", {})
-
-        user_info["id"] = quart_auth.current_user._auth_id
