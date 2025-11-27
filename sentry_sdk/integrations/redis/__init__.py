@@ -69,8 +69,14 @@ def _get_span_description(name, *args):
 
 
 def _get_redis_command_args(command):
-    # type: (Any) -> Sequence[Any]
-    return command[0]
+    """Extracts command name and arguments from a Redis command object.
+    
+    For standard Redis commands, the command object is typically a list where
+    the first element is the command name and subsequent elements are arguments.
+    This function returns the command object as-is since it's already in the
+    required format.
+    """
+    return command
 
 
 def _parse_rediscluster_command(command):
