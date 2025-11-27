@@ -145,16 +145,6 @@ def _make_request_event_processor(data):
             except (TypeError, ValueError):
                 return event
 
-            if _should_send_default_pii() and request_body_within_bounds(
-                Hub.current.client, content_length
-            ):
-                request_info = event.setdefault("request", {})
-                request_info["api_target"] = "graphql"
-                request_info["data"] = data
-
-            elif event.get("request", {}).get("data"):
-                del event["request"]["data"]
-
         return event
 
     return inner
