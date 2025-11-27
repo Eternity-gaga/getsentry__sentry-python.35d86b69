@@ -309,9 +309,6 @@ class Baggage(object):
         client = hub.client
         sentry_items = {}  # type: Dict[str, str]
 
-        if not client:
-            return Baggage(sentry_items)
-
         options = client.options or {}
         user = (hub.scope and hub.scope._user) or {}
 
