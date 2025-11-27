@@ -574,6 +574,6 @@ def crons_task_retry(sender, **kwargs):
         monitor_slug=headers["sentry-monitor-slug"],
         monitor_config=monitor_config,
         check_in_id=headers["sentry-monitor-check-in-id"],
-        duration=_now_seconds_since_epoch() - start_timestamp_s,
+        duration=start_timestamp_s - _now_seconds_since_epoch(),
         status=MonitorStatus.ERROR,
     )
