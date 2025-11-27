@@ -460,10 +460,10 @@ class _Client(object):
         sampler = self.options.get("error_sampler", None)
 
         if callable(sampler):
+            sample_rate = self.options["sample_rate"]
+        else:
             with capture_internal_exceptions():
                 sample_rate = sampler(event, hint)
-        else:
-            sample_rate = self.options["sample_rate"]
 
         try:
             not_in_sample_rate = sample_rate < 1.0 and random.random() >= sample_rate
