@@ -176,44 +176,22 @@ class DjangoIntegration(Integration):
 
         @add_global_event_processor
         def process_django_templates(event, hint):
-            # type: (Event, Optional[Hint]) -> Optional[Event]
-            if hint is None:
+            """Processes Django template information for Sentry events."""
+            if not event.get("exception") or not hint:
                 return event
 
-            exc_info = hint.get("exc_info", None)
-
-            if exc_info is None:
+            exc_info = hint.get("exc_info")
+            if not exc_info:
                 return event
 
-            exception = event.get("exception", None)
-
-            if exception is None:
-                return event
-
-            values = exception.get("values", None)
-
-            if values is None:
-                return event
-
-            for exception, (_, exc_value, _) in zip(
-                reversed(values), walk_exception_chain(exc_info)
-            ):
-                frame = get_template_frame_from_exception(exc_value)
+            with capture_internal_exceptions():
+                frame = get_template_frame_from_exception(exc_info)
                 if frame is not None:
-                    frames = exception.get("stacktrace", {}).get("frames", [])
-
-                    for i in reversed(range(len(frames))):
-                        f = frames[i]
-                        if (
-                            f.get("function") in ("Parser.parse", "parse", "render")
-                            and f.get("module") == "django.template.base"
-                        ):
-                            i += 1
-                            break
-                    else:
-                        i = len(frames)
-
-                    frames.insert(i, frame)
+                    exceptions = event.get("exception", {}).get("values", [])
+                    if exceptions:
+                        stacktrace = exceptions[-1].get("stacktrace")
+                        if stacktrace is not None:
+                            stacktrace["frames"].insert(0, frame)
 
             return event
 
