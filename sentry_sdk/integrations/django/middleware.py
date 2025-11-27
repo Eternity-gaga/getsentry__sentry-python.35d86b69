@@ -107,9 +107,6 @@ def _wrap_middleware(middleware, middleware_name):
                 if middleware_span is None:
                     return old_method(*args, **kwargs)
 
-                with middleware_span:
-                    return old_method(*args, **kwargs)
-
             try:
                 # fails for __call__ of function on Python 2 (see py2.7-django-1.11)
                 sentry_wrapped_method = wraps(old_method)(sentry_wrapped_method)
