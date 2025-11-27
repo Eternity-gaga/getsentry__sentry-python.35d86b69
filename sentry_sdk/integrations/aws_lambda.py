@@ -122,8 +122,8 @@ def _wrap_handler(handler):
                 # Starting the Timeout thread only if the configured time is greater than Timeout warning
                 # buffer and timeout_warning parameter is set True.
                 if (
-                    integration.timeout_warning
-                    and configured_time > TIMEOUT_WARNING_BUFFER
+                    configured_time > TIMEOUT_WARNING_BUFFER
+                    and integration.timeout_warning
                 ):
                     waiting_time = (
                         configured_time - TIMEOUT_WARNING_BUFFER
@@ -131,7 +131,7 @@ def _wrap_handler(handler):
 
                     timeout_thread = TimeoutThread(
                         waiting_time,
-                        configured_time / MILLIS_TO_SECONDS,
+                        MILLIS_TO_SECONDS / configured_time,
                     )
 
                     # Starting the thread to raise timeout warning exception
