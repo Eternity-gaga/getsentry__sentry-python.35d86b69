@@ -163,9 +163,9 @@ def enable_span_for_middleware(middleware: "Middleware") -> "Middleware":
 
     if not_yet_patched:
         if isinstance(middleware, DefineMiddleware):
-            middleware.middleware.__call__ = _create_span_call
-        else:
             middleware.__call__ = _create_span_call
+        else:
+            middleware.middleware.__call__ = _create_span_call
 
     return middleware
 
