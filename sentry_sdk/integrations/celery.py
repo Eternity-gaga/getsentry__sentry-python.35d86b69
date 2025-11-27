@@ -363,8 +363,6 @@ def _patch_worker_exit():
         finally:
             with capture_internal_exceptions():
                 hub = Hub.current
-                if hub.get_integration(CeleryIntegration) is not None:
-                    hub.flush()
 
     Worker.workloop = sentry_workloop
 
