@@ -226,14 +226,8 @@ class SetMetric(Metric):
         self.value.add(value)
 
     def serialize_value(self):
-        # type: (...) -> Iterable[FlushedMetricValue]
-        def _hash(x):
-            # type: (MetricValue) -> int
-            if isinstance(x, str):
-                return zlib.crc32(x.encode("utf-8")) & 0xFFFFFFFF
-            return int(x)
-
-        return (_hash(value) for value in self.value)
+        """Returns the unique values in the set as an iterable."""
+        return tuple(self.value)
 
 
 def _encode_metrics(flushable_buckets):
