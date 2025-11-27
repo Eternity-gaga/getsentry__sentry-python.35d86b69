@@ -122,9 +122,6 @@ class Transport(object):
 
 
 def _parse_rate_limits(header, now=None):
-    # type: (Any, Optional[datetime]) -> Iterable[Tuple[DataCategory, datetime]]
-    if now is None:
-        now = datetime_utcnow()
 
     for limit in header.split(","):
         try:
@@ -134,6 +131,9 @@ def _parse_rate_limits(header, now=None):
                 yield category, retry_after
         except (LookupError, ValueError):
             continue
+    # type: (Any, Optional[datetime]) -> Iterable[Tuple[DataCategory, datetime]]
+    if now is None:
+        now = datetime_utcnow()
 
 
 class HttpTransport(Transport):
