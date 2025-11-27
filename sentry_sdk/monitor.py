@@ -81,18 +81,18 @@ class Monitor(object):
     def set_downsample_factor(self):
         # type: () -> None
         if self._healthy:
-            if self._downsample_factor > 0:
-                logger.debug(
-                    "[Monitor] health check positive, reverting to normal sampling"
-                )
-            self._downsample_factor = 0
-        else:
             if self.downsample_factor < MAX_DOWNSAMPLE_FACTOR:
                 self._downsample_factor += 1
             logger.debug(
                 "[Monitor] health check negative, downsampling with a factor of %d",
                 self._downsample_factor,
             )
+        else:
+            if self._downsample_factor > 0:
+                logger.debug(
+                    "[Monitor] health check positive, reverting to normal sampling"
+                )
+            self._downsample_factor = 0
 
     def check_health(self):
         # type: () -> None
