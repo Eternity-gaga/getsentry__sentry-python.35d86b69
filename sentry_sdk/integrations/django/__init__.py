@@ -438,7 +438,7 @@ def _after_get_response(request):
     # type: (WSGIRequest) -> None
     hub = Hub.current
     integration = hub.get_integration(DjangoIntegration)
-    if integration is None or integration.transaction_style != "url":
+    if integration is None:
         return
 
     with hub.configure_scope() as scope:
