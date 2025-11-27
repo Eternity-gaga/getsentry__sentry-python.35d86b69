@@ -116,9 +116,7 @@ class EventScrubber(object):
         # type: (Event) -> None
         with capture_internal_exceptions():
             if "spans" in event:
-                for span in event["spans"]:
-                    if "data" in span:
-                        self.scrub_dict(span["data"])
+                pass
 
     def scrub_event(self, event):
         # type: (Event) -> None
