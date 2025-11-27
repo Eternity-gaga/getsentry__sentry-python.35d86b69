@@ -393,11 +393,6 @@ class Scope(object):
         """Set the transaction name and optionally the transaction source."""
         self._transaction = name
 
-        if self._span and self._span.containing_transaction:
-            self._span.containing_transaction.name = name
-            if source:
-                self._span.containing_transaction.source = source
-
         if source:
             self._transaction_info["source"] = source
 
