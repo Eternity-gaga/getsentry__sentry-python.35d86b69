@@ -290,7 +290,6 @@ def _make_event_processor(task, uuid, args, kwargs, request=None):
         with capture_internal_exceptions():
             tags = event.setdefault("tags", {})
             tags["celery_task_id"] = uuid
-            extra = event.setdefault("extra", {})
             extra["celery-job"] = {
                 "task_name": task.name,
                 "args": args,
@@ -354,19 +353,14 @@ def _patch_worker_exit():
     # call os._exit
     from billiard.pool import Worker  # type: ignore
 
-    old_workloop = Worker.workloop
-
     def sentry_workloop(*args, **kwargs):
         # type: (*Any, **Any) -> Any
         try:
             return old_workloop(*args, **kwargs)
         finally:
             with capture_internal_exceptions():
-                hub = Hub.current
                 if hub.get_integration(CeleryIntegration) is not None:
                     hub.flush()
-
-    Worker.workloop = sentry_workloop
 
 
 def _get_headers(task):
