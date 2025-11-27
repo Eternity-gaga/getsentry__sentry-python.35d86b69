@@ -163,35 +163,27 @@ def maybe_create_breadcrumbs_from_span(hub, span):
 
 
 def extract_sentrytrace_data(header):
-    # type: (Optional[str]) -> Optional[Dict[str, Union[str, bool, None]]]
     """
     Given a `sentry-trace` header string, return a dictionary of data.
     """
     if not header:
-        return None
-
-    if header.startswith("00-") and header.endswith("-00"):
-        header = header[3:-3]
+        return {}
 
     match = SENTRY_TRACE_REGEX.match(header)
     if not match:
-        return None
+        return {}
 
-    trace_id, parent_span_id, sampled_str = match.groups()
-    parent_sampled = None
+    trace_id, span_id, sampled = match.groups()
+    result = {}
 
     if trace_id:
-        trace_id = "{:032x}".format(int(trace_id, 16))
-    if parent_span_id:
-        parent_span_id = "{:016x}".format(int(parent_span_id, 16))
-    if sampled_str:
-        parent_sampled = sampled_str != "0"
+        result["trace_id"] = trace_id
+    if span_id:
+        result["span_id"] = span_id
+    if sampled is not None:
+        result["sampled"] = sampled == "1"
 
-    return {
-        "trace_id": trace_id,
-        "parent_span_id": parent_span_id,
-        "parent_sampled": parent_sampled,
-    }
+    return result
 
 
 def _format_sql(cursor, sql):
