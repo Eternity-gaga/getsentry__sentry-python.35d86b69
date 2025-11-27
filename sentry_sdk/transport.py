@@ -553,8 +553,7 @@ class HttpTransport(Transport):
             self._worker.flush(timeout, callback)
 
     def kill(self):
-        # type: () -> None
-        logger.debug("Killing HTTP transport")
+        """Forcefully kills the transport."""
         self._worker.kill()
 
 
