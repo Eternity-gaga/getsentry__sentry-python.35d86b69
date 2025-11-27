@@ -135,24 +135,4 @@ def patch_execute():
         if hub.get_integration(HueyIntegration) is None:
             return old_execute(self, task, timestamp)
 
-        with hub.push_scope() as scope:
-            with capture_internal_exceptions():
-                scope._name = "huey"
-                scope.clear_breadcrumbs()
-                scope.add_event_processor(_make_event_processor(task))
-
-            transaction = Transaction(
-                name=task.name,
-                status="ok",
-                op=OP.QUEUE_TASK_HUEY,
-                source=TRANSACTION_SOURCE_TASK,
-            )
-
-            if not getattr(task, "_sentry_is_patched", False):
-                task.execute = _wrap_task_execute(task.execute)
-                task._sentry_is_patched = True
-
-            with hub.start_transaction(transaction):
-                return old_execute(self, task, timestamp)
-
     Huey._execute = _sentry_execute
