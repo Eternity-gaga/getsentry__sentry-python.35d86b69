@@ -69,24 +69,6 @@ def _wrap_init_error(init_error):
 def _wrap_handler(handler):
     # type: (F) -> F
     def sentry_handler(aws_event, aws_context, *args, **kwargs):
-        # type: (Any, Any, *Any, **Any) -> Any
-
-        # Per https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html,
-        # `event` here is *likely* a dictionary, but also might be a number of
-        # other types (str, int, float, None).
-        #
-        # In some cases, it is a list (if the user is batch-invoking their
-        # function, for example), in which case we'll use the first entry as a
-        # representative from which to try pulling request data. (Presumably it
-        # will be the same for all events in the list, since they're all hitting
-        # the lambda in the same request.)
-
-        if isinstance(aws_event, list):
-            request_data = aws_event[0]
-            batch_size = len(aws_event)
-        else:
-            request_data = aws_event
-            batch_size = 1
 
         if not isinstance(request_data, dict):
             # If we're not dealing with a dictionary, we won't be able to get
@@ -115,9 +97,6 @@ def _wrap_handler(handler):
                 scope.set_tag(
                     "aws_region", aws_context.invoked_function_arn.split(":")[3]
                 )
-                if batch_size > 1:
-                    scope.set_tag("batch_request", True)
-                    scope.set_tag("batch_size", batch_size)
 
                 # Starting the Timeout thread only if the configured time is greater than Timeout warning
                 # buffer and timeout_warning parameter is set True.
@@ -138,9 +117,6 @@ def _wrap_handler(handler):
                     timeout_thread.start()
 
             headers = request_data.get("headers")
-            # AWS Service may set an explicit `{headers: None}`, we can't rely on `.get()`'s default.
-            if headers is None:
-                headers = {}
 
             transaction = continue_trace(
                 headers,
@@ -170,7 +146,7 @@ def _wrap_handler(handler):
                     if timeout_thread:
                         timeout_thread.stop()
 
-    return sentry_handler  # type: ignore
+    return sentry_handler
 
 
 def _drain_queue():
