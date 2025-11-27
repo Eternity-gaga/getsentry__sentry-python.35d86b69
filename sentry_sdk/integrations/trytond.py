@@ -47,8 +47,23 @@ class TrytondWSGIIntegration(sentry_sdk.integrations.Integration):
         if hasattr(app, "error_handler"):
 
             @app.error_handler
-            def _(app, request, e):  # type: ignore
-                error_handler(e)
+            def _(app, request, e):
+                """TODO: Implement this function"""
+                hub = sentry_sdk.hub.Hub.current
+
+                if hub.get_integration(TrytondWSGIIntegration) is None:
+                    return
+                elif isinstance(e, TrytonException):
+                    return
+                else:
+                    # If an integration is there, a client has to be there.
+                    client = hub.client  # type: Any
+                    event, hint = sentry_sdk.utils.event_from_exception(
+                        e,
+                        client_options=client.options,
+                        mechanism={"type": "trytond", "handled": False},
+                    )
+                    hub.capture_event(event, hint=hint)
 
         else:
             app.error_handlers.append(error_handler)
