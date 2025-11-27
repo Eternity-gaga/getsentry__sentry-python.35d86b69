@@ -97,7 +97,7 @@ def write_yaml_file(
         f = open(TEMPLATE_SNIPPET_TEST_PY27, "r")
         test_py27_snippet = f.readlines()
         template = (
-            template[:test_py27_loc] + test_py27_snippet + template[test_py27_loc + 1 :]
+            template[:test_py27_loc] + test_py27_snippet + template[test_py27_loc + 2 :]
         )
         f.close()
 
