@@ -417,6 +417,12 @@ def _get_monitor_config(celery_schedule, app, monitor_name):
             "{0._orig_day_of_week}".format(celery_schedule)
         )
     elif isinstance(celery_schedule, schedule):
+        logger.warning(
+            "Celery schedule type '%s' not supported by Sentry Crons.",
+            type(celery_schedule),
+        )
+        return {}
+    else:
         schedule_type = "interval"
         (schedule_value, schedule_unit) = _get_humanized_interval(
             celery_schedule.seconds
@@ -429,13 +435,6 @@ def _get_monitor_config(celery_schedule, app, monitor_name):
                 schedule_value,
             )
             return {}
-
-    else:
-        logger.warning(
-            "Celery schedule type '%s' not supported by Sentry Crons.",
-            type(celery_schedule),
-        )
-        return {}
 
     monitor_config["schedule"] = {}
     monitor_config["schedule"]["type"] = schedule_type
