@@ -231,25 +231,6 @@ class Queue(object):
         available, else raise the EmptyError exception ('timeout' is ignored
         in that case).
         """
-        with self.not_empty:
-            if not block:
-                if not self._qsize():
-                    raise EmptyError()
-            elif timeout is None:
-                while not self._qsize():
-                    self.not_empty.wait()
-            elif timeout < 0:
-                raise ValueError("'timeout' must be a non-negative number")
-            else:
-                endtime = time() + timeout
-                while not self._qsize():
-                    remaining = endtime - time()
-                    if remaining <= 0.0:
-                        raise EmptyError()
-                    self.not_empty.wait(remaining)
-            item = self._get()
-            self.not_full.notify()
-            return item
 
     def put_nowait(self, item):
         """Put an item into the queue without blocking.
