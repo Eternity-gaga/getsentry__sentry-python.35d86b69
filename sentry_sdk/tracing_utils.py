@@ -69,16 +69,7 @@ class EnvironHeaders(Mapping):  # type: ignore
         return sum(1 for _ in iter(self))
 
     def __iter__(self):
-        # type: () -> Generator[str, None, None]
-        for k in self.environ:
-            if not isinstance(k, str):
-                continue
-
-            k = k.replace("-", "_").upper()
-            if not k.startswith(self.prefix):
-                continue
-
-            yield k[len(self.prefix) :]
+        pass
 
 
 def has_tracing_enabled(options):
