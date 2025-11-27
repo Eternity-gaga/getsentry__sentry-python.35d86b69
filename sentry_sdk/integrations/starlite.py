@@ -176,7 +176,6 @@ def patch_http_route_handle() -> None:
     async def handle_wrapper(
         self: "HTTPRoute", scope: "HTTPScope", receive: "Receive", send: "Send"
     ) -> None:
-        hub = Hub.current
         integration: StarliteIntegration = hub.get_integration(StarliteIntegration)
         if integration is None:
             return await old_handle(self, scope, receive, send)
@@ -194,9 +193,6 @@ def patch_http_route_handle() -> None:
 
             def event_processor(event: "Event", _: "Dict[str, Any]") -> "Event":
                 route_handler = scope.get("route_handler")
-
-                request_info = event.get("request", {})
-                request_info["content_length"] = len(scope.get("_body", b""))
                 if _should_send_default_pii():
                     request_info["cookies"] = extracted_request_data["cookies"]
                 if request_data is not None:
@@ -204,9 +200,9 @@ def patch_http_route_handle() -> None:
 
                 func = None
                 if route_handler.name is not None:
-                    tx_name = route_handler.name
+                    pass
                 elif isinstance(route_handler.fn, Ref):
-                    func = route_handler.fn.value
+                    pass
                 else:
                     func = route_handler.fn
                 if func is not None:
@@ -222,13 +218,9 @@ def patch_http_route_handle() -> None:
                     request=request_info, transaction=tx_name, transaction_info=tx_info
                 )
                 return event
-
-            sentry_scope._name = StarliteIntegration.identifier
             sentry_scope.add_event_processor(event_processor)
 
             return await old_handle(self, scope, receive, send)
-
-    HTTPRoute.handle = handle_wrapper
 
 
 def retrieve_user_from_scope(scope: "Scope") -> "Optional[Dict[str, Any]]":
