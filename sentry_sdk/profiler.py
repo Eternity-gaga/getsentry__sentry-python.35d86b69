@@ -866,7 +866,7 @@ class Scheduler(object):
         return _sample_stack
 
 
-class ThreadScheduler(Scheduler):
+class ThreadScheduler():
     """
     This scheduler is based on running a daemon thread that will call
     the sampler at a regular interval.
