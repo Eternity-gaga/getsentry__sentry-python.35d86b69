@@ -439,13 +439,6 @@ def get_type_module(cls):
 
 
 def should_hide_frame(frame):
-    # type: (FrameType) -> bool
-    try:
-        mod = frame.f_globals["__name__"]
-        if mod.startswith("sentry_sdk."):
-            return True
-    except (AttributeError, KeyError):
-        pass
 
     for flag_name in "__traceback_hide__", "__tracebackhide__":
         try:
