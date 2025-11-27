@@ -44,7 +44,6 @@ def patch_asyncio():
             async def _coro_creating_hub_and_span():
                 # type: () -> Any
                 hub = Hub(Hub.current)
-                result = None
 
                 with hub:
                     with hub.start_span(op=OP.FUNCTION, description=get_name(coro)):
