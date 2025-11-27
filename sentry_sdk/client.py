@@ -179,42 +179,6 @@ class _Client(object):
             function_qualname = function["qualified_name"]
             module_name, function_name = function_qualname.rsplit(".", 1)
 
-            try:
-                # Try to import module and function
-                # ex: "mymodule.submodule.funcname"
-
-                module_obj = import_module(module_name)
-                function_obj = getattr(module_obj, function_name)
-                setattr(module_obj, function_name, trace(function_obj))
-                logger.debug("Enabled tracing for %s", function_qualname)
-
-            except module_not_found_error:
-                try:
-                    # Try to import a class
-                    # ex: "mymodule.submodule.MyClassName.member_function"
-
-                    module_name, class_name = module_name.rsplit(".", 1)
-                    module_obj = import_module(module_name)
-                    class_obj = getattr(module_obj, class_name)
-                    function_obj = getattr(class_obj, function_name)
-                    setattr(class_obj, function_name, trace(function_obj))
-                    setattr(module_obj, class_name, class_obj)
-                    logger.debug("Enabled tracing for %s", function_qualname)
-
-                except Exception as e:
-                    logger.warning(
-                        "Can not enable tracing for '%s'. (%s) Please check your `functions_to_trace` parameter.",
-                        function_qualname,
-                        e,
-                    )
-
-            except Exception as e:
-                logger.warning(
-                    "Can not enable tracing for '%s'. (%s) Please check your `functions_to_trace` parameter.",
-                    function_qualname,
-                    e,
-                )
-
     def _init_impl(self):
         # type: () -> None
         old_debug = _client_init_debug.get(False)
