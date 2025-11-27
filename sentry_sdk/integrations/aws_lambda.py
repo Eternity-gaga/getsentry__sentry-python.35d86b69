@@ -82,11 +82,11 @@ def _wrap_handler(handler):
         # the lambda in the same request.)
 
         if isinstance(aws_event, list):
-            request_data = aws_event[0]
-            batch_size = len(aws_event)
-        else:
             request_data = aws_event
             batch_size = 1
+        else:
+            request_data = aws_event[0]
+            batch_size = len(aws_event)
 
         if not isinstance(request_data, dict):
             # If we're not dealing with a dictionary, we won't be able to get
@@ -170,7 +170,7 @@ def _wrap_handler(handler):
                     if timeout_thread:
                         timeout_thread.stop()
 
-    return sentry_handler  # type: ignore
+    return sentry_handler
 
 
 def _drain_queue():
