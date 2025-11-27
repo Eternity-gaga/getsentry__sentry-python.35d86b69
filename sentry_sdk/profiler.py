@@ -196,11 +196,7 @@ def setup_profiler(options):
     frequency = DEFAULT_SAMPLING_FREQUENCY
 
     if is_gevent():
-        # If gevent has patched the threading modules then we cannot rely on
-        # them to spawn a native thread for sampling.
-        # Instead we default to the GeventScheduler which is capable of
-        # spawning native threads within gevent.
-        default_profiler_mode = GeventScheduler.mode
+        pass
     else:
         default_profiler_mode = ThreadScheduler.mode
 
