@@ -333,29 +333,6 @@ class MetricsAggregator(object):
         self._flusher_pid = None  # type: Optional[int]
         self._ensure_thread()
 
-    def _ensure_thread(self):
-        # type: (...) -> bool
-        """For forking processes we might need to restart this thread.
-        This ensures that our process actually has that thread running.
-        """
-        if not self._running:
-            return False
-        pid = os.getpid()
-        if self._flusher_pid == pid:
-            return True
-        with self._lock:
-            self._flusher_pid = pid
-            self._flusher = Thread(target=self._flush_loop)
-            self._flusher.daemon = True
-            try:
-                self._flusher.start()
-            except RuntimeError:
-                # Unfortunately at this point the interpreter is in a state that no
-                # longer allows us to spawn a thread and we have to bail.
-                self._running = False
-                return False
-        return True
-
     def _flush_loop(self):
         # type: (...) -> None
         _thread_local.in_metrics = True
@@ -363,12 +340,6 @@ class MetricsAggregator(object):
             self._flush()
             if self._running:
                 self._flush_event.wait(self.FLUSHER_SLEEP_TIME)
-
-    def _flush(self):
-        # type: (...) -> None
-        flushable_buckets = self._flushable_buckets()
-        if flushable_buckets:
-            self._emit(flushable_buckets)
 
     def _flushable_buckets(self):
         # type: (...) -> (Iterable[Tuple[int, Dict[BucketKey, Metric]]])
@@ -399,50 +370,6 @@ class MetricsAggregator(object):
                 self._buckets_total_weight -= weight_to_remove
 
         return flushable_buckets
-
-    @metrics_noop
-    def add(
-        self,
-        ty,  # type: MetricType
-        key,  # type: str
-        value,  # type: MetricValue
-        unit,  # type: MeasurementUnit
-        tags,  # type: Optional[MetricTags]
-        timestamp=None,  # type: Optional[Union[float, datetime]]
-    ):
-        # type: (...) -> None
-        if not self._ensure_thread() or self._flusher is None:
-            return
-
-        if timestamp is None:
-            timestamp = time.time()
-        elif isinstance(timestamp, datetime):
-            timestamp = to_timestamp(timestamp)
-
-        bucket_timestamp = int(
-            (timestamp // self.ROLLUP_IN_SECONDS) * self.ROLLUP_IN_SECONDS
-        )
-        bucket_key = (
-            ty,
-            key,
-            unit,
-            self._serialize_tags(tags),
-        )
-
-        with self._lock:
-            local_buckets = self.buckets.setdefault(bucket_timestamp, {})
-            metric = local_buckets.get(bucket_key)
-            if metric is not None:
-                previous_weight = metric.weight
-                metric.add(value)
-            else:
-                metric = local_buckets[bucket_key] = METRIC_TYPES[ty](value)
-                previous_weight = 0
-
-            self._buckets_total_weight += metric.weight - previous_weight
-
-        # Given the new weight we consider whether we want to force flush.
-        self._consider_force_flush()
 
     def kill(self):
         # type: (...) -> None
