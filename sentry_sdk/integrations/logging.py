@@ -67,12 +67,6 @@ class LoggingIntegration(Integration):
         self._handler = None
         self._breadcrumb_handler = None
 
-        if level is not None:
-            self._breadcrumb_handler = BreadcrumbHandler(level=level)
-
-        if event_level is not None:
-            self._handler = EventHandler(level=event_level)
-
     def _handle_record(self, record):
         # type: (LogRecord) -> None
         if self._handler is not None and record.levelno >= self._handler.level:
