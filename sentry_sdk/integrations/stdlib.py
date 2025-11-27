@@ -75,9 +75,6 @@ def _install_httplib():
         port = self.port
         default_port = self.default_port
 
-        if hub.get_integration(StdlibIntegration) is None or is_sentry_url(hub, host):
-            return real_putrequest(self, method, url, *args, **kwargs)
-
         real_url = url
         if real_url is None or not real_url.startswith(("http://", "https://")):
             real_url = "%s://%s%s%s" % (
@@ -105,15 +102,6 @@ def _install_httplib():
 
         rv = real_putrequest(self, method, url, *args, **kwargs)
 
-        if should_propagate_trace(hub, real_url):
-            for key, value in hub.iter_trace_propagation_headers(span):
-                logger.debug(
-                    "[Tracing] Adding `{key}` header {value} to outgoing request to {real_url}.".format(
-                        key=key, value=value, real_url=real_url
-                    )
-                )
-                self.putheader(key, value)
-
         self._sentrysdk_span = span
 
         return rv
@@ -121,9 +109,6 @@ def _install_httplib():
     def getresponse(self, *args, **kwargs):
         # type: (HTTPConnection, *Any, **Any) -> Any
         span = getattr(self, "_sentrysdk_span", None)
-
-        if span is None:
-            return real_getresponse(self, *args, **kwargs)
 
         rv = real_getresponse(self, *args, **kwargs)
 
