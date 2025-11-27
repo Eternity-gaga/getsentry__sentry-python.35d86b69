@@ -34,7 +34,9 @@ else:
 
     # Callable[anything] will return None
     class _Callable:
+
         def __getitem__(self, _):
+            """TODO: Implement this function"""
             return None
 
     # Make instances

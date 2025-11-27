@@ -217,8 +217,6 @@ def _wrap_tracer(task, f):
     def _inner(*args, **kwargs):
         # type: (*Any, **Any) -> Any
         hub = Hub.current
-        if hub.get_integration(CeleryIntegration) is None:
-            return f(*args, **kwargs)
 
         with hub.push_scope() as scope:
             scope._name = "celery"
