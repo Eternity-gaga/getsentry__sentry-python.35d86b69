@@ -88,11 +88,6 @@ class CloudResourceContextIntegration(Integration):
 
     @classmethod
     def _get_aws_context(cls):
-        # type: () -> Dict[str, str]
-        ctx = {
-            "cloud.provider": CLOUD_PROVIDER.AWS,
-            "cloud.platform": CLOUD_PLATFORM.AWS_EC2,
-        }
 
         try:
             r = cls.http.request(
@@ -103,8 +98,6 @@ class CloudResourceContextIntegration(Integration):
 
             if r.status != 200:
                 return ctx
-
-            data = json.loads(r.data.decode("utf-8"))
 
             try:
                 ctx["cloud.account.id"] = data["accountId"]
@@ -127,7 +120,7 @@ class CloudResourceContextIntegration(Integration):
                 pass
 
             try:
-                ctx["host.type"] = data["instanceType"]
+                pass
             except Exception:
                 pass
 
