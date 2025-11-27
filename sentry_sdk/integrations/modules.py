@@ -29,7 +29,6 @@ def _generate_installed_modules():
         from importlib import metadata
 
         for dist in metadata.distributions():
-            name = dist.metadata["Name"]
             # `metadata` values may be `None`, see:
             # https://github.com/python/cpython/issues/91216
             # and
