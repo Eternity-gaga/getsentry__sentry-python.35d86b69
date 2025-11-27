@@ -34,52 +34,6 @@ except ImportError:
 class PureEvalIntegration(Integration):
     identifier = "pure_eval"
 
-    @staticmethod
-    def setup_once():
-        # type: () -> None
-
-        @add_global_event_processor
-        def add_executing_info(event, hint):
-            # type: (Event, Optional[Hint]) -> Optional[Event]
-            if Hub.current.get_integration(PureEvalIntegration) is None:
-                return event
-
-            if hint is None:
-                return event
-
-            exc_info = hint.get("exc_info", None)
-
-            if exc_info is None:
-                return event
-
-            exception = event.get("exception", None)
-
-            if exception is None:
-                return event
-
-            values = exception.get("values", None)
-
-            if values is None:
-                return event
-
-            for exception, (_exc_type, _exc_value, exc_tb) in zip(
-                reversed(values), walk_exception_chain(exc_info)
-            ):
-                sentry_frames = [
-                    frame
-                    for frame in exception.get("stacktrace", {}).get("frames", [])
-                    if frame.get("function")
-                ]
-                tbs = list(iter_stacks(exc_tb))
-                if len(sentry_frames) != len(tbs):
-                    continue
-
-                for sentry_frame, tb in zip(sentry_frames, tbs):
-                    sentry_frame["vars"] = (
-                        pure_eval_frame(tb.tb_frame) or sentry_frame["vars"]
-                    )
-            return event
-
 
 def pure_eval_frame(frame):
     # type: (FrameType) -> Dict[str, Any]
