@@ -104,7 +104,6 @@ class SessionFlusher(object):
             self.capture_func(envelope)
 
     def _ensure_running(self):
-        # type: (...) -> None
         """
         Check that we have an active thread to run in, or create one if not.
 
@@ -112,33 +111,31 @@ class SessionFlusher(object):
         spawn new threads at interpreter shutdown). In that case self._running
         will be False after running this function.
         """
-        if self._thread_for_pid == os.getpid() and self._thread is not None:
-            return None
+        if not self._running:
+            return
+
         with self._thread_lock:
-            if self._thread_for_pid == os.getpid() and self._thread is not None:
-                return None
+            if self._thread is None or not self._thread.is_alive():
+                if self._thread_for_pid != os.getpid():
+                    self._thread_for_pid = os.getpid()
+                    self._thread = None
 
-            def _thread():
-                # type: (...) -> None
-                while self._running:
-                    time.sleep(self.flush_interval)
-                    if self._running:
-                        self.flush()
+                if self._thread is None:
+                    try:
+                        self._thread = Thread(target=self._thread_run)
+                        self._thread.daemon = True
+                        self._thread.start()
+                    except Exception:
+                        self._running = False
 
-            thread = Thread(target=_thread)
-            thread.daemon = True
-            try:
-                thread.start()
-            except RuntimeError:
-                # Unfortunately at this point the interpreter is in a state that no
-                # longer allows us to spawn a thread and we have to bail.
-                self._running = False
-                return None
-
-            self._thread = thread
-            self._thread_for_pid = os.getpid()
-
-        return None
+    def _thread_run(self):
+        while self._running:
+            time.sleep(self.flush_interval)
+            if self._running:
+                try:
+                    self.flush()
+                except Exception:
+                    pass
 
     def add_aggregate_session(
         self, session  # type: Session
