@@ -300,26 +300,17 @@ class Dsn(object):
 class Auth(object):
     """Helper object that represents the auth info."""
 
-    def __init__(
-        self,
-        scheme,
-        host,
-        project_id,
-        public_key,
-        secret_key=None,
-        version=7,
-        client=None,
-        path="/",
-    ):
-        # type: (str, str, str, str, Optional[str], int, Optional[Any], str) -> None
+    def __init__(self, scheme, host, project_id, public_key, secret_key=None,
+        version=7, client=None, path='/'):
+        """Initializes the Auth object with Sentry API authentication information."""
         self.scheme = scheme
         self.host = host
-        self.path = path
         self.project_id = project_id
         self.public_key = public_key
         self.secret_key = secret_key
         self.version = version
         self.client = client
+        self.path = path
 
     @property
     def store_api_url(self):
