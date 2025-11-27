@@ -167,19 +167,6 @@ class PayloadRef(object):
         self.bytes = bytes
         self.path = path
 
-    def get_bytes(self):
-        # type: (...) -> bytes
-        if self.bytes is None:
-            if self.path is not None:
-                with capture_internal_exceptions():
-                    with open(self.path, "rb") as f:
-                        self.bytes = f.read()
-            elif self.json is not None:
-                self.bytes = json_dumps(self.json)
-            else:
-                self.bytes = b""
-        return self.bytes
-
     @property
     def inferred_content_type(self):
         # type: (...) -> str
