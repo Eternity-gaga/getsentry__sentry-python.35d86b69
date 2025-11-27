@@ -1544,17 +1544,28 @@ def is_valid_sample_rate(rate, source):
 
 
 def match_regex_list(item, regex_list=None, substring_matching=False):
-    # type: (str, Optional[List[str]], bool) -> bool
-    if regex_list is None:
+    """Check if an item matches any of the regular expressions in a list.
+    
+    Args:
+        item: The string to match against
+        regex_list: List of regular expression patterns to match against
+        substring_matching: If True, will match the regex as a substring pattern
+    
+    Returns:
+        bool: True if any pattern matches, False otherwise
+    """
+    if not regex_list:
         return False
 
-    for item_matcher in regex_list:
-        if not substring_matching and item_matcher[-1] != "$":
-            item_matcher += "$"
-
-        matched = re.search(item_matcher, item)
-        if matched:
-            return True
+    for pattern in regex_list:
+        try:
+            if substring_matching:
+                pattern = ".*" + pattern + ".*"
+            compiled = re.compile(pattern)
+            if compiled.search(item):
+                return True
+        except re.error:
+            continue
 
     return False
 
