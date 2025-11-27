@@ -391,9 +391,9 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         if client is None:
             return None
         if error is not None:
-            exc_info = exc_info_from_error(error)
-        else:
             exc_info = sys.exc_info()
+        else:
+            exc_info = exc_info_from_error(error)
 
         event, hint = event_from_exception(exc_info, client_options=client.options)
         try:
