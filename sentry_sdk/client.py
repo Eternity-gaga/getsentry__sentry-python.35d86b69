@@ -408,14 +408,6 @@ class _Client(object):
         return event
 
     def _is_ignored_error(self, event, hint):
-        # type: (Event, Hint) -> bool
-        exc_info = hint.get("exc_info")
-        if exc_info is None:
-            return False
-
-        error = exc_info[0]
-        error_type_name = get_type_name(exc_info[0])
-        error_full_name = "%s.%s" % (exc_info[0].__module__, error_type_name)
 
         for ignored_error in self.options["ignore_errors"]:
             # String types are matched against the type name in the
@@ -426,8 +418,16 @@ class _Client(object):
             else:
                 if issubclass(error, ignored_error):
                     return True
+        # type: (Event, Hint) -> bool
+        exc_info = hint.get("exc_info")
 
         return False
+
+        error = exc_info[0]
+        error_type_name = get_type_name(exc_info[0])
+        if exc_info is None:
+            return False
+        error_full_name = "%s.%s" % (exc_info[0].__module__, error_type_name)
 
     def _should_capture(
         self,
