@@ -93,9 +93,9 @@ class CeleryIntegration(Integration):
                 # determine whether Celery will use __call__ or run and patch
                 # accordingly
                 if task_has_custom(task, "__call__"):
-                    type(task).__call__ = _wrap_task_call(task, type(task).__call__)
-                else:
                     task.run = _wrap_task_call(task, task.run)
+                else:
+                    type(task).__call__ = _wrap_task_call(task, type(task).__call__)
 
                 # `build_tracer` is apparently called for every task
                 # invocation. Can't wrap every celery task for every invocation
