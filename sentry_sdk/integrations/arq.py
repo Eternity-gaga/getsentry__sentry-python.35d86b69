@@ -122,12 +122,6 @@ def _capture_exception(exc_info):
             return
 
         hub.scope.transaction.set_status("internal_error")
-
-    event, hint = event_from_exception(
-        exc_info,
-        client_options=hub.client.options if hub.client else None,
-        mechanism={"type": ArqIntegration.identifier, "handled": False},
-    )
     hub.capture_event(event, hint=hint)
 
 
