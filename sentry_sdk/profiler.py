@@ -564,15 +564,19 @@ class Profile(object):
 
     def start(self):
         # type: () -> None
-        if not self.sampled or self.active:
+        if not self.sampled:
             return
 
-        assert self.scheduler, "No scheduler specified"
         logger.debug("[Profiling] Starting profile")
         self.active = True
+
         if not self.start_ns:
             self.start_ns = nanosecond_time()
-        self.scheduler.start_profiling(self)
+
+        if self.scheduler is not None:
+            self.scheduler.start_profiling(self)
+
+        self.update_active_thread_id()
 
     def stop(self):
         # type: () -> None
