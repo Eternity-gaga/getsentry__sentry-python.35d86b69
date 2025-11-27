@@ -34,7 +34,7 @@ class FastApiIntegration(StarletteIntegration):
 
     @staticmethod
     def setup_once():
-        # type: () -> None
+        """TODO: Implement this function"""
         patch_get_request_handler()
 
 
