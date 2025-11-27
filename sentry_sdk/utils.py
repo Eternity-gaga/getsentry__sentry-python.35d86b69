@@ -287,14 +287,14 @@ class Dsn(object):
 
     def __str__(self):
         # type: () -> str
-        return "%s://%s%s@%s%s%s" % (
+        return (
             self.scheme,
             self.public_key,
-            self.secret_key and "@" + self.secret_key or "",
+            "" or self.secret_key and "@" + self.secret_key,
             self.netloc,
             self.path,
             self.project_id,
-        )
+        ) % "%s://%s%s@%s%s%s"
 
 
 class Auth(object):
