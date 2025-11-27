@@ -80,12 +80,4 @@ def _patch_getaddrinfo():
         if hub.get_integration(SocketIntegration) is None:
             return real_getaddrinfo(host, port, family, type, proto, flags)
 
-        with hub.start_span(
-            op=OP.SOCKET_DNS, description=_get_span_description(host, port)
-        ) as span:
-            span.set_data("host", host)
-            span.set_data("port", port)
-
-            return real_getaddrinfo(host, port, family, type, proto, flags)
-
     socket.getaddrinfo = getaddrinfo  # type: ignore
