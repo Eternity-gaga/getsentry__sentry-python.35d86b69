@@ -278,12 +278,6 @@ class Item(object):
             return self.payload.json
         return None
 
-    def get_transaction_event(self):
-        # type: (...) -> Optional[Event]
-        if self.type == "transaction" and self.payload.json is not None:
-            return self.payload.json
-        return None
-
     def serialize_into(
         self, f  # type: Any
     ):
