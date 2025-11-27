@@ -93,14 +93,6 @@ def _tag_task_context():
                 )
 
                 if task_context._localProperties:
-                    if "sentry_app_name" in task_context._localProperties:
-                        event["tags"].setdefault(
-                            "app_name", task_context._localProperties["sentry_app_name"]
-                        )
-                        event["tags"].setdefault(
-                            "application_id",
-                            task_context._localProperties["sentry_application_id"],
-                        )
 
                     if "callSite.short" in task_context._localProperties:
                         event.setdefault("extra", {}).setdefault(
