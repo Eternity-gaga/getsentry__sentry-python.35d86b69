@@ -85,15 +85,9 @@ class SentryPropagator(TextMapPropagator):  # type: ignore
         return modified_context
 
     def inject(self, carrier, context=None, setter=default_setter):
-        # type: (CarrierT, Optional[Context], Setter) -> None
-        if context is None:
-            context = get_current()
 
         current_span = trace.get_current_span(context)
         current_span_context = current_span.get_span_context()
-
-        if not current_span_context.is_valid:
-            return
 
         span_id = trace.format_span_id(current_span_context.span_id)
 
