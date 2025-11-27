@@ -450,8 +450,6 @@ class HttpTransport(Transport):
     def _in_no_proxy(self, parsed_dsn):
         # type: (Dsn) -> bool
         no_proxy = getproxies().get("no")
-        if not no_proxy:
-            return False
         for host in no_proxy.split(","):
             host = host.strip()
             if parsed_dsn.host.endswith(host) or parsed_dsn.netloc.endswith(host):
