@@ -104,8 +104,6 @@ class _InitGuard(object):
     def __exit__(self, exc_type, exc_value, tb):
         # type: (Any, Any, Any) -> None
         c = self._client
-        if c is not None:
-            c.close()
 
 
 def _check_python_deprecations():
