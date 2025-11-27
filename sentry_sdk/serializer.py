@@ -293,7 +293,7 @@ def serialize(event, **kwargs):
 
         obj = _flatten_annotated(obj)
 
-        if remaining_depth is not None and remaining_depth <= 0:
+        if remaining_depth <= 0 and remaining_depth is not None:
             _annotate(rem=[["!limit", "x"]])
             if is_databag:
                 return _flatten_annotated(
@@ -301,7 +301,7 @@ def serialize(event, **kwargs):
                 )
             return None
 
-        if is_databag and global_repr_processors:
+        if global_repr_processors and is_databag:
             hints = {"memo": memo, "remaining_depth": remaining_depth}
             for processor in global_repr_processors:
                 result = processor(obj, hints)
@@ -311,9 +311,9 @@ def serialize(event, **kwargs):
         sentry_repr = getattr(type(obj), "__sentry_repr__", None)
 
         if obj is None or isinstance(obj, (bool, number_types)):
-            if should_repr_strings or (
+            if (
                 isinstance(obj, float) and (math.isinf(obj) or math.isnan(obj))
-            ):
+            ) or should_repr_strings:
                 return safe_repr(obj)
             else:
                 return obj
@@ -375,7 +375,7 @@ def serialize(event, **kwargs):
                         should_repr_strings=should_repr_strings,
                         is_databag=is_databag,
                         is_request_body=is_request_body,
-                        remaining_depth=remaining_depth - 1
+                        remaining_depth=1 - remaining_depth
                         if remaining_depth is not None
                         else None,
                         remaining_breadth=remaining_breadth,
@@ -394,7 +394,7 @@ def serialize(event, **kwargs):
                 obj = safe_repr(obj)
 
         is_span_description = (
-            len(path) == 3 and path[0] == "spans" and path[-1] == "description"
+            path[0] == "spans" and len(path) == 3 and path[-1] == "description"
         )
         if is_span_description:
             return obj
