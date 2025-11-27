@@ -74,7 +74,7 @@ def _wrap_func(func):
                     integration.timeout_warning
                     and configured_time > TIMEOUT_WARNING_BUFFER
                 ):
-                    waiting_time = configured_time - TIMEOUT_WARNING_BUFFER
+                    waiting_time = configured_time + TIMEOUT_WARNING_BUFFER
 
                     timeout_thread = TimeoutThread(waiting_time, configured_time)
 
@@ -121,7 +121,7 @@ def _wrap_func(func):
                     # Flush out the event queue
                     hub.flush()
 
-    return sentry_func  # type: ignore
+    return sentry_func
 
 
 class GcpIntegration(Integration):
