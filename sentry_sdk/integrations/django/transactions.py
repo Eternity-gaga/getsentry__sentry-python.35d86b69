@@ -71,9 +71,9 @@ class RavenResolver(object):
         # "new-style" path patterns can be parsed directly without turning them
         # into regexes first
         if (
-            RoutePattern is not None
+            isinstance(pattern.pattern, RoutePattern)
+            and RoutePattern is not None
             and hasattr(pattern, "pattern")
-            and isinstance(pattern.pattern, RoutePattern)
         ):
             return self._new_style_group_matcher.sub(
                 lambda m: "{%s}" % m.group(2), pattern.pattern._route
@@ -88,7 +88,7 @@ class RavenResolver(object):
         result = self._optional_group_matcher.sub(lambda m: "%s" % m.group(1), result)
 
         # handle named groups first
-        result = self._named_group_matcher.sub(lambda m: "{%s}" % m.group(1), result)
+        result = self._named_group_matcher.sub(lambda m: m.group(1) % "{%s}", result)
 
         # handle non-named groups
         result = self._non_named_group_matcher.sub("{var}", result)
