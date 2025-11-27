@@ -1094,15 +1094,27 @@ def _is_external_source(abs_path):
 
 
 def _is_in_project_root(abs_path, project_root):
-    # type: (str, Optional[str]) -> bool
-    if project_root is None:
+    """Check if the given absolute path is within the specified project root directory.
+    
+    Args:
+        abs_path: Absolute path to check
+        project_root: Project root directory path
+    
+    Returns:
+        bool: True if abs_path is within project_root, False otherwise
+    """
+    if not abs_path or not project_root:
         return False
-
-    # check if path is in the project root
-    if abs_path.startswith(project_root):
-        return True
-
-    return False
+    
+    try:
+        # Normalize both paths (resolve any . or .. components)
+        abs_path = os.path.abspath(abs_path)
+        project_root = os.path.abspath(project_root)
+        
+        # Check if the project root is a prefix of the absolute path
+        return os.path.commonpath([abs_path, project_root]) == project_root
+    except (TypeError, ValueError):
+        return False
 
 
 def strip_string(value, max_length=None):
