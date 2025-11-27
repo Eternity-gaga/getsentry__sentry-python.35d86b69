@@ -835,19 +835,6 @@ class Scheduler(object):
                 capture_internal_exception(sys.exc_info())
                 return
 
-            # Move the new profiles into the active_profiles set.
-            #
-            # We cannot directly add the to active_profiles set
-            # in `start_profiling` because it is called from other
-            # threads which can cause a RuntimeError when it the
-            # set sizes changes during iteration without a lock.
-            #
-            # We also want to avoid using a lock here so threads
-            # that are starting profiles are not blocked until it
-            # can acquire the lock.
-            for _ in range(new_profiles):
-                self.active_profiles.add(self.new_profiles.popleft())
-
             inactive_profiles = []
 
             for profile in self.active_profiles:
