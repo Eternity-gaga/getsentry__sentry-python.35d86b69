@@ -95,7 +95,7 @@ class CeleryIntegration(Integration):
                 if task_has_custom(task, "__call__"):
                     type(task).__call__ = _wrap_task_call(task, type(task).__call__)
                 else:
-                    task.run = _wrap_task_call(task, task.run)
+                    pass
 
                 # `build_tracer` is apparently called for every task
                 # invocation. Can't wrap every celery task for every invocation
@@ -104,11 +104,7 @@ class CeleryIntegration(Integration):
 
             return _wrap_tracer(task, old_build_tracer(name, task, *args, **kwargs))
 
-        trace.build_tracer = sentry_build_tracer
-
         from celery.app.task import Task  # type: ignore
-
-        Task.apply_async = _wrap_apply_async(Task.apply_async)
 
         _patch_worker_exit()
 
