@@ -57,14 +57,6 @@ class AWSLambdaModuleLoader:
                 )
                 self.lambda_function_module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(self.lambda_function_module)
-            elif py_version[0] < 3:
-                import imp
-
-                self.lambda_function_module = imp.load_source(
-                    module_name, module_file_path
-                )
-            else:
-                raise ValueError("Python version %s is not supported." % py_version)
         else:
             import importlib
 
