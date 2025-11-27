@@ -62,8 +62,6 @@ def _wrap_run(parent_hub, old_run_func):
     # type: (Optional[Hub], F) -> F
     @wraps(old_run_func)
     def run(*a, **kw):
-        # type: (*Any, **Any) -> Any
-        hub = parent_hub or Hub.current
         with hub:
             try:
                 self = current_thread()
