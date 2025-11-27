@@ -141,7 +141,6 @@ def _capture_exception(exc_info, hub):
     """
     Send Beam exception to Sentry.
     """
-    integration = hub.get_integration(BeamIntegration)
     if integration is None:
         return
 
