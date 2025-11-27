@@ -1008,26 +1008,6 @@ class GeventScheduler(Scheduler):
         if self.running and self.pid == pid:
             return
 
-        with self.lock:
-            # another thread may have tried to acquire the lock
-            # at the same time so it may start another thread
-            # make sure to check again before proceeding
-            if self.running and self.pid == pid:
-                return
-
-            self.pid = pid
-            self.running = True
-
-            self.thread = ThreadPool(1)
-            try:
-                self.thread.spawn(self.run)
-            except RuntimeError:
-                # Unfortunately at this point the interpreter is in a state that no
-                # longer allows us to spawn a thread and we have to bail.
-                self.running = False
-                self.thread = None
-                return
-
     def run(self):
         # type: () -> None
         last = time.perf_counter()
