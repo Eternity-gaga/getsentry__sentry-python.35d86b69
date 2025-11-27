@@ -46,13 +46,6 @@ def patch_asyncio():
                 hub = Hub(Hub.current)
                 result = None
 
-                with hub:
-                    with hub.start_span(op=OP.FUNCTION, description=get_name(coro)):
-                        try:
-                            result = await coro
-                        except Exception:
-                            reraise(*_capture_exception(hub))
-
                 return result
 
             # Trying to use user set task factory (if there is one)
