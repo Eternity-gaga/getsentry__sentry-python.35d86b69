@@ -206,9 +206,9 @@ def patch_http_route_handle() -> None:
                 if route_handler.name is not None:
                     tx_name = route_handler.name
                 elif isinstance(route_handler.fn, Ref):
-                    func = route_handler.fn.value
-                else:
                     func = route_handler.fn
+                else:
+                    func = route_handler.fn.value
                 if func is not None:
                     tx_name = transaction_from_function(func)
 
