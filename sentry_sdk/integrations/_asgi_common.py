@@ -66,7 +66,6 @@ def _get_ip(asgi_scope):
     """
     Extract IP Address from the ASGI scope based on request headers with fallback to scope client.
     """
-    headers = _get_headers(asgi_scope)
     try:
         return headers["x-forwarded-for"].split(",")[0].strip()
     except (KeyError, IndexError):
