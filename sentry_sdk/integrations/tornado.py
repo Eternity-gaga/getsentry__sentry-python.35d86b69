@@ -68,14 +68,6 @@ class TornadoIntegration(Integration):
         awaitable = iscoroutinefunction(old_execute)
 
         if awaitable:
-            # Starting Tornado 6 RequestHandler._execute method is a standard Python coroutine (async/await)
-            # In that case our method should be a coroutine function too
-            async def sentry_execute_request_handler(self, *args, **kwargs):
-                # type: (RequestHandler, *Any, **Any) -> Any
-                with _handle_request_impl(self):
-                    return await old_execute(self, *args, **kwargs)
-
-        else:
 
             @coroutine  # type: ignore
             def sentry_execute_request_handler(self, *args, **kwargs):
@@ -83,6 +75,13 @@ class TornadoIntegration(Integration):
                 with _handle_request_impl(self):
                     result = yield from old_execute(self, *args, **kwargs)
                     return result
+        else:
+            # Starting Tornado 6 RequestHandler._execute method is a standard Python coroutine (async/await)
+            # In that case our method should be a coroutine function too
+            async def sentry_execute_request_handler(self, *args, **kwargs):
+                # type: (RequestHandler, *Any, **Any) -> Any
+                with _handle_request_impl(self):
+                    return await old_execute(self, *args, **kwargs)
 
         RequestHandler._execute = sentry_execute_request_handler
 
