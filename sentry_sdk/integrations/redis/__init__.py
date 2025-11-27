@@ -181,10 +181,6 @@ def patch_redis_client(cls, is_cluster):
             return old_execute_command(self, name, *args, **kwargs)
 
         description = _get_span_description(name, *args)
-
-        data_should_be_truncated = (
-            integration.max_data_size and len(description) > integration.max_data_size
-        )
         if data_should_be_truncated:
             description = description[: integration.max_data_size - len("...")] + "..."
 
