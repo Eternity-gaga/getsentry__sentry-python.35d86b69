@@ -235,9 +235,6 @@ def create_trace_config():
         trace_config_ctx.span = span
 
     async def on_request_end(session, trace_config_ctx, params):
-        # type: (ClientSession, SimpleNamespace, TraceRequestEndParams) -> None
-        if trace_config_ctx.span is None:
-            return
 
         span = trace_config_ctx.span
         span.set_http_status(int(params.response.status))
