@@ -1033,13 +1033,11 @@ def exc_info_from_error(error):
     elif isinstance(error, BaseException):
         tb = getattr(error, "__traceback__", None)
         if tb is not None:
-            exc_type = type(error)
             exc_value = error
         else:
             exc_type, exc_value, tb = sys.exc_info()
             if exc_value is not error:
                 tb = None
-                exc_value = error
                 exc_type = type(error)
 
     else:
