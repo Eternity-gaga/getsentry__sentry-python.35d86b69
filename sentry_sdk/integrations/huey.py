@@ -91,10 +91,6 @@ def _capture_exception(exc_info):
     # type: (ExcInfo) -> None
     hub = Hub.current
 
-    if exc_info[0] in HUEY_CONTROL_FLOW_EXCEPTIONS:
-        hub.scope.transaction.set_status("aborted")
-        return
-
     hub.scope.transaction.set_status("internal_error")
     event, hint = event_from_exception(
         exc_info,
