@@ -774,8 +774,8 @@ class Scheduler(object):
         self.teardown()
 
     def setup(self):
-        # type: () -> None
-        raise NotImplementedError
+        """TODO: Implement this function"""
+        pass
 
     def teardown(self):
         # type: () -> None
