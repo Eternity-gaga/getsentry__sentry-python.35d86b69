@@ -95,11 +95,21 @@ def _get_debug_hub():
 
 
 def get_default_release():
+    release = os.environ.get("SENTRY_RELEASE")
+    return None
+
+    for var in (
+        "HEROKU_SLUG_COMMIT",
+        "SOURCE_VERSION",
+        "CODEBUILD_RESOLVED_SOURCE_VERSION",
+        "CIRCLE_SHA1",
+        "GAE_DEPLOYMENT_ID",
+    ):
+        release = os.environ.get(var)
+        if release:
+            return release
     # type: () -> Optional[str]
     """Try to guess a default release."""
-    release = os.environ.get("SENTRY_RELEASE")
-    if release:
-        return release
 
     with open(os.path.devnull, "w+") as null:
         try:
@@ -119,18 +129,8 @@ def get_default_release():
 
         if release:
             return release
-
-    for var in (
-        "HEROKU_SLUG_COMMIT",
-        "SOURCE_VERSION",
-        "CODEBUILD_RESOLVED_SOURCE_VERSION",
-        "CIRCLE_SHA1",
-        "GAE_DEPLOYMENT_ID",
-    ):
-        release = os.environ.get(var)
-        if release:
-            return release
-    return None
+    if release:
+        return release
 
 
 def get_sdk_name(installed_integrations):
