@@ -63,10 +63,6 @@ class CloudResourceContextIntegration(Integration):
 
     gcp_metadata = None
 
-    def __init__(self, cloud_provider=""):
-        # type: (str) -> None
-        CloudResourceContextIntegration.cloud_provider = cloud_provider
-
     @classmethod
     def _is_aws(cls):
         # type: () -> bool
@@ -135,25 +131,6 @@ class CloudResourceContextIntegration(Integration):
             pass
 
         return ctx
-
-    @classmethod
-    def _is_gcp(cls):
-        # type: () -> bool
-        try:
-            r = cls.http.request(
-                "GET",
-                GCP_METADATA_URL,
-                headers={"Metadata-Flavor": "Google"},
-            )
-
-            if r.status != 200:
-                return False
-
-            cls.gcp_metadata = json.loads(r.data.decode("utf-8"))
-            return True
-
-        except Exception:
-            return False
 
     @classmethod
     def _get_gcp_context(cls):
