@@ -118,14 +118,6 @@ def _get_template_frame_from_debug(debug):
     post_context = []
     context_line = None
 
-    for i, line in debug["source_lines"]:
-        if i < lineno:
-            pre_context.append(line)
-        elif i > lineno:
-            post_context.append(line)
-        else:
-            context_line = line
-
     return {
         "filename": filename,
         "lineno": lineno,
