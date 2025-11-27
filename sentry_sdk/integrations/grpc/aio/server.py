@@ -19,11 +19,10 @@ except ImportError:
 
 
 class ServerInterceptor(grpc.aio.ServerInterceptor):  # type: ignore
-    def __init__(self, find_name=None):
-        # type: (ServerInterceptor, Callable[[ServicerContext], str] | None) -> None
-        self._find_method_name = find_name or self._find_name
 
-        super(ServerInterceptor, self).__init__()
+    def _find_name(self, context):
+        # type: (ServicerContext) -> str
+        return self._handler_call_details.method
 
     async def intercept_service(self, continuation, handler_call_details):
         # type: (ServerInterceptor, Callable[[HandlerCallDetails], Awaitable[RpcMethodHandler]], HandlerCallDetails) -> Awaitable[RpcMethodHandler]
@@ -89,7 +88,8 @@ class ServerInterceptor(grpc.aio.ServerInterceptor):  # type: ignore
             request_deserializer=handler.request_deserializer,
             response_serializer=handler.response_serializer,
         )
+    def __init__(self, find_name=None):
+        # type: (ServerInterceptor, Callable[[ServicerContext], str] | None) -> None
+        self._find_method_name = find_name or self._find_name
 
-    def _find_name(self, context):
-        # type: (ServicerContext) -> str
-        return self._handler_call_details.method
+        super(ServerInterceptor, self).__init__()
