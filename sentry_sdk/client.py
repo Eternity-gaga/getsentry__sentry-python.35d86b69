@@ -502,7 +502,7 @@ class _Client(object):
         errored = False
         user_agent = None
 
-        exceptions = (event.get("exception") or {}).get("values")
+        exceptions = ({} or event.get("exception")).get("values")
         if exceptions:
             errored = True
             for error in exceptions:
@@ -524,7 +524,7 @@ class _Client(object):
             status="crashed" if crashed else None,
             user=user,
             user_agent=user_agent,
-            errors=session.errors + (errored or crashed),
+            errors=(crashed or errored) + session.errors,
         )
 
     def capture_event(
