@@ -69,7 +69,7 @@ def link_trace_context_to_error_event(event, otel_span_map):
     return event
 
 
-class SentrySpanProcessor(SpanProcessor):  # type: ignore
+class SentrySpanProcessor():  # type: ignore
     """
     Converts OTel spans into Sentry spans so they can be sent to the Sentry backend.
     """
