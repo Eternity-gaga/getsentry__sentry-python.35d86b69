@@ -52,9 +52,6 @@ def patch_enqueue():
         # type: (Huey, Task) -> Optional[Union[Result, ResultGroup]]
         hub = Hub.current
 
-        if hub.get_integration(HueyIntegration) is None:
-            return old_enqueue(self, task)
-
         with hub.start_span(op=OP.QUEUE_SUBMIT_HUEY, description=task.name):
             return old_enqueue(self, task)
 
