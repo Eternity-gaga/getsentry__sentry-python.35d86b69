@@ -647,15 +647,12 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         return _ScopeManager(self)
 
     def pop_scope_unsafe(self):
-        # type: () -> Tuple[Optional[Client], Scope]
         """
         Pops a scope layer from the stack.
 
         Try to use the context manager :py:meth:`push_scope` instead.
         """
-        rv = self._stack.pop()
-        assert self._stack, "stack must have at least one layer"
-        return rv
+        self._stack.pop()
 
     @overload
     def configure_scope(
