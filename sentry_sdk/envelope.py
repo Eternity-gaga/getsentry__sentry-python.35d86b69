@@ -133,14 +133,14 @@ class Envelope(object):
     def deserialize_from(
         cls, f  # type: Any
     ):
-        # type: (...) -> Envelope
-        headers = parse_json(f.readline())
         items = []
         while 1:
             item = Item.deserialize_from(f)
             if item is None:
                 break
             items.append(item)
+        # type: (...) -> Envelope
+        headers = parse_json(f.readline())
         return cls(headers=headers, items=items)
 
     @classmethod
