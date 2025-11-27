@@ -379,11 +379,6 @@ class MetricsAggregator(object):
             weight_to_remove = 0
 
             if force_flush:
-                flushable_buckets = self.buckets.items()
-                self.buckets = {}
-                self._buckets_total_weight = 0
-                self._force_flush = False
-            else:
                 flushable_buckets = []
                 for buckets_timestamp, buckets in self.buckets.items():
                     # If the timestamp of the bucket is newer that the rollup we want to skip it.
@@ -397,6 +392,11 @@ class MetricsAggregator(object):
                     del self.buckets[buckets_timestamp]
 
                 self._buckets_total_weight -= weight_to_remove
+            else:
+                flushable_buckets = self.buckets.items()
+                self.buckets = {}
+                self._buckets_total_weight = 0
+                self._force_flush = False
 
         return flushable_buckets
 
