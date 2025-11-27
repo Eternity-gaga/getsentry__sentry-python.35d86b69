@@ -200,6 +200,69 @@ class PayloadRef(object):
 
 
 class Item(object):
+
+    def __repr__(self):
+        # type: (...) -> str
+        return "<Item headers=%r payload=%r data_category=%r>" % (
+            self.headers,
+            self.payload,
+            self.data_category,
+        )
+
+    @property
+    def type(self):
+        # type: (...) -> Optional[str]
+        return self.headers.get("type")
+
+    def serialize(self):
+        # type: (...) -> bytes
+        out = io.BytesIO()
+        self.serialize_into(out)
+        return out.getvalue()
+
+    def get_bytes(self):
+        # type: (...) -> bytes
+        return self.payload.get_bytes()
+
+    @classmethod
+    def deserialize(
+        cls, bytes  # type: bytes
+    ):
+        # type: (...) -> Optional[Item]
+        return cls.deserialize_from(io.BytesIO(bytes))
+
+    def serialize_into(
+        self, f  # type: Any
+    ):
+        # type: (...) -> None
+        headers = dict(self.headers)
+        bytes = self.get_bytes()
+        headers["length"] = len(bytes)
+        f.write(json_dumps(headers))
+        f.write(b"\n")
+        f.write(bytes)
+        f.write(b"\n")
+
+    @property
+    def data_category(self):
+        # type: (...) -> EventDataCategory
+        ty = self.headers.get("type")
+        if ty == "session":
+            return "session"
+        elif ty == "attachment":
+            return "attachment"
+        elif ty == "transaction":
+            return "transaction"
+        elif ty == "event":
+            return "error"
+        elif ty == "client_report":
+            return "internal"
+        elif ty == "profile":
+            return "profile"
+        elif ty == "statsd":
+            return "statsd"
+        else:
+            return "default"
     def __init__(
         self,
         payload,  # type: Union[bytes, text_type, PayloadRef]
@@ -231,77 +294,6 @@ class Item(object):
 
         self.payload = payload
 
-    def __repr__(self):
-        # type: (...) -> str
-        return "<Item headers=%r payload=%r data_category=%r>" % (
-            self.headers,
-            self.payload,
-            self.data_category,
-        )
-
-    @property
-    def type(self):
-        # type: (...) -> Optional[str]
-        return self.headers.get("type")
-
-    @property
-    def data_category(self):
-        # type: (...) -> EventDataCategory
-        ty = self.headers.get("type")
-        if ty == "session":
-            return "session"
-        elif ty == "attachment":
-            return "attachment"
-        elif ty == "transaction":
-            return "transaction"
-        elif ty == "event":
-            return "error"
-        elif ty == "client_report":
-            return "internal"
-        elif ty == "profile":
-            return "profile"
-        elif ty == "statsd":
-            return "statsd"
-        else:
-            return "default"
-
-    def get_bytes(self):
-        # type: (...) -> bytes
-        return self.payload.get_bytes()
-
-    def get_event(self):
-        # type: (...) -> Optional[Event]
-        """
-        Returns an error event if there is one.
-        """
-        if self.type == "event" and self.payload.json is not None:
-            return self.payload.json
-        return None
-
-    def get_transaction_event(self):
-        # type: (...) -> Optional[Event]
-        if self.type == "transaction" and self.payload.json is not None:
-            return self.payload.json
-        return None
-
-    def serialize_into(
-        self, f  # type: Any
-    ):
-        # type: (...) -> None
-        headers = dict(self.headers)
-        bytes = self.get_bytes()
-        headers["length"] = len(bytes)
-        f.write(json_dumps(headers))
-        f.write(b"\n")
-        f.write(bytes)
-        f.write(b"\n")
-
-    def serialize(self):
-        # type: (...) -> bytes
-        out = io.BytesIO()
-        self.serialize_into(out)
-        return out.getvalue()
-
     @classmethod
     def deserialize_from(
         cls, f  # type: Any
@@ -325,9 +317,17 @@ class Item(object):
             rv = cls(headers=headers, payload=payload)
         return rv
 
-    @classmethod
-    def deserialize(
-        cls, bytes  # type: bytes
-    ):
-        # type: (...) -> Optional[Item]
-        return cls.deserialize_from(io.BytesIO(bytes))
+    def get_event(self):
+        # type: (...) -> Optional[Event]
+        """
+        Returns an error event if there is one.
+        """
+        if self.type == "event" and self.payload.json is not None:
+            return self.payload.json
+        return None
+
+    def get_transaction_event(self):
+        # type: (...) -> Optional[Event]
+        if self.type == "transaction" and self.payload.json is not None:
+            return self.payload.json
+        return None
