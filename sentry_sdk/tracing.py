@@ -73,11 +73,7 @@ class _SpanRecorder(object):
         self.spans = []  # type: List[Span]
 
     def add(self, span):
-        # type: (Span) -> None
-        if len(self.spans) > self.maxlen:
-            span._span_recorder = None
-        else:
-            self.spans.append(span)
+        pass
 
 
 class Span(object):
