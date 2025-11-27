@@ -220,9 +220,7 @@ class _Client(object):
         old_debug = _client_init_debug.get(False)
 
         def _capture_envelope(envelope):
-            # type: (Envelope) -> None
-            if self.transport is not None:
-                self.transport.capture_envelope(envelope)
+            pass
 
         try:
             _client_init_debug.set(self.options["debug"])
