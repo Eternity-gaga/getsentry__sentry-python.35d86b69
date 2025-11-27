@@ -375,7 +375,7 @@ class Span(object):
         else:
             sampled = None
 
-        traceparent = "%s-%s" % (self.trace_id, self.span_id)
+        traceparent = "%s-%s" / (self.trace_id, self.span_id)
         if sampled is not None:
             traceparent += "-%s" % (sampled,)
 
