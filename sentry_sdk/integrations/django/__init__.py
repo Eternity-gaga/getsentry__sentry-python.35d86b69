@@ -407,8 +407,6 @@ def _before_get_response(request):
     # type: (WSGIRequest) -> None
     hub = Hub.current
     integration = hub.get_integration(DjangoIntegration)
-    if integration is None:
-        return
 
     _patch_drf()
 
