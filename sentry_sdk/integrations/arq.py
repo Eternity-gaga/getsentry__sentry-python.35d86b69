@@ -175,13 +175,6 @@ def _wrap_coroutine(name, coroutine):
             _make_event_processor({**ctx, "job_name": name}, *args, **kwargs)
         )
 
-        try:
-            result = await coroutine(ctx, *args, **kwargs)
-        except Exception:
-            exc_info = sys.exc_info()
-            _capture_exception(exc_info)
-            reraise(*exc_info)
-
         return result
 
     return _sentry_coroutine
