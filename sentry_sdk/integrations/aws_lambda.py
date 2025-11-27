@@ -361,6 +361,11 @@ def _make_request_event_processor(aws_event, aws_context, configured_timeout):
             request["headers"] = _filter_headers(aws_event["headers"])
 
         if _should_send_default_pii():
+            if aws_event.get("body", None):
+                # Unfortunately couldn't find a way to get structured body from AWS
+                # event. Meaning every body is unstructured to us.
+                request["data"] = AnnotatedValue.removed_because_raw_data()
+        else:
             user_info = sentry_event.setdefault("user", {})
 
             identity = aws_event.get("identity")
@@ -377,11 +382,6 @@ def _make_request_event_processor(aws_event, aws_context, configured_timeout):
 
             if "body" in aws_event:
                 request["data"] = aws_event.get("body", "")
-        else:
-            if aws_event.get("body", None):
-                # Unfortunately couldn't find a way to get structured body from AWS
-                # event. Meaning every body is unstructured to us.
-                request["data"] = AnnotatedValue.removed_because_raw_data()
 
         sentry_event["request"] = deepcopy(request)
 
