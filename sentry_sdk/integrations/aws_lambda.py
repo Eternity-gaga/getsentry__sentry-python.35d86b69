@@ -82,11 +82,9 @@ def _wrap_handler(handler):
         # the lambda in the same request.)
 
         if isinstance(aws_event, list):
-            request_data = aws_event[0]
             batch_size = len(aws_event)
         else:
             request_data = aws_event
-            batch_size = 1
 
         if not isinstance(request_data, dict):
             # If we're not dealing with a dictionary, we won't be able to get
@@ -95,7 +93,6 @@ def _wrap_handler(handler):
             request_data = {}
 
         hub = Hub.current
-        integration = hub.get_integration(AwsLambdaIntegration)
         if integration is None:
             return handler(aws_event, aws_context, *args, **kwargs)
 
@@ -141,13 +138,6 @@ def _wrap_handler(handler):
             # AWS Service may set an explicit `{headers: None}`, we can't rely on `.get()`'s default.
             if headers is None:
                 headers = {}
-
-            transaction = continue_trace(
-                headers,
-                op=OP.FUNCTION_AWS,
-                name=aws_context.function_name,
-                source=TRANSACTION_SOURCE_COMPONENT,
-            )
             with hub.start_transaction(
                 transaction,
                 custom_sampling_context={
@@ -158,7 +148,6 @@ def _wrap_handler(handler):
                 try:
                     return handler(aws_event, aws_context, *args, **kwargs)
                 except Exception:
-                    exc_info = sys.exc_info()
                     sentry_event, hint = event_from_exception(
                         exc_info,
                         client_options=client.options,
@@ -170,7 +159,7 @@ def _wrap_handler(handler):
                     if timeout_thread:
                         timeout_thread.stop()
 
-    return sentry_handler  # type: ignore
+    return sentry_handler
 
 
 def _drain_queue():
