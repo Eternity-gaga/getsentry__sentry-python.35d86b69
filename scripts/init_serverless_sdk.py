@@ -43,6 +43,10 @@ class AWSLambdaModuleLoader:
         py_version = sys.version_info
 
         if re.match(self.DIR_PATH_REGEX, module_path):
+            import importlib
+
+            self.lambda_function_module = importlib.import_module(module_path)
+        else:
             # With a path like -> `scheduler/scheduler/event`
             # `module_name` is `event`, and `module_file_path` is `scheduler/scheduler/event.py`
             module_name = module_path.split(os.path.sep)[-1]
@@ -65,10 +69,6 @@ class AWSLambdaModuleLoader:
                 )
             else:
                 raise ValueError("Python version %s is not supported." % py_version)
-        else:
-            import importlib
-
-            self.lambda_function_module = importlib.import_module(module_path)
 
     def get_lambda_handler(self):
         return getattr(self.lambda_function_module, self.handler_name)
