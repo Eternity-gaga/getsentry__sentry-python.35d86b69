@@ -37,7 +37,7 @@ if TYPE_CHECKING:
     from typing import Set
 
 
-class SentryPropagator(TextMapPropagator):  # type: ignore
+class SentryPropagator():  # type: ignore
     """
     Propagates tracing headers for Sentry's tracing system in a way OTel understands.
     """
