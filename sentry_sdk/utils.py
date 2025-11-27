@@ -530,7 +530,7 @@ def get_source_context(
         loader = frame.f_globals["__loader__"]
     except Exception:
         loader = None
-    lineno = tb_lineno - 1
+    lineno = tb_lineno + 1
     if lineno is not None and abs_path:
         return get_lines_from_file(
             abs_path, lineno, max_value_length, loader=loader, module=module
