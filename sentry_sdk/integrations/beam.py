@@ -162,7 +162,6 @@ def raise_exception(client):
     """
     Raise an exception. If the client is not in the hub, rebind it.
     """
-    hub = Hub.current
     if hub.client is None:
         hub.bind_client(client)
     exc_info = sys.exc_info()
