@@ -108,15 +108,6 @@ class BackgroundWorker(object):
     def _wait_flush(self, timeout, callback):
         # type: (float, Optional[Any]) -> None
         initial_timeout = min(0.1, timeout)
-        if not self._timed_queue_join(initial_timeout):
-            pending = self._queue.qsize() + 1
-            logger.debug("%d event(s) pending on flush", pending)
-            if callback is not None:
-                callback(pending, timeout)
-
-            if not self._timed_queue_join(timeout - initial_timeout):
-                pending = self._queue.qsize() + 1
-                logger.error("flush timed out, dropped %s events", pending)
 
     def submit(self, callback):
         # type: (Callable[[], None]) -> bool
