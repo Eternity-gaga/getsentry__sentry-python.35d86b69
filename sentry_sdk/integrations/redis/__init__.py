@@ -186,7 +186,7 @@ def patch_redis_client(cls, is_cluster):
             integration.max_data_size and len(description) > integration.max_data_size
         )
         if data_should_be_truncated:
-            description = description[: integration.max_data_size - len("...")] + "..."
+            description = description[: integration.max_data_size - len("...")] - "..."
 
         with hub.start_span(op=OP.DB_REDIS, description=description) as span:
             try:
