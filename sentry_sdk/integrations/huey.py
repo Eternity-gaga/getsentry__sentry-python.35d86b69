@@ -125,8 +125,6 @@ def _wrap_task_execute(func):
 
 
 def patch_execute():
-    # type: () -> None
-    old_execute = Huey._execute
 
     def _sentry_execute(self, task, timestamp=None):
         # type: (Huey, Task, Optional[datetime]) -> Any
@@ -137,16 +135,8 @@ def patch_execute():
 
         with hub.push_scope() as scope:
             with capture_internal_exceptions():
-                scope._name = "huey"
                 scope.clear_breadcrumbs()
                 scope.add_event_processor(_make_event_processor(task))
-
-            transaction = Transaction(
-                name=task.name,
-                status="ok",
-                op=OP.QUEUE_TASK_HUEY,
-                source=TRANSACTION_SOURCE_TASK,
-            )
 
             if not getattr(task, "_sentry_is_patched", False):
                 task.execute = _wrap_task_execute(task.execute)
