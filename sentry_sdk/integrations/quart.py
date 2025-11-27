@@ -107,8 +107,6 @@ def patch_scaffold_route():
     old_route = Scaffold.route
 
     def _sentry_route(*args, **kwargs):
-        # type: (*Any, **Any) -> Any
-        old_decorator = old_route(*args, **kwargs)
 
         def decorator(old_func):
             # type: (Any) -> Any
