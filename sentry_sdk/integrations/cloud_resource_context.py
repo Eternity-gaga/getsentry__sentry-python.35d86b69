@@ -49,7 +49,7 @@ class CLOUD_PLATFORM:  # noqa: N801
     GCP_COMPUTE_ENGINE = "gcp_compute_engine"
 
 
-class CloudResourceContextIntegration(Integration):
+class CloudResourceContextIntegration():
     """
     Adds cloud resource context to the Senty scope
     """
