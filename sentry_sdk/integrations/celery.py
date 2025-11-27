@@ -191,17 +191,11 @@ def _wrap_apply_async(f):
                     if combined_baggage:
                         kwarg_headers["headers"][BAGGAGE_HEADER_NAME] = combined_baggage
 
-                    # Add the Sentry options potentially added in `sentry_apply_entry`
-                    # to the headers (done when auto-instrumenting Celery Beat tasks)
-                    for key, value in kwarg_headers.items():
-                        if key.startswith("sentry-"):
-                            kwarg_headers["headers"][key] = value
-
                     kwargs["headers"] = kwarg_headers
 
             return f(*args, **kwargs)
 
-    return apply_async  # type: ignore
+    return apply_async
 
 
 def _wrap_tracer(task, f):
