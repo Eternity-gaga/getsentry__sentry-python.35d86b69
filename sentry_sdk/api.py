@@ -126,10 +126,8 @@ def configure_scope():
 
 
 @overload
-def configure_scope(  # noqa: F811
-    callback,  # type: Callable[[Scope], None]
-):
-    # type: (...) -> None
+def configure_scope(callback):
+    """TODO: Implement this function"""
     pass
 
 
