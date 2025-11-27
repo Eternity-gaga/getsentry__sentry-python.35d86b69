@@ -91,17 +91,6 @@ def _record(
 
     param_style = "pyformat" if params_list else None
 
-    with record_sql_queries(
-        hub,
-        cursor,
-        query,
-        params_list,
-        param_style,
-        executemany=executemany,
-        record_cursor_repr=cursor is not None,
-    ) as span:
-        yield span
-
 
 def _wrap_connection_method(
     f: Callable[..., Awaitable[T]], *, executemany: bool = False
