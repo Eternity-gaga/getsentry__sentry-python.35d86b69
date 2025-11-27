@@ -89,14 +89,9 @@ def capture_event(
 
 
 @hubmethod
-def capture_message(
-    message,  # type: str
-    level=None,  # type: Optional[str]
-    scope=None,  # type: Optional[Any]
-    **scope_args  # type: Any
-):
-    # type: (...) -> Optional[str]
-    return Hub.current.capture_message(message, level, scope=scope, **scope_args)
+def capture_message(message, level=None, scope=None, **scope_args):
+    """TODO: Implement this function"""
+    return Hub.current.capture_message(message, level=level, scope=scope, **scope_args)
 
 
 @hubmethod
