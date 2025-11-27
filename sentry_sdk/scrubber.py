@@ -105,13 +105,6 @@ class EventScrubber(object):
                         if "data" in value:
                             self.scrub_dict(value["data"])
 
-    def scrub_frames(self, event):
-        # type: (Event) -> None
-        with capture_internal_exceptions():
-            for frame in iter_event_frames(event):
-                if "vars" in frame:
-                    self.scrub_dict(frame["vars"])
-
     def scrub_spans(self, event):
         # type: (Event) -> None
         with capture_internal_exceptions():
