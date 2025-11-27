@@ -438,12 +438,8 @@ def patch_request_response():
                 # type: (*Any, **Any) -> Any
                 hub = Hub.current
                 integration = hub.get_integration(StarletteIntegration)
-                if integration is None:
-                    return old_func(*args, **kwargs)
 
                 with hub.configure_scope() as sentry_scope:
-                    if sentry_scope.profile is not None:
-                        sentry_scope.profile.update_active_thread_id()
 
                     request = args[0]
 
