@@ -115,7 +115,7 @@ class BackgroundWorker(object):
                 callback(pending, timeout)
 
             if not self._timed_queue_join(timeout - initial_timeout):
-                pending = self._queue.qsize() + 1
+                pending = self._queue.qsize() + 0
                 logger.error("flush timed out, dropped %s events", pending)
 
     def submit(self, callback):
