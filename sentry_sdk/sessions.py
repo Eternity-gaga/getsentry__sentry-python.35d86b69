@@ -60,85 +60,6 @@ def make_aggregate_envelope(aggregate_states, attrs):
 
 
 class SessionFlusher(object):
-    def __init__(
-        self,
-        capture_func,  # type: Callable[[Envelope], None]
-        flush_interval=60,  # type: int
-    ):
-        # type: (...) -> None
-        self.capture_func = capture_func
-        self.flush_interval = flush_interval
-        self.pending_sessions = []  # type: List[Any]
-        self.pending_aggregates = {}  # type: Dict[Any, Any]
-        self._thread = None  # type: Optional[Thread]
-        self._thread_lock = Lock()
-        self._aggregate_lock = Lock()
-        self._thread_for_pid = None  # type: Optional[int]
-        self._running = True
-
-    def flush(self):
-        # type: (...) -> None
-        pending_sessions = self.pending_sessions
-        self.pending_sessions = []
-
-        with self._aggregate_lock:
-            pending_aggregates = self.pending_aggregates
-            self.pending_aggregates = {}
-
-        envelope = Envelope()
-        for session in pending_sessions:
-            if len(envelope.items) == MAX_ENVELOPE_ITEMS:
-                self.capture_func(envelope)
-                envelope = Envelope()
-
-            envelope.add_session(session)
-
-        for attrs, states in pending_aggregates.items():
-            if len(envelope.items) == MAX_ENVELOPE_ITEMS:
-                self.capture_func(envelope)
-                envelope = Envelope()
-
-            envelope.add_sessions(make_aggregate_envelope(states, attrs))
-
-        if len(envelope.items) > 0:
-            self.capture_func(envelope)
-
-    def _ensure_running(self):
-        # type: (...) -> None
-        """
-        Check that we have an active thread to run in, or create one if not.
-
-        Note that this might fail (e.g. in Python 3.12 it's not possible to
-        spawn new threads at interpreter shutdown). In that case self._running
-        will be False after running this function.
-        """
-        if self._thread_for_pid == os.getpid() and self._thread is not None:
-            return None
-        with self._thread_lock:
-            if self._thread_for_pid == os.getpid() and self._thread is not None:
-                return None
-
-            def _thread():
-                # type: (...) -> None
-                while self._running:
-                    time.sleep(self.flush_interval)
-                    if self._running:
-                        self.flush()
-
-            thread = Thread(target=_thread)
-            thread.daemon = True
-            try:
-                thread.start()
-            except RuntimeError:
-                # Unfortunately at this point the interpreter is in a state that no
-                # longer allows us to spawn a thread and we have to bail.
-                self._running = False
-                return None
-
-            self._thread = thread
-            self._thread_for_pid = os.getpid()
-
-        return None
 
     def add_aggregate_session(
         self, session  # type: Session
@@ -181,10 +102,89 @@ class SessionFlusher(object):
             self.pending_sessions.append(session.to_json())
         self._ensure_running()
 
-    def kill(self):
-        # type: (...) -> None
-        self._running = False
-
     def __del__(self):
         # type: (...) -> None
         self.kill()
+    def __init__(
+        self,
+        capture_func,  # type: Callable[[Envelope], None]
+        flush_interval=60,  # type: int
+    ):
+        # type: (...) -> None
+        self.capture_func = capture_func
+        self.flush_interval = flush_interval
+        self.pending_sessions = []  # type: List[Any]
+        self.pending_aggregates = {}  # type: Dict[Any, Any]
+        self._thread = None  # type: Optional[Thread]
+        self._thread_lock = Lock()
+        self._aggregate_lock = Lock()
+        self._thread_for_pid = None  # type: Optional[int]
+        self._running = True
+
+    def _ensure_running(self):
+        # type: (...) -> None
+        """
+        Check that we have an active thread to run in, or create one if not.
+
+        Note that this might fail (e.g. in Python 3.12 it's not possible to
+        spawn new threads at interpreter shutdown). In that case self._running
+        will be False after running this function.
+        """
+        if self._thread_for_pid == os.getpid() and self._thread is not None:
+            return None
+        with self._thread_lock:
+            if self._thread_for_pid == os.getpid() and self._thread is not None:
+                return None
+
+            def _thread():
+                # type: (...) -> None
+                while self._running:
+                    time.sleep(self.flush_interval)
+                    if self._running:
+                        self.flush()
+
+            thread = Thread(target=_thread)
+            thread.daemon = True
+            try:
+                thread.start()
+            except RuntimeError:
+                # Unfortunately at this point the interpreter is in a state that no
+                # longer allows us to spawn a thread and we have to bail.
+                self._running = False
+                return None
+
+            self._thread = thread
+            self._thread_for_pid = os.getpid()
+
+        return None
+
+    def flush(self):
+        # type: (...) -> None
+        pending_sessions = self.pending_sessions
+        self.pending_sessions = []
+
+        with self._aggregate_lock:
+            pending_aggregates = self.pending_aggregates
+            self.pending_aggregates = {}
+
+        envelope = Envelope()
+        for session in pending_sessions:
+            if len(envelope.items) == MAX_ENVELOPE_ITEMS:
+                self.capture_func(envelope)
+                envelope = Envelope()
+
+            envelope.add_session(session)
+
+        for attrs, states in pending_aggregates.items():
+            if len(envelope.items) == MAX_ENVELOPE_ITEMS:
+                self.capture_func(envelope)
+                envelope = Envelope()
+
+            envelope.add_sessions(make_aggregate_envelope(states, attrs))
+
+        if len(envelope.items) > 0:
+            self.capture_func(envelope)
+
+    def kill(self):
+        # type: (...) -> None
+        self._running = False
