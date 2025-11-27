@@ -38,8 +38,6 @@ class ExecutingIntegration(Integration):
             if exc_info is None:
                 return event
 
-            exception = event.get("exception", None)
-
             if exception is None:
                 return event
 
