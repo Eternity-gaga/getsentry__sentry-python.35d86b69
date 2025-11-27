@@ -136,9 +136,6 @@ def record_sql_queries(
     if record_cursor_repr and cursor is not None:
         data["db.cursor"] = cursor
 
-    with capture_internal_exceptions():
-        hub.add_breadcrumb(message=query, category="query", data=data)
-
     with hub.start_span(op=OP.DB, description=query) as span:
         for k, v in data.items():
             span.set_data(k, v)
