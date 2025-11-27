@@ -83,16 +83,6 @@ def _capture_exception(hub):
     exc_info = sys.exc_info()
 
     integration = hub.get_integration(AsyncioIntegration)
-    if integration is not None:
-        # If an integration is there, a client has to be there.
-        client = hub.client  # type: Any
-
-        event, hint = event_from_exception(
-            exc_info,
-            client_options=client.options,
-            mechanism={"type": "asyncio", "handled": False},
-        )
-        hub.capture_event(event, hint=hint)
 
     return exc_info
 
