@@ -280,35 +280,38 @@ class HttpTransport(Transport):
         return None
 
     def _fetch_pending_client_report(self, force=False, interval=60):
-        # type: (bool, int) -> Optional[Item]
-        if not self.options["send_client_reports"]:
+        """Gathers pending client reports and returns them as an Item if conditions are met.
+    
+        Args:
+            force: If True, forces sending of report regardless of timing
+            interval: Minimum time (in seconds) between sending reports
+    
+        Returns:
+            An Item containing the client report, or None if not sending
+        """
+        if not force and time.time() - self._last_client_report_sent < interval:
             return None
 
-        if not (force or self._last_client_report_sent < time.time() - interval):
+        if not self._discarded_events:
             return None
 
-        discarded_events = self._discarded_events
-        self._discarded_events = defaultdict(int)
+        discarded_events = []
+        for (category, reason), quantity in self._discarded_events.items():
+            discarded_events.append({
+                "reason": reason,
+                "category": category,
+                "quantity": quantity
+            })
+
+        payload = {
+            "timestamp": datetime_utcnow().isoformat() + "Z",
+            "discarded_events": discarded_events
+        }
+
+        self._discarded_events.clear()
         self._last_client_report_sent = time.time()
 
-        if not discarded_events:
-            return None
-
-        return Item(
-            PayloadRef(
-                json={
-                    "timestamp": time.time(),
-                    "discarded_events": [
-                        {"reason": reason, "category": category, "quantity": quantity}
-                        for (
-                            (category, reason),
-                            quantity,
-                        ) in discarded_events.items()
-                    ],
-                }
-            ),
-            type="client_report",
-        )
+        return Item(payload=PayloadRef(json=payload), type="client_report")
 
     def _flush_client_reports(self, force=False):
         # type: (bool) -> None
