@@ -158,14 +158,14 @@ class GaugeMetric(Metric):
         # Number of elements.
         return 5
 
-    def add(
-        self, value  # type: MetricValue
-    ):
-        # type: (...) -> None
+    def add(self, value):
+        """Updates the gauge statistics with the new value"""
         value = float(value)
         self.last = value
-        self.min = min(self.min, value)
-        self.max = max(self.max, value)
+        if value < self.min:
+            self.min = value
+        if value > self.max:
+            self.max = value
         self.sum += value
         self.count += 1
 
