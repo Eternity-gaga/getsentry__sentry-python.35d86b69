@@ -37,91 +37,64 @@ if TYPE_CHECKING:
 
 
 def _wrap_func(func):
-    # type: (F) -> F
-    def sentry_func(functionhandler, gcp_event, *args, **kwargs):
-        # type: (Any, Any, *Any, **Any) -> Any
-
+    """Wraps the GCP function handler to add Sentry instrumentation."""
+    def sentry_wrapped_func(self, *args, **kwargs):
+        # type: (Any, *Any, **Any) -> Any
         hub = Hub.current
-        integration = hub.get_integration(GcpIntegration)
-        if integration is None:
-            return func(functionhandler, gcp_event, *args, **kwargs)
+        if hub.get_integration(GcpIntegration) is None:
+            return func(self, *args, **kwargs)
 
-        # If an integration is there, a client has to be there.
-        client = hub.client  # type: Any
+        gcp_event = args[0] if len(args) > 0 else kwargs.get("event")
+        gcp_context = args[1] if len(args) > 1 else kwargs.get("context")
 
-        configured_time = environ.get("FUNCTION_TIMEOUT_SEC")
-        if not configured_time:
-            logger.debug(
-                "The configured timeout could not be fetched from Cloud Functions configuration."
-            )
-            return func(functionhandler, gcp_event, *args, **kwargs)
-
-        configured_time = int(configured_time)
-
+        configured_timeout = getattr(gcp_context, "timeout", None)
         initial_time = datetime_utcnow()
 
-        with hub.push_scope() as scope:
-            with capture_internal_exceptions():
-                scope.clear_breadcrumbs()
+        with hub.configure_scope() as scope:
+            if gcp_event is not None:
                 scope.add_event_processor(
                     _make_request_event_processor(
-                        gcp_event, configured_time, initial_time
+                        gcp_event, configured_timeout, initial_time
                     )
                 )
-                scope.set_tag("gcp_region", environ.get("FUNCTION_REGION"))
-                timeout_thread = None
-                if (
-                    integration.timeout_warning
-                    and configured_time > TIMEOUT_WARNING_BUFFER
-                ):
-                    waiting_time = configured_time - TIMEOUT_WARNING_BUFFER
 
-                    timeout_thread = TimeoutThread(waiting_time, configured_time)
+        def _sentry_exec():
+            # type: () -> Any
+            try:
+                return func(self, *args, **kwargs)
+            except Exception:
+                exc_info = sys.exc_info()
+                event, hint = event_from_exception(
+                    exc_info,
+                    client_options=hub.client.options if hub.client else None,
+                    mechanism={"type": "gcp", "handled": False},
+                )
+                hub.capture_event(event, hint=hint)
+                reraise(*exc_info)
 
-                    # Starting the thread to raise timeout warning exception
-                    timeout_thread.start()
+        if not hub.get_integration(GcpIntegration).timeout_warning:
+            return _sentry_exec()
 
-            headers = {}
-            if hasattr(gcp_event, "headers"):
-                headers = gcp_event.headers
+        if configured_timeout is None:
+            return _sentry_exec()
 
-            transaction = continue_trace(
-                headers,
-                op=OP.FUNCTION_GCP,
-                name=environ.get("FUNCTION_NAME", ""),
-                source=TRANSACTION_SOURCE_COMPONENT,
-            )
-            sampling_context = {
-                "gcp_env": {
-                    "function_name": environ.get("FUNCTION_NAME"),
-                    "function_entry_point": environ.get("ENTRY_POINT"),
-                    "function_identity": environ.get("FUNCTION_IDENTITY"),
-                    "function_region": environ.get("FUNCTION_REGION"),
-                    "function_project": environ.get("GCP_PROJECT"),
-                },
-                "gcp_event": gcp_event,
-            }
-            with hub.start_transaction(
-                transaction, custom_sampling_context=sampling_context
-            ):
-                try:
-                    return func(functionhandler, gcp_event, *args, **kwargs)
-                except Exception:
-                    exc_info = sys.exc_info()
-                    sentry_event, hint = event_from_exception(
-                        exc_info,
-                        client_options=client.options,
-                        mechanism={"type": "gcp", "handled": False},
-                    )
-                    hub.capture_event(sentry_event, hint=hint)
-                    reraise(*exc_info)
-                finally:
-                    if timeout_thread:
-                        timeout_thread.stop()
-                    # Flush out the event queue
-                    hub.flush()
+        warning_buffer = TIMEOUT_WARNING_BUFFER
+        timeout_seconds = configured_timeout - warning_buffer
 
-    return sentry_func  # type: ignore
+        if timeout_seconds <= warning_buffer:
+            return _sentry_exec()
+
+        try:
+            with TimeoutThread(timeout_seconds):
+                return _sentry_exec()
+        except Exception as e:
+            if "timed out" in str(e):
+                hub.capture_message(
+                    "WARNING: Function timed out", level="warning"
+                )
+            raise
+
+    return sentry_wrapped_func
 
 
 class GcpIntegration(Integration):
