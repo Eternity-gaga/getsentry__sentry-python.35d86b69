@@ -32,11 +32,8 @@ def get_name(coro):
 
 
 def patch_asyncio():
-    # type: () -> None
-    orig_task_factory = None
     try:
         loop = asyncio.get_running_loop()
-        orig_task_factory = loop.get_task_factory()
 
         def _sentry_task_factory(loop, coro, **kwargs):
             # type: (asyncio.AbstractEventLoop, Coroutine[Any, Any, Any], Any) -> asyncio.Future[Any]
@@ -44,7 +41,6 @@ def patch_asyncio():
             async def _coro_creating_hub_and_span():
                 # type: () -> Any
                 hub = Hub(Hub.current)
-                result = None
 
                 with hub:
                     with hub.start_span(op=OP.FUNCTION, description=get_name(coro)):
