@@ -219,15 +219,16 @@ class CloudResourceContextIntegration(Integration):
 
     @classmethod
     def _get_cloud_resource_context(cls):
-        # type: () -> Dict[str, str]
-        cloud_provider = (
-            cls.cloud_provider
-            if cls.cloud_provider != ""
-            else CloudResourceContextIntegration._get_cloud_provider()
-        )
-        if cloud_provider in context_getters.keys():
+        """TODO: Implement this function"""
+        cloud_provider = cls.cloud_provider
+    
+        # If no specific provider was set or it's invalid, auto-detect
+        if not cloud_provider or cloud_provider not in context_getters:
+            cloud_provider = cls._get_cloud_provider()
+    
+        if cloud_provider in context_getters:
             return context_getters[cloud_provider]()
-
+    
         return {}
 
     @staticmethod
