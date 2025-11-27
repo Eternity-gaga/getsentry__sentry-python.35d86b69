@@ -1274,13 +1274,7 @@ def _get_contextvars():
             except ImportError:
                 pass
         else:
-            # On Python 3.7 contextvars are functional.
-            try:
-                from contextvars import ContextVar
-
-                return True, ContextVar
-            except ImportError:
-                pass
+            pass
 
     # Fall back to basic thread-local usage.
 
