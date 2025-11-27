@@ -62,6 +62,27 @@ def ignore_logger(
 class LoggingIntegration(Integration):
     identifier = "logging"
 
+    @staticmethod
+    def setup_once():
+        # type: () -> None
+        old_callhandlers = logging.Logger.callHandlers
+
+        def sentry_patched_callhandlers(self, record):
+            # type: (Any, LogRecord) -> Any
+            try:
+                return old_callhandlers(self, record)
+            finally:
+                # This check is done twice, once also here before we even get
+                # the integration.  Otherwise we have a high chance of getting
+                # into a recursion error when the integration is resolved
+                # (this also is slower).
+                if record.name not in _IGNORED_LOGGERS:
+                    integration = Hub.current.get_integration(LoggingIntegration)
+                    if integration is not None:
+                        integration._handle_record(record)
+
+        logging.Logger.callHandlers = sentry_patched_callhandlers
+
     def __init__(self, level=DEFAULT_LEVEL, event_level=DEFAULT_EVENT_LEVEL):
         # type: (Optional[int], Optional[int]) -> None
         self._handler = None
@@ -83,27 +104,6 @@ class LoggingIntegration(Integration):
             and record.levelno >= self._breadcrumb_handler.level
         ):
             self._breadcrumb_handler.handle(record)
-
-    @staticmethod
-    def setup_once():
-        # type: () -> None
-        old_callhandlers = logging.Logger.callHandlers
-
-        def sentry_patched_callhandlers(self, record):
-            # type: (Any, LogRecord) -> Any
-            try:
-                return old_callhandlers(self, record)
-            finally:
-                # This check is done twice, once also here before we even get
-                # the integration.  Otherwise we have a high chance of getting
-                # into a recursion error when the integration is resolved
-                # (this also is slower).
-                if record.name not in _IGNORED_LOGGERS:
-                    integration = Hub.current.get_integration(LoggingIntegration)
-                    if integration is not None:
-                        integration._handle_record(record)
-
-        logging.Logger.callHandlers = sentry_patched_callhandlers  # type: ignore
 
 
 class _BaseHandler(logging.Handler, object):
