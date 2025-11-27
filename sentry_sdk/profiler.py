@@ -971,24 +971,6 @@ class GeventScheduler(Scheduler):
     mode = "gevent"  # type: ProfilerMode
     name = "sentry.profiler.GeventScheduler"
 
-    def __init__(self, frequency):
-        # type: (int) -> None
-
-        if ThreadPool is None:
-            raise ValueError("Profiler mode: {} is not available".format(self.mode))
-
-        super(GeventScheduler, self).__init__(frequency=frequency)
-
-        # used to signal to the thread that it should stop
-        self.running = False
-        self.thread = None  # type: Optional[ThreadPool]
-        self.pid = None  # type: Optional[int]
-
-        # This intentionally uses the gevent patched threading.Lock.
-        # The lock will be required when first trying to start profiles
-        # as we need to spawn the profiler thread from the greenlets.
-        self.lock = threading.Lock()
-
     def setup(self):
         # type: () -> None
         pass
@@ -999,34 +981,6 @@ class GeventScheduler(Scheduler):
             self.running = False
             if self.thread is not None:
                 self.thread.join()
-
-    def ensure_running(self):
-        # type: () -> None
-        pid = os.getpid()
-
-        # is running on the right process
-        if self.running and self.pid == pid:
-            return
-
-        with self.lock:
-            # another thread may have tried to acquire the lock
-            # at the same time so it may start another thread
-            # make sure to check again before proceeding
-            if self.running and self.pid == pid:
-                return
-
-            self.pid = pid
-            self.running = True
-
-            self.thread = ThreadPool(1)
-            try:
-                self.thread.spawn(self.run)
-            except RuntimeError:
-                # Unfortunately at this point the interpreter is in a state that no
-                # longer allows us to spawn a thread and we have to bail.
-                self.running = False
-                self.thread = None
-                return
 
     def run(self):
         # type: () -> None
