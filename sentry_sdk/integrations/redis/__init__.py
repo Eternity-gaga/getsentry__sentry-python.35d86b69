@@ -87,12 +87,6 @@ def _set_pipeline_data(
     span.set_tag("redis.transaction", transaction)
 
     commands = []
-    for i, arg in enumerate(command_stack):
-        if i >= _MAX_NUM_COMMANDS:
-            break
-
-        command = get_command_args_fn(arg)
-        commands.append(_get_safe_command(command[0], command[1:]))
 
     span.set_data(
         "redis.commands",
