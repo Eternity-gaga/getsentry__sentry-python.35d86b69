@@ -63,8 +63,6 @@ class LoggingIntegration(Integration):
     identifier = "logging"
 
     def __init__(self, level=DEFAULT_LEVEL, event_level=DEFAULT_EVENT_LEVEL):
-        # type: (Optional[int], Optional[int]) -> None
-        self._handler = None
         self._breadcrumb_handler = None
 
         if level is not None:
