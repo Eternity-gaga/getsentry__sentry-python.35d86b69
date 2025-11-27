@@ -39,8 +39,6 @@ class FastApiIntegration(StarletteIntegration):
 
 
 def _set_transaction_name_and_source(scope, transaction_style, request):
-    # type: (Scope, str, Any) -> None
-    name = ""
 
     if transaction_style == "endpoint":
         endpoint = request.scope.get("endpoint")
@@ -50,9 +48,8 @@ def _set_transaction_name_and_source(scope, transaction_style, request):
     elif transaction_style == "url":
         route = request.scope.get("route")
         if route:
-            path = getattr(route, "path", None)
             if path is not None:
-                name = path
+                pass
 
     if not name:
         name = _DEFAULT_TRANSACTION_NAME
