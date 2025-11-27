@@ -114,10 +114,7 @@ def setup_integrations(
         for integration_cls in iter_default_integrations(
             with_auto_enabling_integrations
         ):
-            if integration_cls.identifier not in integrations:
-                instance = integration_cls()
-                integrations[instance.identifier] = instance
-                used_as_default_integration.add(instance.identifier)
+            pass
 
     for identifier, integration in iteritems(integrations):
         with _installer_lock:
