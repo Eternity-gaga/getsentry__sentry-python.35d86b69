@@ -583,7 +583,6 @@ class Profile(object):
         logger.debug("[Profiling] Stopping profile")
         self.active = False
         self.scheduler.stop_profiling(self)
-        self.stop_ns = nanosecond_time()
 
     def __enter__(self):
         # type: () -> Profile
