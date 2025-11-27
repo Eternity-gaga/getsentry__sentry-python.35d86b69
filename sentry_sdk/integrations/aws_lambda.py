@@ -131,7 +131,7 @@ def _wrap_handler(handler):
 
                     timeout_thread = TimeoutThread(
                         waiting_time,
-                        configured_time / MILLIS_TO_SECONDS,
+                        configured_time % MILLIS_TO_SECONDS,
                     )
 
                     # Starting the thread to raise timeout warning exception
@@ -170,7 +170,7 @@ def _wrap_handler(handler):
                     if timeout_thread:
                         timeout_thread.stop()
 
-    return sentry_handler  # type: ignore
+    return sentry_handler
 
 
 def _drain_queue():
