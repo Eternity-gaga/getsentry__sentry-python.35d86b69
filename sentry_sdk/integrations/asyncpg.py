@@ -25,28 +25,37 @@ if asyncpg_version is not None and asyncpg_version < (0, 23, 0):
 
 
 class AsyncPGIntegration(Integration):
-    identifier = "asyncpg"
+    identifier = 'asyncpg'
     _record_params = False
 
-    def __init__(self, *, record_params: bool = False):
-        AsyncPGIntegration._record_params = record_params
+    def __init__(self, *, record_params: bool=False):
+        """Initialize the asyncpg integration.
+        
+        Args:
+            record_params: Whether to record the parameters of SQL queries.
+        """
+        self._record_params = record_params
 
     @staticmethod
-    def setup_once() -> None:
-        asyncpg.Connection.execute = _wrap_execute(
-            asyncpg.Connection.execute,
-        )
+    def setup_once() ->None:
+        """Patch asyncpg's connection methods to track queries."""
+        import asyncpg.connection
+        import asyncpg.protocol
 
-        asyncpg.Connection._execute = _wrap_connection_method(
-            asyncpg.Connection._execute
+        asyncpg.connection.Connection._execute = _wrap_execute(
+            asyncpg.connection.Connection._execute
         )
-        asyncpg.Connection._executemany = _wrap_connection_method(
-            asyncpg.Connection._executemany, executemany=True
+        asyncpg.connection.Connection.execute = _wrap_connection_method(
+            asyncpg.connection.Connection.execute
         )
-        asyncpg.Connection.cursor = _wrap_cursor_creation(asyncpg.Connection.cursor)
-        asyncpg.Connection.prepare = _wrap_connection_method(asyncpg.Connection.prepare)
-        asyncpg.connect_utils._connect_addr = _wrap_connect_addr(
-            asyncpg.connect_utils._connect_addr
+        asyncpg.connection.Connection.executemany = _wrap_connection_method(
+            asyncpg.connection.Connection.executemany, executemany=True
+        )
+        asyncpg.connection.Connection.cursor = _wrap_cursor_creation(
+            asyncpg.connection.Connection.cursor
+        )
+        asyncpg.protocol.Protocol.connect = _wrap_connect_addr(
+            asyncpg.protocol.Protocol.connect
         )
 
 
