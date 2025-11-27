@@ -263,40 +263,32 @@ class Baggage(object):
 
     @classmethod
     def from_options(cls, scope):
-        # type: (sentry_sdk.scope.Scope) -> Optional[Baggage]
-
+        """Creates a Baggage instance from the given scope's options."""
         sentry_items = {}  # type: Dict[str, str]
-        third_party_items = ""
-        mutable = False
-
-        client = sentry_sdk.Hub.current.client
-
-        if client is None or scope._propagation_context is None:
-            return Baggage(sentry_items)
-
-        options = client.options
-        propagation_context = scope._propagation_context
-
-        if propagation_context is not None and "trace_id" in propagation_context:
-            sentry_items["trace_id"] = propagation_context["trace_id"]
-
+    
+        if not scope:
+            return cls(sentry_items)
+    
+        client = scope.client
+        if not client:
+            return cls(sentry_items)
+    
+        options = client.options or {}
+        user = (scope._user) or {}
+    
         if options.get("environment"):
             sentry_items["environment"] = options["environment"]
-
+    
         if options.get("release"):
             sentry_items["release"] = options["release"]
-
+    
         if options.get("dsn"):
             sentry_items["public_key"] = Dsn(options["dsn"]).public_key
-
-        if options.get("traces_sample_rate"):
-            sentry_items["sample_rate"] = options["traces_sample_rate"]
-
-        user = (scope and scope._user) or {}
+    
         if user.get("segment"):
             sentry_items["user_segment"] = user["segment"]
-
-        return Baggage(sentry_items, third_party_items, mutable)
+    
+        return cls(sentry_items, mutable=True)
 
     @classmethod
     def populate_from_transaction(cls, transaction):
