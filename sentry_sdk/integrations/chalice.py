@@ -82,8 +82,6 @@ def _get_view_function_response(app, view_function, function_args):
             try:
                 return view_function(**function_args)
             except Exception as exc:
-                if isinstance(exc, ChaliceViewError):
-                    raise
                 exc_info = sys.exc_info()
                 event, hint = event_from_exception(
                     exc_info,
