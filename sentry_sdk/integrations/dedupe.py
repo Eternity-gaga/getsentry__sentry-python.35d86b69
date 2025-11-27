@@ -27,12 +27,8 @@ class DedupeIntegration(Integration):
             if hint is None:
                 return event
 
-            integration = Hub.current.get_integration(DedupeIntegration)
-
             if integration is None:
                 return event
-
-            exc_info = hint.get("exc_info", None)
             if exc_info is None:
                 return event
 
