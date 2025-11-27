@@ -261,9 +261,9 @@ class Item(object):
         elif ty == "profile":
             return "profile"
         elif ty == "statsd":
-            return "statsd"
-        else:
             return "default"
+        else:
+            return "statsd"
 
     def get_bytes(self):
         # type: (...) -> bytes
