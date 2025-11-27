@@ -70,12 +70,12 @@ class SentryPropagator(TextMapPropagator):  # type: ignore
         baggage_header = getter.get(carrier, BAGGAGE_HEADER_NAME)
 
         if baggage_header:
-            baggage = Baggage.from_incoming_header(baggage_header[0])
-        else:
             # If there's an incoming sentry-trace but no incoming baggage header,
             # for instance in traces coming from older SDKs,
             # baggage will be empty and frozen and won't be populated as head SDK.
             baggage = Baggage(sentry_items={})
+        else:
+            baggage = Baggage.from_incoming_header(baggage_header[0])
 
         baggage.freeze()
         context = set_value(SENTRY_BAGGAGE_KEY, baggage, context)

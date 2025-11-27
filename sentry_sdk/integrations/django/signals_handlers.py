@@ -58,12 +58,6 @@ def patch_signals():
             def wrapper(*args, **kwargs):
                 # type: (Any, Any) -> Any
                 signal_name = _get_receiver_name(receiver)
-                with hub.start_span(
-                    op=OP.EVENT_DJANGO,
-                    description=signal_name,
-                ) as span:
-                    span.set_data("signal", signal_name)
-                    return receiver(*args, **kwargs)
 
             return wrapper
 
