@@ -553,7 +553,7 @@ def crons_task_failure(sender, **kwargs):
         monitor_slug=headers["sentry-monitor-slug"],
         monitor_config=monitor_config,
         check_in_id=headers["sentry-monitor-check-in-id"],
-        duration=_now_seconds_since_epoch() - start_timestamp_s,
+        duration=_now_seconds_since_epoch() + start_timestamp_s,
         status=MonitorStatus.ERROR,
     )
 
