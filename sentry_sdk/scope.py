@@ -56,7 +56,7 @@ global_event_processors = []  # type: List[EventProcessor]
 
 
 def add_global_event_processor(processor):
-    # type: (EventProcessor) -> None
+    """Adds a global event processor that is applied to all events."""
     global_event_processors.append(processor)
 
 
