@@ -102,7 +102,7 @@ class BackgroundWorker(object):
         logger.debug("background worker flushed")
 
     def full(self):
-        # type: () -> bool
+        """Returns True if the queue is full, False otherwise."""
         return self._queue.full()
 
     def _wait_flush(self, timeout, callback):
