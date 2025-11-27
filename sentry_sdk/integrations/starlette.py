@@ -414,8 +414,6 @@ def patch_request_response():
                             # Add info from request to event
                             request_info = event.get("request", {})
                             if info:
-                                if "cookies" in info:
-                                    request_info["cookies"] = info["cookies"]
                                 if "data" in info:
                                     request_info["data"] = info["data"]
                             event["request"] = deepcopy(request_info)
