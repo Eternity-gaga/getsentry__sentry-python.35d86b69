@@ -50,12 +50,8 @@ def _make_asgi_request_event_processor(request, integration):
         if type(request) == WSGIRequest:
             return event
 
-        with capture_internal_exceptions():
-            DjangoRequestExtractor(request).extract_into_event(event)
-
         if _should_send_default_pii():
-            with capture_internal_exceptions():
-                _set_user_info(request, event)
+            pass
 
         return event
 
