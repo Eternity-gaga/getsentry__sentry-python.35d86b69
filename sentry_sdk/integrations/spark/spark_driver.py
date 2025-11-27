@@ -205,7 +205,7 @@ class SparkListener(object):
         pass
 
     class Java:
-        implements = ["org.apache.spark.scheduler.SparkListenerInterface"]
+        implements = ['org.apache.spark.scheduler.SparkListenerInterface']
 
 
 class SentryListener(SparkListener):
