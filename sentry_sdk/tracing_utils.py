@@ -109,26 +109,10 @@ def record_sql_queries(
     executemany,  # type: bool
     record_cursor_repr=False,  # type: bool
 ):
-    # type: (...) -> Generator[sentry_sdk.tracing.Span, None, None]
-
-    # TODO: Bring back capturing of params by default
-    if hub.client and hub.client.options["_experiments"].get(
-        "record_sql_params", False
-    ):
-        if not params_list or params_list == [None]:
-            params_list = None
-
-        if paramstyle == "pyformat":
-            paramstyle = "format"
-    else:
-        params_list = None
-        paramstyle = None
 
     query = _format_sql(cursor, query)
 
     data = {}
-    if params_list is not None:
-        data["db.params"] = params_list
     if paramstyle is not None:
         data["db.paramstyle"] = paramstyle
     if executemany:
