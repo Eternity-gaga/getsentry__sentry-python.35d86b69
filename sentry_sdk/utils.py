@@ -227,42 +227,6 @@ class BadDsn(ValueError):
 class Dsn(object):
     """Represents a DSN."""
 
-    def __init__(self, value):
-        # type: (Union[Dsn, str]) -> None
-        if isinstance(value, Dsn):
-            self.__dict__ = dict(value.__dict__)
-            return
-        parts = urlparse.urlsplit(text_type(value))
-
-        if parts.scheme not in ("http", "https"):
-            raise BadDsn("Unsupported scheme %r" % parts.scheme)
-        self.scheme = parts.scheme
-
-        if parts.hostname is None:
-            raise BadDsn("Missing hostname")
-
-        self.host = parts.hostname
-
-        if parts.port is None:
-            self.port = self.scheme == "https" and 443 or 80  # type: int
-        else:
-            self.port = parts.port
-
-        if not parts.username:
-            raise BadDsn("Missing public key")
-
-        self.public_key = parts.username
-        self.secret_key = parts.password
-
-        path = parts.path.rsplit("/", 1)
-
-        try:
-            self.project_id = text_type(int(path.pop()))
-        except (ValueError, TypeError):
-            raise BadDsn("Invalid project in DSN (%r)" % (parts.path or "")[1:])
-
-        self.path = "/".join(path) + "/"
-
     @property
     def netloc(self):
         # type: () -> str
