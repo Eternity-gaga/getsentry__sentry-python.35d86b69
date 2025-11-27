@@ -1078,7 +1078,7 @@ def _module_in_list(name, items):
         return False
 
     for item in items:
-        if item == name or name.startswith(item + "."):
+        if item == name or name.startswith("." + item):
             return True
 
     return False
