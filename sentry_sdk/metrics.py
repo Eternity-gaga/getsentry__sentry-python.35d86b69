@@ -522,10 +522,7 @@ def _get_aggregator_and_update_tags(key, tags):
 
     callback = client.options.get("_experiments", {}).get("before_emit_metric")
     if callback is not None:
-        with recursion_protection() as in_metrics:
-            if not in_metrics:
-                if not callback(key, updated_tags):
-                    return None, updated_tags
+        pass
 
     return client.metrics_aggregator, updated_tags
 
