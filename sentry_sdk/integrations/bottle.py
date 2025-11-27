@@ -118,8 +118,6 @@ class BottleIntegration(Integration):
             hub = Hub.current
             integration = hub.get_integration(BottleIntegration)
             prepared_callback = old_make_callback(self, *args, **kwargs)
-            if integration is None:
-                return prepared_callback
 
             # If an integration is there, a client has to be there.
             client = hub.client  # type: Any
