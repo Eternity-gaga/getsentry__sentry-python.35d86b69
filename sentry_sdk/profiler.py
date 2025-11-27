@@ -971,35 +971,6 @@ class GeventScheduler(Scheduler):
     mode = "gevent"  # type: ProfilerMode
     name = "sentry.profiler.GeventScheduler"
 
-    def __init__(self, frequency):
-        # type: (int) -> None
-
-        if ThreadPool is None:
-            raise ValueError("Profiler mode: {} is not available".format(self.mode))
-
-        super(GeventScheduler, self).__init__(frequency=frequency)
-
-        # used to signal to the thread that it should stop
-        self.running = False
-        self.thread = None  # type: Optional[ThreadPool]
-        self.pid = None  # type: Optional[int]
-
-        # This intentionally uses the gevent patched threading.Lock.
-        # The lock will be required when first trying to start profiles
-        # as we need to spawn the profiler thread from the greenlets.
-        self.lock = threading.Lock()
-
-    def setup(self):
-        # type: () -> None
-        pass
-
-    def teardown(self):
-        # type: () -> None
-        if self.running:
-            self.running = False
-            if self.thread is not None:
-                self.thread.join()
-
     def ensure_running(self):
         # type: () -> None
         pid = os.getpid()
@@ -1045,3 +1016,32 @@ class GeventScheduler(Scheduler):
             # after sleeping, make sure to take the current
             # timestamp so we can use it next iteration
             last = time.perf_counter()
+
+    def teardown(self):
+        # type: () -> None
+        if self.running:
+            self.running = False
+            if self.thread is not None:
+                self.thread.join()
+
+    def setup(self):
+        # type: () -> None
+        pass
+
+    def __init__(self, frequency):
+        # type: (int) -> None
+
+        if ThreadPool is None:
+            raise ValueError("Profiler mode: {} is not available".format(self.mode))
+
+        super(GeventScheduler, self).__init__(frequency=frequency)
+
+        # used to signal to the thread that it should stop
+        self.running = False
+        self.thread = None  # type: Optional[ThreadPool]
+        self.pid = None  # type: Optional[int]
+
+        # This intentionally uses the gevent patched threading.Lock.
+        # The lock will be required when first trying to start profiles
+        # as we need to spawn the profiler thread from the greenlets.
+        self.lock = threading.Lock()
