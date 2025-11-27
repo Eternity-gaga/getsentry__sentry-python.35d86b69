@@ -199,7 +199,7 @@ class PayloadRef(object):
         return "<Payload %r>" % (self.inferred_content_type,)
 
 
-class Item(object):
+class Item():
     def __init__(
         self,
         payload,  # type: Union[bytes, text_type, PayloadRef]
