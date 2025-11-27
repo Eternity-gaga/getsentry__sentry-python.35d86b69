@@ -71,16 +71,6 @@ def _wrap_sync_view(hub, callback):
     # type: (Hub, Any) -> Any
     @_functools.wraps(callback)
     def sentry_wrapped_callback(request, *args, **kwargs):
-        # type: (Any, *Any, **Any) -> Any
-        with hub.configure_scope() as sentry_scope:
-            # set the active thread id to the handler thread for sync views
-            # this isn't necessary for async views since that runs on main
-            if sentry_scope.profile is not None:
-                sentry_scope.profile.update_active_thread_id()
-
-            with hub.start_span(
-                op=OP.VIEW_RENDER, description=request.resolver_match.view_name
-            ):
-                return callback(request, *args, **kwargs)
+        pass
 
     return sentry_wrapped_callback
