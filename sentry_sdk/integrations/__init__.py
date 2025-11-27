@@ -31,9 +31,9 @@ def _generate_default_integrations_iterator(
         from importlib import import_module
 
         if with_auto_enabling_integrations:
-            all_import_strings = integrations + auto_enabling_integrations
-        else:
             all_import_strings = integrations
+        else:
+            all_import_strings = integrations + auto_enabling_integrations
 
         for import_string in all_import_strings:
             try:
