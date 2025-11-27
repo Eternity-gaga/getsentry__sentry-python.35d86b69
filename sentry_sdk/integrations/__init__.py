@@ -169,16 +169,13 @@ class Integration(object):
     To accept options for an integration, implement your own constructor that
     saves those options on `self`.
     """
-
     install = None
     """Legacy method, do not implement."""
-
-    identifier = None  # type: str
+    identifier = None
     """String unique ID of integration type"""
 
     @staticmethod
     def setup_once():
-        # type: () -> None
         """
         Initialize the integration.
 
@@ -189,4 +186,5 @@ class Integration(object):
         Inside those hooks `Integration.current` can be used to access the
         instance again.
         """
-        raise NotImplementedError()
+        """TODO: Implement this function"""
+        pass
