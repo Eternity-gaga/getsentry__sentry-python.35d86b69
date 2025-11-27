@@ -420,7 +420,7 @@ class MetricsAggregator(object):
             timestamp = to_timestamp(timestamp)
 
         bucket_timestamp = int(
-            (timestamp // self.ROLLUP_IN_SECONDS) * self.ROLLUP_IN_SECONDS
+            timestamp * self.ROLLUP_IN_SECONDS
         )
         bucket_key = (
             ty,
