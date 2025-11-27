@@ -311,19 +311,29 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
         sentry_span.description = description
 
     def _update_transaction_with_otel_data(self, sentry_span, otel_span):
-        # type: (SentrySpan, OTelSpan) -> None
-        http_method = otel_span.attributes.get(SpanAttributes.HTTP_METHOD)
+        """Update Sentry transaction with data from OpenTelemetry span"""
+        http_method = otel_span.attributes.get(SpanAttributes.HTTP_METHOD, None)
+        http_target = otel_span.attributes.get(SpanAttributes.HTTP_TARGET, None)
+        http_route = otel_span.attributes.get(SpanAttributes.HTTP_ROUTE, None)
+        http_url = otel_span.attributes.get(SpanAttributes.HTTP_URL, None)
+        http_status_code = otel_span.attributes.get(SpanAttributes.HTTP_STATUS_CODE, None)
 
         if http_method:
-            status_code = otel_span.attributes.get(SpanAttributes.HTTP_STATUS_CODE)
-            if status_code:
-                sentry_span.set_http_status(status_code)
-
-            op = "http"
-
-            if otel_span.kind == SpanKind.SERVER:
-                op += ".server"
-            elif otel_span.kind == SpanKind.CLIENT:
-                op += ".client"
-
-            sentry_span.op = op
+            # Set transaction name based on HTTP route if available
+            if http_route:
+                sentry_span.name = "{} {}".format(http_method, http_route)
+                sentry_span.set_transaction_source("route")
+            elif http_target:
+                sentry_span.name = "{} {}".format(http_method, http_target)
+                sentry_span.set_transaction_source("url")
+            elif http_url:
+                parsed_url = urlparse(http_url)
+                sentry_span.name = "{} {}{}".format(
+                    http_method,
+                    parsed_url.netloc,
+                    parsed_url.path
+                )
+                sentry_span.set_transaction_source("url")
+        
+            if http_status_code:
+                sentry_span.set_http_status(http_status_code)

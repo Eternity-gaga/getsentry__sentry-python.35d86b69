@@ -481,9 +481,6 @@ def _make_wsgi_request_event_processor(weak_request, integration):
             return event
 
         django_3 = ASGIRequest is not None
-        if django_3 and type(request) == ASGIRequest:
-            # We have a `asgi_request_event_processor` for this.
-            return event
 
         try:
             drf_request = request._sentry_drf_request_backref()
@@ -494,10 +491,6 @@ def _make_wsgi_request_event_processor(weak_request, integration):
 
         with capture_internal_exceptions():
             DjangoRequestExtractor(request).extract_into_event(event)
-
-        if _should_send_default_pii():
-            with capture_internal_exceptions():
-                _set_user_info(request, event)
 
         return event
 
