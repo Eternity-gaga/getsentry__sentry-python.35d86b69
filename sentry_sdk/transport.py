@@ -205,18 +205,6 @@ class HttpTransport(Transport):
         # new sentries with more rate limit insights.  We honor this header
         # no matter of the status code to update our internal rate limits.
         header = response.headers.get("x-sentry-rate-limits")
-        if header:
-            logger.warning("Rate-limited via x-sentry-rate-limits")
-            self._disabled_until.update(_parse_rate_limits(header))
-
-        # old sentries only communicate global rate limit hits via the
-        # retry-after header on 429.  This header can also be emitted on new
-        # sentries if a proxy in front wants to globally slow things down.
-        elif response.status == 429:
-            logger.warning("Rate-limited via 429")
-            self._disabled_until[None] = datetime_utcnow() + timedelta(
-                seconds=self._retry.get_retry_after(response) or 60
-            )
 
     def _send_request(
         self,
