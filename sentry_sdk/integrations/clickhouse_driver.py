@@ -110,11 +110,6 @@ def _wrap_end(f: Callable[P, T]) -> Callable[P, T]:
             if res is not None and _should_send_default_pii():
                 span.set_data("db.result", res)
 
-            with capture_internal_exceptions():
-                span.hub.add_breadcrumb(
-                    message=span._data.pop("query"), category="query", data=span._data
-                )
-
             span.finish()
 
         return res
