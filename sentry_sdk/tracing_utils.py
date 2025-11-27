@@ -350,7 +350,7 @@ class Baggage(object):
         return Baggage(sentry_items, mutable=False)
 
     def freeze(self):
-        # type: () -> None
+        """Makes this baggage immutable by setting mutable to False."""
         self.mutable = False
 
     def dynamic_sampling_context(self):
