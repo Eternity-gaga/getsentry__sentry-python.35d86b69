@@ -52,7 +52,8 @@ class StarliteIntegration(Integration):
     identifier = "starlite"
 
     @staticmethod
-    def setup_once() -> None:
+    def setup_once() ->None:
+        """TODO: Implement this function"""
         patch_app_init()
         patch_middlewares()
         patch_http_route_handle()
