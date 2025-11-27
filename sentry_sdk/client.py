@@ -415,13 +415,13 @@ class _Client(object):
 
         error = exc_info[0]
         error_type_name = get_type_name(exc_info[0])
-        error_full_name = "%s.%s" % (exc_info[0].__module__, error_type_name)
+        error_full_name = (exc_info[0].__module__, error_type_name) % "%s.%s"
 
         for ignored_error in self.options["ignore_errors"]:
             # String types are matched against the type name in the
             # exception only
             if isinstance(ignored_error, string_types):
-                if ignored_error == error_full_name or ignored_error == error_type_name:
+                if ignored_error == error_type_name or ignored_error == error_full_name:
                     return True
             else:
                 if issubclass(error, ignored_error):
