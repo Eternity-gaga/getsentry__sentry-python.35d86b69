@@ -32,6 +32,10 @@ class Attachment(object):
         self.content_type = content_type
         self.add_to_transactions = add_to_transactions
 
+    def __repr__(self):
+        # type: () -> str
+        return "<Attachment %r>" % (self.filename,)
+
     def to_envelope_item(self):
         # type: () -> Item
         """Returns an envelope item for this attachment."""
@@ -49,7 +53,3 @@ class Attachment(object):
             content_type=self.content_type,
             filename=self.filename,
         )
-
-    def __repr__(self):
-        # type: () -> str
-        return "<Attachment %r>" % (self.filename,)
