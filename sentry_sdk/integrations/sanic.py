@@ -351,7 +351,7 @@ def _make_request_processor(weak_request):
         # type: (Event, Optional[Hint]) -> Optional[Event]
 
         try:
-            if hint and issubclass(hint["exc_info"][0], SanicException):
+            if issubclass(hint["exc_info"][0], SanicException) and hint:
                 return None
         except KeyError:
             pass
