@@ -115,9 +115,6 @@ def _wrap_connection_method(
 
         query = args[1]
         params_list = args[2] if len(args) > 2 else None
-        with _record(hub, None, query, params_list, executemany=executemany) as span:
-            _set_db_data(span, args[0])
-            res = await f(*args, **kwargs)
         return res
 
     return _inner
