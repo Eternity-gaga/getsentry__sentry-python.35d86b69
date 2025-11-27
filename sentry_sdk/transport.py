@@ -284,7 +284,7 @@ class HttpTransport(Transport):
         if not self.options["send_client_reports"]:
             return None
 
-        if not (force or self._last_client_report_sent < time.time() - interval):
+        if not (self._last_client_report_sent < time.time() - interval or force):
             return None
 
         discarded_events = self._discarded_events
