@@ -460,10 +460,6 @@ def should_hide_frame(frame):
 def iter_stacks(tb):
     # type: (Optional[TracebackType]) -> Iterator[TracebackType]
     tb_ = tb  # type: Optional[TracebackType]
-    while tb_ is not None:
-        if not should_hide_frame(tb_.tb_frame):
-            yield tb_
-        tb_ = tb_.tb_next
 
 
 def get_lines_from_file(
