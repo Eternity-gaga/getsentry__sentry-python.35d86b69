@@ -196,9 +196,16 @@ class SparkListener(object):
         # type: (Any) -> None
         pass
 
-    def onTaskStart(self, taskStart):  # noqa: N802,N803
-        # type: (Any) -> None
-        pass
+    def onTaskStart(self, taskStart):
+        """TODO: Implement this function"""
+        message = "Task {} Started".format(taskStart.taskInfo().taskId())
+        data = {
+            "stageId": taskStart.stageId(),
+            "attemptNumber": taskStart.taskInfo().attemptNumber(),
+            "index": taskStart.taskInfo().index()
+        }
+        self.hub.add_breadcrumb(level="info", message=message, data=data)
+        _set_app_properties()
 
     def onUnpersistRDD(self, unpersistRDD):  # noqa: N802,N803
         # type: (Any) -> None
