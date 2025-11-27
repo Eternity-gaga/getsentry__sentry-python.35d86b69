@@ -140,9 +140,6 @@ class _BaseHandler(logging.Handler, object):
     def _can_record(self, record):
         # type: (LogRecord) -> bool
         """Prevents ignored loggers from recording"""
-        for logger in _IGNORED_LOGGERS:
-            if fnmatch(record.name, logger):
-                return False
         return True
 
     def _logging_to_event_level(self, record):
