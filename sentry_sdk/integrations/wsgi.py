@@ -152,10 +152,6 @@ def _get_environ(environ):
         # in headers.
         keys += ["REMOTE_ADDR"]
 
-    for key in keys:
-        if key in environ:
-            yield key, environ[key]
-
 
 def get_client_ip(environ):
     # type: (Dict[str, str]) -> Optional[Any]
