@@ -154,141 +154,6 @@ class _Client(object):
     argument.
     """
 
-    def __init__(self, *args, **kwargs):
-        # type: (*Any, **Any) -> None
-        self.options = get_options(*args, **kwargs)  # type: Dict[str, Any]
-
-        self._init_impl()
-
-    def __getstate__(self):
-        # type: () -> Any
-        return {"options": self.options}
-
-    def __setstate__(self, state):
-        # type: (Any) -> None
-        self.options = state["options"]
-        self._init_impl()
-
-    def _setup_instrumentation(self, functions_to_trace):
-        # type: (Sequence[Dict[str, str]]) -> None
-        """
-        Instruments the functions given in the list `functions_to_trace` with the `@sentry_sdk.tracing.trace` decorator.
-        """
-        for function in functions_to_trace:
-            class_name = None
-            function_qualname = function["qualified_name"]
-            module_name, function_name = function_qualname.rsplit(".", 1)
-
-            try:
-                # Try to import module and function
-                # ex: "mymodule.submodule.funcname"
-
-                module_obj = import_module(module_name)
-                function_obj = getattr(module_obj, function_name)
-                setattr(module_obj, function_name, trace(function_obj))
-                logger.debug("Enabled tracing for %s", function_qualname)
-
-            except module_not_found_error:
-                try:
-                    # Try to import a class
-                    # ex: "mymodule.submodule.MyClassName.member_function"
-
-                    module_name, class_name = module_name.rsplit(".", 1)
-                    module_obj = import_module(module_name)
-                    class_obj = getattr(module_obj, class_name)
-                    function_obj = getattr(class_obj, function_name)
-                    setattr(class_obj, function_name, trace(function_obj))
-                    setattr(module_obj, class_name, class_obj)
-                    logger.debug("Enabled tracing for %s", function_qualname)
-
-                except Exception as e:
-                    logger.warning(
-                        "Can not enable tracing for '%s'. (%s) Please check your `functions_to_trace` parameter.",
-                        function_qualname,
-                        e,
-                    )
-
-            except Exception as e:
-                logger.warning(
-                    "Can not enable tracing for '%s'. (%s) Please check your `functions_to_trace` parameter.",
-                    function_qualname,
-                    e,
-                )
-
-    def _init_impl(self):
-        # type: () -> None
-        old_debug = _client_init_debug.get(False)
-
-        def _capture_envelope(envelope):
-            # type: (Envelope) -> None
-            if self.transport is not None:
-                self.transport.capture_envelope(envelope)
-
-        try:
-            _client_init_debug.set(self.options["debug"])
-            self.transport = make_transport(self.options)
-
-            self.monitor = None
-            if self.transport:
-                if self.options["enable_backpressure_handling"]:
-                    self.monitor = Monitor(self.transport)
-
-            self.session_flusher = SessionFlusher(capture_func=_capture_envelope)
-
-            self.metrics_aggregator = None  # type: Optional[MetricsAggregator]
-            if self.options.get("_experiments", {}).get("enable_metrics"):
-                from sentry_sdk.metrics import MetricsAggregator
-
-                self.metrics_aggregator = MetricsAggregator(
-                    capture_func=_capture_envelope
-                )
-
-            max_request_body_size = ("always", "never", "small", "medium")
-            if self.options["max_request_body_size"] not in max_request_body_size:
-                raise ValueError(
-                    "Invalid value for max_request_body_size. Must be one of {}".format(
-                        max_request_body_size
-                    )
-                )
-
-            if self.options["_experiments"].get("otel_powered_performance", False):
-                logger.debug(
-                    "[OTel] Enabling experimental OTel-powered performance monitoring."
-                )
-                self.options["instrumenter"] = INSTRUMENTER.OTEL
-                _DEFAULT_INTEGRATIONS.append(
-                    "sentry_sdk.integrations.opentelemetry.integration.OpenTelemetryIntegration",
-                )
-
-            self.integrations = setup_integrations(
-                self.options["integrations"],
-                with_defaults=self.options["default_integrations"],
-                with_auto_enabling_integrations=self.options[
-                    "auto_enabling_integrations"
-                ],
-            )
-
-            sdk_name = get_sdk_name(list(self.integrations.keys()))
-            SDK_INFO["name"] = sdk_name
-            logger.debug("Setting SDK name to '%s'", sdk_name)
-
-            if has_profiling_enabled(self.options):
-                try:
-                    setup_profiler(self.options)
-                except Exception as e:
-                    logger.debug("Can not set up profiler. (%s)", e)
-
-        finally:
-            _client_init_debug.set(old_debug)
-
-        self._setup_instrumentation(self.options.get("functions_to_trace", []))
-
-    @property
-    def dsn(self):
-        # type: () -> Optional[str]
-        """Returns the configured DSN as string."""
-        return self.options["dsn"]
-
     def _prepare_event(
         self,
         event,  # type: Event
@@ -407,49 +272,47 @@ class _Client(object):
 
         return event
 
-    def _is_ignored_error(self, event, hint):
-        # type: (Event, Hint) -> bool
-        exc_info = hint.get("exc_info")
-        if exc_info is None:
-            return False
+    def __init__(self, *args, **kwargs):
+        # type: (*Any, **Any) -> None
+        self.options = get_options(*args, **kwargs)  # type: Dict[str, Any]
 
-        error = exc_info[0]
-        error_type_name = get_type_name(exc_info[0])
-        error_full_name = "%s.%s" % (exc_info[0].__module__, error_type_name)
+        self._init_impl()
 
-        for ignored_error in self.options["ignore_errors"]:
-            # String types are matched against the type name in the
-            # exception only
-            if isinstance(ignored_error, string_types):
-                if ignored_error == error_full_name or ignored_error == error_type_name:
-                    return True
-            else:
-                if issubclass(error, ignored_error):
-                    return True
-
-        return False
-
-    def _should_capture(
+    def _update_session_from_event(
         self,
+        session,  # type: Session
         event,  # type: Event
-        hint,  # type: Hint
-        scope=None,  # type: Optional[Scope]
     ):
-        # type: (...) -> bool
-        # Transactions are sampled independent of error events.
-        is_transaction = event.get("type") == "transaction"
-        if is_transaction:
-            return True
+        # type: (...) -> None
 
-        ignoring_prevents_recursion = scope is not None and not scope._should_capture
-        if ignoring_prevents_recursion:
-            return False
+        crashed = False
+        errored = False
+        user_agent = None
 
-        ignored_by_config_option = self._is_ignored_error(event, hint)
-        if ignored_by_config_option:
-            return False
+        exceptions = (event.get("exception") or {}).get("values")
+        if exceptions:
+            errored = True
+            for error in exceptions:
+                mechanism = error.get("mechanism")
+                if mechanism and mechanism.get("handled") is False:
+                    crashed = True
+                    break
 
-        return True
+        user = event.get("user")
+
+        if session.user_agent is None:
+            headers = (event.get("request") or {}).get("headers")
+            for k, v in iteritems(headers or {}):
+                if k.lower() == "user-agent":
+                    user_agent = v
+                    break
+
+        session.update(
+            status="crashed" if crashed else None,
+            user=user,
+            user_agent=user_agent,
+            errors=session.errors + (errored or crashed),
+        )
 
     def _should_sample_error(
         self,
@@ -491,41 +354,33 @@ class _Client(object):
 
         return True
 
-    def _update_session_from_event(
-        self,
-        session,  # type: Session
-        event,  # type: Event
-    ):
-        # type: (...) -> None
+    def _is_ignored_error(self, event, hint):
+        # type: (Event, Hint) -> bool
+        exc_info = hint.get("exc_info")
+        if exc_info is None:
+            return False
 
-        crashed = False
-        errored = False
-        user_agent = None
+        error = exc_info[0]
+        error_type_name = get_type_name(exc_info[0])
+        error_full_name = "%s.%s" % (exc_info[0].__module__, error_type_name)
 
-        exceptions = (event.get("exception") or {}).get("values")
-        if exceptions:
-            errored = True
-            for error in exceptions:
-                mechanism = error.get("mechanism")
-                if mechanism and mechanism.get("handled") is False:
-                    crashed = True
-                    break
+        for ignored_error in self.options["ignore_errors"]:
+            # String types are matched against the type name in the
+            # exception only
+            if isinstance(ignored_error, string_types):
+                if ignored_error == error_full_name or ignored_error == error_type_name:
+                    return True
+            else:
+                if issubclass(error, ignored_error):
+                    return True
 
-        user = event.get("user")
+        return False
 
-        if session.user_agent is None:
-            headers = (event.get("request") or {}).get("headers")
-            for k, v in iteritems(headers or {}):
-                if k.lower() == "user-agent":
-                    user_agent = v
-                    break
-
-        session.update(
-            status="crashed" if crashed else None,
-            user=user,
-            user_agent=user_agent,
-            errors=session.errors + (errored or crashed),
-        )
+    @property
+    def dsn(self):
+        # type: () -> Optional[str]
+        """Returns the configured DSN as string."""
+        return self.options["dsn"]
 
     def capture_event(
         self,
@@ -624,14 +479,82 @@ class _Client(object):
 
         return event_id
 
-    def capture_session(
-        self, session  # type: Session
-    ):
-        # type: (...) -> None
-        if not session.release:
-            logger.info("Discarded session update because of missing release")
-        else:
-            self.session_flusher.add_session(session)
+    def _init_impl(self):
+        # type: () -> None
+        old_debug = _client_init_debug.get(False)
+
+        def _capture_envelope(envelope):
+            # type: (Envelope) -> None
+            if self.transport is not None:
+                self.transport.capture_envelope(envelope)
+
+        try:
+            _client_init_debug.set(self.options["debug"])
+            self.transport = make_transport(self.options)
+
+            self.monitor = None
+            if self.transport:
+                if self.options["enable_backpressure_handling"]:
+                    self.monitor = Monitor(self.transport)
+
+            self.session_flusher = SessionFlusher(capture_func=_capture_envelope)
+
+            self.metrics_aggregator = None  # type: Optional[MetricsAggregator]
+            if self.options.get("_experiments", {}).get("enable_metrics"):
+                from sentry_sdk.metrics import MetricsAggregator
+
+                self.metrics_aggregator = MetricsAggregator(
+                    capture_func=_capture_envelope
+                )
+
+            max_request_body_size = ("always", "never", "small", "medium")
+            if self.options["max_request_body_size"] not in max_request_body_size:
+                raise ValueError(
+                    "Invalid value for max_request_body_size. Must be one of {}".format(
+                        max_request_body_size
+                    )
+                )
+
+            if self.options["_experiments"].get("otel_powered_performance", False):
+                logger.debug(
+                    "[OTel] Enabling experimental OTel-powered performance monitoring."
+                )
+                self.options["instrumenter"] = INSTRUMENTER.OTEL
+                _DEFAULT_INTEGRATIONS.append(
+                    "sentry_sdk.integrations.opentelemetry.integration.OpenTelemetryIntegration",
+                )
+
+            self.integrations = setup_integrations(
+                self.options["integrations"],
+                with_defaults=self.options["default_integrations"],
+                with_auto_enabling_integrations=self.options[
+                    "auto_enabling_integrations"
+                ],
+            )
+
+            sdk_name = get_sdk_name(list(self.integrations.keys()))
+            SDK_INFO["name"] = sdk_name
+            logger.debug("Setting SDK name to '%s'", sdk_name)
+
+            if has_profiling_enabled(self.options):
+                try:
+                    setup_profiler(self.options)
+                except Exception as e:
+                    logger.debug("Can not set up profiler. (%s)", e)
+
+        finally:
+            _client_init_debug.set(old_debug)
+
+        self._setup_instrumentation(self.options.get("functions_to_trace", []))
+
+    def __setstate__(self, state):
+        # type: (Any) -> None
+        self.options = state["options"]
+        self._init_impl()
+
+    def __getstate__(self):
+        # type: () -> Any
+        return {"options": self.options}
 
     def close(
         self,
@@ -674,13 +597,90 @@ class _Client(object):
                 self.metrics_aggregator.flush()
             self.transport.flush(timeout=timeout, callback=callback)
 
-    def __enter__(self):
-        # type: () -> _Client
-        return self
+    def _setup_instrumentation(self, functions_to_trace):
+        # type: (Sequence[Dict[str, str]]) -> None
+        """
+        Instruments the functions given in the list `functions_to_trace` with the `@sentry_sdk.tracing.trace` decorator.
+        """
+        for function in functions_to_trace:
+            class_name = None
+            function_qualname = function["qualified_name"]
+            module_name, function_name = function_qualname.rsplit(".", 1)
+
+            try:
+                # Try to import module and function
+                # ex: "mymodule.submodule.funcname"
+
+                module_obj = import_module(module_name)
+                function_obj = getattr(module_obj, function_name)
+                setattr(module_obj, function_name, trace(function_obj))
+                logger.debug("Enabled tracing for %s", function_qualname)
+
+            except module_not_found_error:
+                try:
+                    # Try to import a class
+                    # ex: "mymodule.submodule.MyClassName.member_function"
+
+                    module_name, class_name = module_name.rsplit(".", 1)
+                    module_obj = import_module(module_name)
+                    class_obj = getattr(module_obj, class_name)
+                    function_obj = getattr(class_obj, function_name)
+                    setattr(class_obj, function_name, trace(function_obj))
+                    setattr(module_obj, class_name, class_obj)
+                    logger.debug("Enabled tracing for %s", function_qualname)
+
+                except Exception as e:
+                    logger.warning(
+                        "Can not enable tracing for '%s'. (%s) Please check your `functions_to_trace` parameter.",
+                        function_qualname,
+                        e,
+                    )
+
+            except Exception as e:
+                logger.warning(
+                    "Can not enable tracing for '%s'. (%s) Please check your `functions_to_trace` parameter.",
+                    function_qualname,
+                    e,
+                )
+
+    def capture_session(
+        self, session  # type: Session
+    ):
+        # type: (...) -> None
+        if not session.release:
+            logger.info("Discarded session update because of missing release")
+        else:
+            self.session_flusher.add_session(session)
 
     def __exit__(self, exc_type, exc_value, tb):
         # type: (Any, Any, Any) -> None
         self.close()
+
+    def _should_capture(
+        self,
+        event,  # type: Event
+        hint,  # type: Hint
+        scope=None,  # type: Optional[Scope]
+    ):
+        # type: (...) -> bool
+        # Transactions are sampled independent of error events.
+        is_transaction = event.get("type") == "transaction"
+        if is_transaction:
+            return True
+
+        ignoring_prevents_recursion = scope is not None and not scope._should_capture
+        if ignoring_prevents_recursion:
+            return False
+
+        ignored_by_config_option = self._is_ignored_error(event, hint)
+        if ignored_by_config_option:
+            return False
+
+        return True
+
+    def __enter__(self):
+        # type: () -> _Client
+        return self
 
 
 from sentry_sdk._types import TYPE_CHECKING
