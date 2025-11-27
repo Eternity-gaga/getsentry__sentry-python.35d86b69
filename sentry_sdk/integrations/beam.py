@@ -71,11 +71,7 @@ class BeamIntegration(Integration):
                     ):
                         setattr(fn, wrapped_func, process_func)
                         setattr(fn, func_name, _wrap_task_call(process_func))
-
-                self._sentry_is_patched = True
             old_init(self, fn, *args, **kwargs)
-
-        ParDo.__init__ = sentry_init_pardo
 
 
 def _wrap_inspect_call(cls, func_name):
