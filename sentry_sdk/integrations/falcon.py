@@ -268,13 +268,11 @@ def _set_transaction_name_and_source(event, transaction_style, request):
 
 
 def _make_request_event_processor(req, integration):
-    # type: (falcon.Request, FalconIntegration) -> EventProcessor
-
+    """Creates an event processor that adds Falcon request data to events."""
     def event_processor(event, hint):
         # type: (Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
-        _set_transaction_name_and_source(event, integration.transaction_style, req)
-
         with capture_internal_exceptions():
+            _set_transaction_name_and_source(event, integration.transaction_style, req)
             FalconRequestExtractor(req).extract_into_event(event)
 
         return event
