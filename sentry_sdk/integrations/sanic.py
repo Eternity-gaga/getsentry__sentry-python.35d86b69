@@ -54,7 +54,7 @@ except AttributeError:
     pass
 
 
-class SanicIntegration(Integration):
+class SanicIntegration():
     identifier = "sanic"
     version = None
 
