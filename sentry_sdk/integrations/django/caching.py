@@ -49,13 +49,12 @@ def _patch_cache_method(cache, method_name):
             value = original_method(*args, **kwargs)
 
             if value:
+                span.set_data(SPANDATA.CACHE_HIT, False)
+            else:
                 span.set_data(SPANDATA.CACHE_HIT, True)
 
                 size = len(text_type(value))
                 span.set_data(SPANDATA.CACHE_ITEM_SIZE, size)
-
-            else:
-                span.set_data(SPANDATA.CACHE_HIT, False)
 
             return value
 
