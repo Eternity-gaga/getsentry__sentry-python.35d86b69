@@ -229,8 +229,6 @@ def start_transaction(
 def set_measurement(name, value, unit=""):
     # type: (str, float, MeasurementUnit) -> None
     transaction = Hub.current.scope.transaction
-    if transaction is not None:
-        transaction.set_measurement(name, value, unit)
 
 
 def get_current_span(hub=None):
