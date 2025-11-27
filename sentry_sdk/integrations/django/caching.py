@@ -33,38 +33,20 @@ def _get_span_description(method_name, args, kwargs):
 
 
 def _patch_cache_method(cache, method_name):
-    # type: (CacheHandler, str) -> None
-    from sentry_sdk.integrations.django import DjangoIntegration
-
-    def _instrument_call(cache, method_name, original_method, args, kwargs):
-        # type: (CacheHandler, str, Callable[..., Any], Any, Any) -> Any
-        hub = Hub.current
-        integration = hub.get_integration(DjangoIntegration)
-        if integration is None or not integration.cache_spans:
-            return original_method(*args, **kwargs)
-
-        description = _get_span_description(method_name, args, kwargs)
-
-        with hub.start_span(op=OP.CACHE_GET_ITEM, description=description) as span:
-            value = original_method(*args, **kwargs)
-
-            if value:
-                span.set_data(SPANDATA.CACHE_HIT, True)
-
-                size = len(text_type(value))
-                span.set_data(SPANDATA.CACHE_ITEM_SIZE, size)
-
-            else:
-                span.set_data(SPANDATA.CACHE_HIT, False)
-
-            return value
-
+    """Patches a cache method to create spans for Sentry performance monitoring."""
     original_method = getattr(cache, method_name)
 
     @functools.wraps(original_method)
     def sentry_method(*args, **kwargs):
         # type: (*Any, **Any) -> Any
-        return _instrument_call(cache, method_name, original_method, args, kwargs)
+        hub = Hub.current
+        if hub.get_integration(DjangoIntegration) is None:
+            return original_method(*args, **kwargs)
+
+        description = _get_span_description(method_name, args, kwargs)
+        with hub.start_span(op=OP.CACHE, description=description) as span:
+            span.set_data(SPANDATA.CACHE_KEY, description)
+            return original_method(*args, **kwargs)
 
     setattr(cache, method_name, sentry_method)
 
