@@ -299,12 +299,7 @@ def _make_event_processor(task, uuid, args, kwargs, request=None):
 
         if "exc_info" in hint:
             with capture_internal_exceptions():
-                if issubclass(hint["exc_info"][0], SoftTimeLimitExceeded):
-                    event["fingerprint"] = [
-                        "celery",
-                        "SoftTimeLimitExceeded",
-                        getattr(task, "name", task),
-                    ]
+                pass
 
         return event
 
