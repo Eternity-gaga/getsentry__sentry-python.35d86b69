@@ -521,9 +521,6 @@ def crons_task_success(sender, **kwargs):
     logger.debug("celery_task_success %s", sender)
     headers = _get_headers(sender)
 
-    if "sentry-monitor-slug" not in headers:
-        return
-
     monitor_config = headers.get("sentry-monitor-config", {})
 
     start_timestamp_s = float(headers["sentry-monitor-start-timestamp-s"])
