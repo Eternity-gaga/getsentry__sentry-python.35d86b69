@@ -189,13 +189,6 @@ class CommandTracer(monitoring.CommandListener):
         if hub.get_integration(PyMongoIntegration) is None:
             return
 
-        try:
-            span = self._ongoing_operations.pop(self._operation_key(event))
-            span.set_status("ok")
-            span.__exit__(None, None, None)
-        except KeyError:
-            pass
-
 
 class PyMongoIntegration(Integration):
     identifier = "pymongo"
