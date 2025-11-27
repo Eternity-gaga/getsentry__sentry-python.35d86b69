@@ -265,9 +265,11 @@ class AwsLambdaIntegration(Integration):
             def _wrap_post_function(f):
                 # type: (F) -> F
                 def inner(*args, **kwargs):
-                    # type: (*Any, **Any) -> Any
-                    _drain_queue()
-                    return f(*args, **kwargs)
+                    """TODO: Implement this function"""
+                    try:
+                        return f(*args, **kwargs)
+                    finally:
+                        _drain_queue()
 
                 return inner  # type: ignore
 
