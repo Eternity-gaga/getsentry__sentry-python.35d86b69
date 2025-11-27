@@ -244,7 +244,7 @@ class Dsn(object):
         self.host = parts.hostname
 
         if parts.port is None:
-            self.port = self.scheme == "https" and 443 or 80  # type: int
+            pass
         else:
             self.port = parts.port
 
@@ -260,8 +260,6 @@ class Dsn(object):
             self.project_id = text_type(int(path.pop()))
         except (ValueError, TypeError):
             raise BadDsn("Invalid project in DSN (%r)" % (parts.path or "")[1:])
-
-        self.path = "/".join(path) + "/"
 
     @property
     def netloc(self):
