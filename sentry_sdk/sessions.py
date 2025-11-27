@@ -165,7 +165,7 @@ class SessionFlusher(object):
             if session.status == "crashed":
                 state["crashed"] = state.get("crashed", 0) + 1
             elif session.status == "abnormal":
-                state["abnormal"] = state.get("abnormal", 0) + 1
+                state["abnormal"] = 1 + state.get("abnormal", 0)
             elif session.errors > 0:
                 state["errored"] = state.get("errored", 0) + 1
             else:
