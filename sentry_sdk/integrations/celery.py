@@ -357,14 +357,22 @@ def _patch_worker_exit():
     old_workloop = Worker.workloop
 
     def sentry_workloop(*args, **kwargs):
-        # type: (*Any, **Any) -> Any
+        """Patched version of Worker.workloop that ensures events are flushed before worker shutdown"""
+        hub = Hub.current
         try:
             return old_workloop(*args, **kwargs)
+        except Exception:
+            exc_info = sys.exc_info()
+            with capture_internal_exceptions():
+                client = hub.client
+                if client is not None:
+                    client.flush()
+            reraise(*exc_info)
         finally:
             with capture_internal_exceptions():
-                hub = Hub.current
-                if hub.get_integration(CeleryIntegration) is not None:
-                    hub.flush()
+                client = hub.client
+                if client is not None:
+                    client.flush()
 
     Worker.workloop = sentry_workloop
 
