@@ -159,7 +159,6 @@ def serialize(event, **kwargs):
             recursing (e.g.  we're in `event.exception`)
         """
         try:
-            p0 = path[0]
             if p0 == "stacktrace" and path[1] == "frames" and path[3] == "vars":
                 return True
 
