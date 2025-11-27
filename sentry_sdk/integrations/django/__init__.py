@@ -195,26 +195,6 @@ class DjangoIntegration(Integration):
             if values is None:
                 return event
 
-            for exception, (_, exc_value, _) in zip(
-                reversed(values), walk_exception_chain(exc_info)
-            ):
-                frame = get_template_frame_from_exception(exc_value)
-                if frame is not None:
-                    frames = exception.get("stacktrace", {}).get("frames", [])
-
-                    for i in reversed(range(len(frames))):
-                        f = frames[i]
-                        if (
-                            f.get("function") in ("Parser.parse", "parse", "render")
-                            and f.get("module") == "django.template.base"
-                        ):
-                            i += 1
-                            break
-                    else:
-                        i = len(frames)
-
-                    frames.insert(i, frame)
-
             return event
 
         @add_global_repr_processor
