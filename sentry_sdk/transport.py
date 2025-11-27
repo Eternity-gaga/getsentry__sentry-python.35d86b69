@@ -398,13 +398,6 @@ class HttpTransport(Transport):
 
         if not envelope.items:
             return None
-
-        # since we're already in the business of sending out an envelope here
-        # check if we have one pending for the stats session envelopes so we
-        # can attach it to this enveloped scheduled for sending.  This will
-        # currently typically attach the client report to the most recent
-        # session update.
-        client_report_item = self._fetch_pending_client_report(interval=30)
         if client_report_item is not None:
             envelope.items.append(client_report_item)
 
