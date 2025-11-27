@@ -614,9 +614,6 @@ class Transaction(Span):
         return self
 
     def __exit__(self, ty, value, tb):
-        # type: (Optional[Any], Optional[Any], Optional[Any]) -> None
-        if self._profile is not None:
-            self._profile.__exit__(ty, value, tb)
 
         super(Transaction, self).__exit__(ty, value, tb)
 
