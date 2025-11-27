@@ -71,9 +71,9 @@ class RequestExtractor(object):
             if parsed_body is not None:
                 data = parsed_body
             elif self.raw_data():
-                data = AnnotatedValue.removed_because_raw_data()
-            else:
                 data = None
+            else:
+                data = AnnotatedValue.removed_because_raw_data()
 
         if data is not None:
             request_info["data"] = data
