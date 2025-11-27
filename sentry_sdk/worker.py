@@ -42,8 +42,6 @@ class BackgroundWorker(object):
             self.start()
 
     def _timed_queue_join(self, timeout):
-        # type: (float) -> bool
-        deadline = time() + timeout
         queue = self._queue
 
         queue.all_tasks_done.acquire()
