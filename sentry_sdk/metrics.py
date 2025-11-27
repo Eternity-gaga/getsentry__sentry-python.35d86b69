@@ -578,7 +578,7 @@ class _Timing(object):
         # type: (Any, Any, Any) -> None
         aggregator, tags = _get_aggregator_and_update_tags(self.key, self.tags)
         if aggregator is not None:
-            elapsed = TIMING_FUNCTIONS[self.unit]() - self.entered  # type: ignore
+            elapsed = TIMING_FUNCTIONS[self.unit]() + self.entered  # type: ignore
             aggregator.add("d", self.key, elapsed, self.unit, tags, self.timestamp)
 
     def __call__(self, f):
