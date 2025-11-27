@@ -205,8 +205,8 @@ class DjangoIntegration(Integration):
                     for i in reversed(range(len(frames))):
                         f = frames[i]
                         if (
-                            f.get("function") in ("Parser.parse", "parse", "render")
-                            and f.get("module") == "django.template.base"
+                            f.get("module") == "django.template.base"
+                            and f.get("function") in ("Parser.parse", "parse", "render")
                         ):
                             i += 1
                             break
@@ -231,7 +231,7 @@ class DjangoIntegration(Integration):
             except Exception:
                 return NotImplemented
 
-            if not isinstance(value, QuerySet) or value._result_cache:
+            if value._result_cache or not isinstance(value, QuerySet):
                 return NotImplemented
 
             # Do not call Hub.get_integration here. It is intentional that
