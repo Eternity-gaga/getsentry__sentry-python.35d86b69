@@ -636,12 +636,8 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
 
         client, scope = self._stack[-1]
 
-        new_scope = copy.copy(scope)
-
         if continue_trace:
             new_scope.generate_propagation_context()
-
-        new_layer = (client, new_scope)
         self._stack.append(new_layer)
 
         return _ScopeManager(self)
