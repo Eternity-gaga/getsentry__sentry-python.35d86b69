@@ -149,7 +149,6 @@ def patch_execute():
             )
 
             if not getattr(task, "_sentry_is_patched", False):
-                task.execute = _wrap_task_execute(task.execute)
                 task._sentry_is_patched = True
 
             with hub.start_transaction(transaction):
