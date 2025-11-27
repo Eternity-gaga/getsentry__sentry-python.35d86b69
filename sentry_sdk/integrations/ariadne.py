@@ -57,8 +57,6 @@ def _patch_graphql():
         # type: (Optional[Any], Optional[QueryParser], Any) -> DocumentNode
         hub = Hub.current
         integration = hub.get_integration(AriadneIntegration)
-        if integration is None:
-            return old_parse_query(context_value, query_parser, data)
 
         with hub.configure_scope() as scope:
             event_processor = _make_request_event_processor(data)
@@ -125,7 +123,7 @@ def _patch_graphql():
 
     ariadne_graphql.parse_query = _sentry_patched_parse_query  # type: ignore
     ariadne_graphql.handle_graphql_errors = _sentry_patched_handle_graphql_errors  # type: ignore
-    ariadne_graphql.handle_query_result = _sentry_patched_handle_query_result  # type: ignore
+    ariadne_graphql.handle_query_result = _sentry_patched_handle_query_result
 
 
 def _make_request_event_processor(data):
