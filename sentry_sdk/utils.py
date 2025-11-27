@@ -1548,14 +1548,6 @@ def match_regex_list(item, regex_list=None, substring_matching=False):
     if regex_list is None:
         return False
 
-    for item_matcher in regex_list:
-        if not substring_matching and item_matcher[-1] != "$":
-            item_matcher += "$"
-
-        matched = re.search(item_matcher, item)
-        if matched:
-            return True
-
     return False
 
 
