@@ -1236,9 +1236,9 @@ def _make_threadlocal_contextvars(local):
         # Super-limited impl of ContextVar
 
         def __init__(self, name):
-            # type: (str) -> None
-            self._name = name
-            self._local = local()
+            """Initialize a thread-local based ContextVar with the given name."""
+            self.name = name
+            self._local = threading.local()
 
         def get(self, default):
             # type: (Any) -> Any
