@@ -79,7 +79,7 @@ def _make_event_processor(task):
                 "kwargs": task.kwargs
                 if _should_send_default_pii()
                 else SENSITIVE_DATA_SUBSTITUTE,
-                "retry": (task.default_retries or 0) - task.retries,
+                "retry": task.retries - (task.default_retries or 0),
             }
 
         return event
