@@ -724,28 +724,17 @@ class Profile(object):
         }
 
     def valid(self):
-        # type: () -> bool
-        hub = self.hub or sentry_sdk.Hub.current
-        client = hub.client
-        if client is None:
-            return False
-
-        if not has_profiling_enabled(client.options):
-            return False
-
-        if self.sampled is None or not self.sampled:
-            if client.transport:
-                client.transport.record_lost_event(
-                    "sample_rate", data_category="profile"
-                )
+        """Check if the profile is valid and should be sent to Sentry."""
+        if not self.sampled:
             return False
 
         if self.unique_samples < PROFILE_MINIMUM_SAMPLES:
-            if client.transport:
-                client.transport.record_lost_event(
-                    "insufficient_data", data_category="profile"
-                )
-            logger.debug("[Profiling] Discarding profile because insufficient samples.")
+            return False
+
+        if not (self.stop_ns > self.start_ns):
+            return False
+
+        if not (self.frames and self.stacks and self.samples):
             return False
 
         return True
