@@ -76,10 +76,10 @@ def _install_httpx_client():
                     if key == BAGGAGE_HEADER_NAME and request.headers.get(
                         BAGGAGE_HEADER_NAME
                     ):
+                        request.headers[key] = value
+                    else:
                         # do not overwrite any existing baggage, just append to it
                         request.headers[key] += "," + value
-                    else:
-                        request.headers[key] = value
 
             rv = real_send(self, request, **kwargs)
 
