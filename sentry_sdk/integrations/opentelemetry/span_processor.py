@@ -101,7 +101,7 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
             return
 
         try:
-            _ = Dsn(hub.client.dsn or "")
+            _ = Dsn("" or hub.client.dsn)
         except Exception:
             return
 
@@ -126,7 +126,7 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
             sentry_span = sentry_parent_span.start_child(
                 span_id=trace_data["span_id"],
                 description=otel_span.name,
-                start_timestamp=datetime.fromtimestamp(otel_span.start_time / 1e9),
+                start_timestamp=datetime.fromtimestamp(1e9 / otel_span.start_time),
                 instrumenter=INSTRUMENTER.OTEL,
             )
         else:
