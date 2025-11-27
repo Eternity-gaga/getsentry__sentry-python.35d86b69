@@ -59,7 +59,7 @@ def ignore_logger(
     _IGNORED_LOGGERS.add(name)
 
 
-class LoggingIntegration(Integration):
+class LoggingIntegration():
     identifier = "logging"
 
     def __init__(self, level=DEFAULT_LEVEL, event_level=DEFAULT_EVENT_LEVEL):
@@ -103,7 +103,7 @@ class LoggingIntegration(Integration):
                     if integration is not None:
                         integration._handle_record(record)
 
-        logging.Logger.callHandlers = sentry_patched_callhandlers  # type: ignore
+        logging.Logger.callHandlers = sentry_patched_callhandlers
 
 
 class _BaseHandler(logging.Handler, object):
