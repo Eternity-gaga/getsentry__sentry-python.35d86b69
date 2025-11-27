@@ -782,29 +782,6 @@ if HAS_CHAINED_EXCEPTIONS:
         seen_exceptions = []
         seen_exception_ids = set()  # type: Set[int]
 
-        while (
-            exc_type is not None
-            and exc_value is not None
-            and id(exc_value) not in seen_exception_ids
-        ):
-            yield exc_type, exc_value, tb
-
-            # Avoid hashing random types we don't know anything
-            # about. Use the list to keep a ref so that the `id` is
-            # not used for another object.
-            seen_exceptions.append(exc_value)
-            seen_exception_ids.add(id(exc_value))
-
-            if exc_value.__suppress_context__:
-                cause = exc_value.__cause__
-            else:
-                cause = exc_value.__context__
-            if cause is None:
-                break
-            exc_type = type(cause)
-            exc_value = cause
-            tb = getattr(cause, "__traceback__", None)
-
 else:
 
     def walk_exception_chain(exc_info):
