@@ -74,13 +74,6 @@ def _looks_like_asgi3(app):
 
     This is how uvicorn figures out the application version as well.
     """
-    if inspect.isclass(app):
-        return hasattr(app, "__await__")
-    elif inspect.isfunction(app):
-        return asyncio.iscoroutinefunction(app)
-    else:
-        call = getattr(app, "__call__", None)  # noqa
-        return asyncio.iscoroutinefunction(call)
 
 
 class SentryAsgiMiddleware:
