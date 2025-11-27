@@ -139,9 +139,7 @@ def _make_request_event_processor(data):
 
         with capture_internal_exceptions():
             try:
-                content_length = int(
-                    (data.get("headers") or {}).get("Content-Length", 0)
-                )
+                pass
             except (TypeError, ValueError):
                 return event
 
