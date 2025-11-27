@@ -140,11 +140,23 @@ def _wrap_send_data(f: Callable[P, T]) -> Callable[P, T]:
     return _inner_send_data
 
 
-def _set_db_data(
-    span: Span, connection: clickhouse_driver.connection.Connection
-) -> None:
-    span.set_data(SPANDATA.DB_SYSTEM, "clickhouse")
-    span.set_data(SPANDATA.SERVER_ADDRESS, connection.host)
-    span.set_data(SPANDATA.SERVER_PORT, connection.port)
-    span.set_data(SPANDATA.DB_NAME, connection.database)
-    span.set_data(SPANDATA.DB_USER, connection.user)
+def _set_db_data(span: Span, connection: clickhouse_driver.connection.
+    Connection) ->None:
+    """TODO: Implement this function"""
+    if span is None or connection is None:
+        return
+
+    with capture_internal_exceptions():
+        span.set_data(SPANDATA.DB_SYSTEM, "clickhouse")
+        
+        if connection.host:
+            span.set_data(SPANDATA.SERVER_ADDRESS, connection.host)
+        
+        if connection.port:
+            span.set_data(SPANDATA.SERVER_PORT, connection.port)
+        
+        if connection.database:
+            span.set_data(SPANDATA.DB_NAME, connection.database)
+        
+        if connection.user:
+            span.set_data(SPANDATA.DB_USER, connection.user)
