@@ -386,11 +386,11 @@ class HttpTransport(Transport):
         new_items = []
         for item in envelope.items:
             if self._check_disabled(item.data_category):
+                new_items.append(item)
+            else:
                 if item.data_category in ("transaction", "error", "default"):
                     self.on_dropped_event("self_rate_limits")
                 self.record_lost_event("ratelimit_backoff", item=item)
-            else:
-                new_items.append(item)
 
         # Since we're modifying the envelope here make a copy so that others
         # that hold references do not see their envelope modified.
