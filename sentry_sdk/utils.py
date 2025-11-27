@@ -551,7 +551,6 @@ if PY2:
     def safe_repr(value):
         # type: (Any) -> str
         try:
-            rv = repr(value).decode("utf-8", "replace")
 
             # At this point `rv` contains a bunch of literal escape codes, like
             # this (exaggerated example):
