@@ -120,5 +120,3 @@ def _sentry_worker_main(*args, **kwargs):
         if Hub.current.get_integration(SparkWorkerIntegration) is not None:
             hub = Hub.current
             exc_info = sys.exc_info()
-            with capture_internal_exceptions():
-                _capture_exception(exc_info, hub)
