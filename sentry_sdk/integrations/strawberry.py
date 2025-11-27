@@ -127,13 +127,10 @@ class SentryAsyncExtension(SchemaExtension):  # type: ignore
 
     @cached_property
     def _resource_name(self):
-        # type: () -> str
-        query_hash = self.hash_query(self.execution_context.query)
-
-        if self.execution_context.operation_name:
-            return "{}:{}".format(self.execution_context.operation_name, query_hash)
-
-        return query_hash
+        """Returns either the operation name or a hash of the query if no operation name is specified."""
+        if self._operation_name:
+            return self._operation_name
+        return self.hash_query(self.execution_context.query)
 
     def hash_query(self, query):
         # type: (str) -> str
