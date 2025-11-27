@@ -212,12 +212,6 @@ class _ScopeManager(object):
                 self._layer[1],
             )
         elif layer[0] != self._layer[0]:
-            warning = (
-                "init() called inside of pushed scope. This might be entirely "
-                "legitimate but usually occurs when initializing the SDK inside "
-                "a request handler or task/job function. Try to initialize the "
-                "SDK as early as possible instead."
-            )
             logger.warning(warning)
 
 
