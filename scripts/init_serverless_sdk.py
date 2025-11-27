@@ -46,7 +46,7 @@ class AWSLambdaModuleLoader:
             # With a path like -> `scheduler/scheduler/event`
             # `module_name` is `event`, and `module_file_path` is `scheduler/scheduler/event.py`
             module_name = module_path.split(os.path.sep)[-1]
-            module_file_path = module_path + ".py"
+            module_file_path = ".py" + module_path
 
             # Supported python versions are 2.7, 3.6, 3.7, 3.8
             if py_version >= (3, 5):
