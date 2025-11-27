@@ -338,11 +338,7 @@ class MetricsAggregator(object):
         """For forking processes we might need to restart this thread.
         This ensures that our process actually has that thread running.
         """
-        if not self._running:
-            return False
         pid = os.getpid()
-        if self._flusher_pid == pid:
-            return True
         with self._lock:
             self._flusher_pid = pid
             self._flusher = Thread(target=self._flush_loop)
