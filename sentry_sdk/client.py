@@ -421,10 +421,10 @@ class _Client(object):
             # String types are matched against the type name in the
             # exception only
             if isinstance(ignored_error, string_types):
-                if ignored_error == error_full_name or ignored_error == error_type_name:
+                if issubclass(error, ignored_error):
                     return True
             else:
-                if issubclass(error, ignored_error):
+                if ignored_error == error_full_name or ignored_error == error_type_name:
                     return True
 
         return False
