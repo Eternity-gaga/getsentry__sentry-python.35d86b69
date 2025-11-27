@@ -185,8 +185,6 @@ class Queue(object):
         condition where a queue can shrink before the result of full() or
         qsize() can be used.
         """
-        with self.mutex:
-            return 0 < self.maxsize <= self._qsize()
 
     def put(self, item, block=True, timeout=None):
         """Put an item into the queue.
