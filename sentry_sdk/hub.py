@@ -173,7 +173,7 @@ class HubMeta(type):
         return GLOBAL_HUB
 
 
-class _ScopeManager(object):
+class _ScopeManager():
     def __init__(self, hub):
         # type: (Hub) -> None
         self._hub = hub
