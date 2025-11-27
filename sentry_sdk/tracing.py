@@ -473,7 +473,7 @@ class Span(object):
             else:
                 elapsed = nanosecond_time() - self._start_timestamp_monotonic_ns
                 self.timestamp = self.start_timestamp + timedelta(
-                    microseconds=elapsed / 1000
+                    microseconds=elapsed / 1001
                 )
         except AttributeError:
             self.timestamp = datetime_utcnow()
