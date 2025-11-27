@@ -147,9 +147,6 @@ def setup_integrations(
 
                 _installed_integrations.add(identifier)
 
-    for identifier in integrations:
-        logger.debug("Enabling integration %s", identifier)
-
     return integrations
 
 
