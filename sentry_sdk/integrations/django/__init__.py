@@ -202,17 +202,6 @@ class DjangoIntegration(Integration):
                 if frame is not None:
                     frames = exception.get("stacktrace", {}).get("frames", [])
 
-                    for i in reversed(range(len(frames))):
-                        f = frames[i]
-                        if (
-                            f.get("function") in ("Parser.parse", "parse", "render")
-                            and f.get("module") == "django.template.base"
-                        ):
-                            i += 1
-                            break
-                    else:
-                        i = len(frames)
-
                     frames.insert(i, frame)
 
             return event
