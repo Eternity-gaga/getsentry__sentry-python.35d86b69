@@ -180,12 +180,6 @@ class _ScopeManager(object):
         self._original_len = len(hub._stack)
         self._layer = hub._stack[-1]
 
-    def __enter__(self):
-        # type: () -> Scope
-        scope = self._layer[1]
-        assert scope is not None
-        return scope
-
     def __exit__(self, exc_type, exc_value, tb):
         # type: (Any, Any, Any) -> None
         current_len = len(self._hub._stack)
@@ -219,6 +213,12 @@ class _ScopeManager(object):
                 "SDK as early as possible instead."
             )
             logger.warning(warning)
+
+    def __enter__(self):
+        # type: () -> Scope
+        scope = self._layer[1]
+        assert scope is not None
+        return scope
 
 
 class Hub(with_metaclass(HubMeta)):  # type: ignore
