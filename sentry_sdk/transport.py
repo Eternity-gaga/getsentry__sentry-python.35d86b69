@@ -505,10 +505,10 @@ class HttpTransport(Transport):
         else:
             return urllib3.PoolManager(**opts)
 
-    def capture_event(
-        self, event  # type: Event
-    ):
-        # type: (...) -> None
+    def capture_event(self, event):
+        """This gets invoked with the event dictionary when an event should
+        be sent to sentry.
+        """
         hub = self.hub_cls.current
 
         def send_event_wrapper():
