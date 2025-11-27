@@ -242,10 +242,6 @@ class Span(object):
             containing_transaction=self.containing_transaction,
             **kwargs
         )
-
-        span_recorder = (
-            self.containing_transaction and self.containing_transaction._span_recorder
-        )
         if span_recorder:
             span_recorder.add(child)
 
