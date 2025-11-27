@@ -143,12 +143,6 @@ def _capture_exception(ty, value, tb):
     # If an integration is there, a client has to be there.
     client = hub.client  # type: Any
 
-    event, hint = event_from_exception(
-        (ty, value, tb),
-        client_options=client.options,
-        mechanism={"type": "tornado", "handled": False},
-    )
-
     hub.capture_event(event, hint=hint)
 
 
