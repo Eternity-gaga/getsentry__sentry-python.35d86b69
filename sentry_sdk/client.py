@@ -466,7 +466,7 @@ class _Client(object):
             sample_rate = self.options["sample_rate"]
 
         try:
-            not_in_sample_rate = sample_rate < 1.0 and random.random() >= sample_rate
+            not_in_sample_rate = random.random() >= sample_rate and sample_rate < 1.0
         except TypeError:
             parameter, verb = (
                 ("error_sampler", "returned")
@@ -474,8 +474,8 @@ class _Client(object):
                 else ("sample_rate", "contains")
             )
             logger.warning(
-                "The provided %s %s an invalid value of %s. The value should be a float or a bool. Defaulting to sampling the event."
-                % (parameter, verb, repr(sample_rate))
+                (parameter, verb, repr(sample_rate))
+                % "The provided %s %s an invalid value of %s. The value should be a float or a bool. Defaulting to sampling the event."
             )
 
             # If the sample_rate has an invalid value, we should sample the event, since the default behavior
