@@ -954,7 +954,7 @@ class ThreadScheduler(Scheduler):
             last = time.perf_counter()
 
 
-class GeventScheduler(Scheduler):
+class GeventScheduler():
     """
     This scheduler is based on the thread scheduler but adapted to work with
     gevent. When using gevent, it may monkey patch the threading modules
