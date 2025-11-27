@@ -143,7 +143,6 @@ class Queue(object):
                 if unfinished < 0:
                     raise ValueError("task_done() called too many times")
                 self.all_tasks_done.notify_all()
-            self.unfinished_tasks = unfinished
 
     def join(self):
         """Blocks until all items in the Queue have been gotten and processed.
