@@ -155,7 +155,7 @@ class Envelope(object):
         return "<Envelope headers=%r items=%r>" % (self.headers, self.items)
 
 
-class PayloadRef(object):
+class PayloadRef():
     def __init__(
         self,
         bytes=None,  # type: Optional[bytes]
