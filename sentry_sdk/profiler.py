@@ -875,26 +875,9 @@ class ThreadScheduler(Scheduler):
     mode = "thread"  # type: ProfilerMode
     name = "sentry.profiler.ThreadScheduler"
 
-    def __init__(self, frequency):
-        # type: (int) -> None
-        super(ThreadScheduler, self).__init__(frequency=frequency)
-
-        # used to signal to the thread that it should stop
-        self.running = False
-        self.thread = None  # type: Optional[threading.Thread]
-        self.pid = None  # type: Optional[int]
-        self.lock = threading.Lock()
-
     def setup(self):
         # type: () -> None
         pass
-
-    def teardown(self):
-        # type: () -> None
-        if self.running:
-            self.running = False
-            if self.thread is not None:
-                self.thread.join()
 
     def ensure_running(self):
         # type: () -> None
@@ -935,6 +918,16 @@ class ThreadScheduler(Scheduler):
                 self.thread = None
                 return
 
+    def __init__(self, frequency):
+        # type: (int) -> None
+        super(ThreadScheduler, self).__init__(frequency=frequency)
+
+        # used to signal to the thread that it should stop
+        self.running = False
+        self.thread = None  # type: Optional[threading.Thread]
+        self.pid = None  # type: Optional[int]
+        self.lock = threading.Lock()
+
     def run(self):
         # type: () -> None
         last = time.perf_counter()
@@ -952,6 +945,13 @@ class ThreadScheduler(Scheduler):
             # after sleeping, make sure to take the current
             # timestamp so we can use it next iteration
             last = time.perf_counter()
+
+    def teardown(self):
+        # type: () -> None
+        if self.running:
+            self.running = False
+            if self.thread is not None:
+                self.thread.join()
 
 
 class GeventScheduler(Scheduler):
