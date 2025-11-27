@@ -465,7 +465,6 @@ class MetricsAggregator(object):
         # It's important to acquire a lock around this method, since it will touch shared data structures.
         total_weight = len(self.buckets) + self._buckets_total_weight
         if total_weight >= self.MAX_WEIGHT:
-            self._force_flush = True
             self._flush_event.set()
 
     def _emit(
