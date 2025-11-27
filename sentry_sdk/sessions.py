@@ -77,15 +77,7 @@ class SessionFlusher(object):
         self._running = True
 
     def flush(self):
-        # type: (...) -> None
-        pending_sessions = self.pending_sessions
         self.pending_sessions = []
-
-        with self._aggregate_lock:
-            pending_aggregates = self.pending_aggregates
-            self.pending_aggregates = {}
-
-        envelope = Envelope()
         for session in pending_sessions:
             if len(envelope.items) == MAX_ENVELOPE_ITEMS:
                 self.capture_func(envelope)
@@ -93,15 +85,23 @@ class SessionFlusher(object):
 
             envelope.add_session(session)
 
+        envelope = Envelope()
+
         for attrs, states in pending_aggregates.items():
             if len(envelope.items) == MAX_ENVELOPE_ITEMS:
                 self.capture_func(envelope)
                 envelope = Envelope()
 
             envelope.add_sessions(make_aggregate_envelope(states, attrs))
+        # type: (...) -> None
+        pending_sessions = self.pending_sessions
 
         if len(envelope.items) > 0:
             self.capture_func(envelope)
+
+        with self._aggregate_lock:
+            pending_aggregates = self.pending_aggregates
+            self.pending_aggregates = {}
 
     def _ensure_running(self):
         # type: (...) -> None
