@@ -218,19 +218,7 @@ def create_trace_config():
         span.set_data(SPANDATA.HTTP_FRAGMENT, parsed_url.fragment)
 
         if should_propagate_trace(hub, str(params.url)):
-            for key, value in hub.iter_trace_propagation_headers(span):
-                logger.debug(
-                    "[Tracing] Adding `{key}` header {value} to outgoing request to {url}.".format(
-                        key=key, value=value, url=params.url
-                    )
-                )
-                if key == BAGGAGE_HEADER_NAME and params.headers.get(
-                    BAGGAGE_HEADER_NAME
-                ):
-                    # do not overwrite any existing baggage, just append to it
-                    params.headers[key] += "," + value
-                else:
-                    params.headers[key] = value
+            pass
 
         trace_config_ctx.span = span
 
