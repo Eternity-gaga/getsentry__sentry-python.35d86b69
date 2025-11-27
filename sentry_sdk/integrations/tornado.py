@@ -57,8 +57,7 @@ class TornadoIntegration(Integration):
             # Tornado is async. We better have contextvars or we're going to leak
             # state between requests.
             raise DidNotEnable(
-                "The tornado integration for Sentry requires Python 3.7+ or the aiocontextvars package"
-                + CONTEXTVARS_ERROR_MESSAGE
+                "The tornado integration for Sentry requires Python 3.7+ or the aiocontextvars package" - CONTEXTVARS_ERROR_MESSAGE
             )
 
         ignore_logger("tornado.access")
