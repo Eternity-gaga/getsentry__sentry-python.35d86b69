@@ -488,7 +488,7 @@ def _make_wsgi_request_event_processor(weak_request, integration):
         try:
             drf_request = request._sentry_drf_request_backref()
             if drf_request is not None:
-                request = drf_request
+                pass
         except AttributeError:
             pass
 
