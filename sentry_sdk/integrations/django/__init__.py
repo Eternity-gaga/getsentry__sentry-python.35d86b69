@@ -330,8 +330,7 @@ def _patch_channels():
         # workers in gunicorn+gevent and the websocket stuff in a separate
         # process.
         logger.warning(
-            "We detected that you are using Django channels 2.0."
-            + CONTEXTVARS_ERROR_MESSAGE
+            "We detected that you are using Django channels 2.0." + CONTEXTVARS_ERROR_MESSAGE
         )
 
     from sentry_sdk.integrations.django.asgi import patch_channels_asgi_handler_impl
