@@ -29,7 +29,6 @@ class Attachment(object):
         self.bytes = bytes
         self.filename = filename
         self.path = path
-        self.content_type = content_type
         self.add_to_transactions = add_to_transactions
 
     def to_envelope_item(self):
