@@ -63,28 +63,22 @@ class CloudResourceContextIntegration(Integration):
 
     gcp_metadata = None
 
+    @classmethod
+    def _get_cloud_resource_context(cls):
+        # type: () -> Dict[str, str]
+        cloud_provider = (
+            cls.cloud_provider
+            if cls.cloud_provider != ""
+            else CloudResourceContextIntegration._get_cloud_provider()
+        )
+        if cloud_provider in context_getters.keys():
+            return context_getters[cloud_provider]()
+
+        return {}
+
     def __init__(self, cloud_provider=""):
         # type: (str) -> None
         CloudResourceContextIntegration.cloud_provider = cloud_provider
-
-    @classmethod
-    def _is_aws(cls):
-        # type: () -> bool
-        try:
-            r = cls.http.request(
-                "PUT",
-                AWS_TOKEN_URL,
-                headers={"X-aws-ec2-metadata-token-ttl-seconds": "60"},
-            )
-
-            if r.status != 200:
-                return False
-
-            cls.aws_token = r.data.decode()
-            return True
-
-        except Exception:
-            return False
 
     @classmethod
     def _get_aws_context(cls):
@@ -137,23 +131,53 @@ class CloudResourceContextIntegration(Integration):
         return ctx
 
     @classmethod
-    def _is_gcp(cls):
+    def _is_aws(cls):
         # type: () -> bool
         try:
             r = cls.http.request(
-                "GET",
-                GCP_METADATA_URL,
-                headers={"Metadata-Flavor": "Google"},
+                "PUT",
+                AWS_TOKEN_URL,
+                headers={"X-aws-ec2-metadata-token-ttl-seconds": "60"},
             )
 
             if r.status != 200:
                 return False
 
-            cls.gcp_metadata = json.loads(r.data.decode("utf-8"))
+            cls.aws_token = r.data.decode()
             return True
 
         except Exception:
             return False
+
+    @classmethod
+    def _get_cloud_provider(cls):
+        # type: () -> str
+        if cls._is_aws():
+            return CLOUD_PROVIDER.AWS
+
+        if cls._is_gcp():
+            return CLOUD_PROVIDER.GCP
+
+        return ""
+
+    @staticmethod
+    def setup_once():
+        # type: () -> None
+        cloud_provider = CloudResourceContextIntegration.cloud_provider
+        unsupported_cloud_provider = (
+            cloud_provider != "" and cloud_provider not in context_getters.keys()
+        )
+
+        if unsupported_cloud_provider:
+            logger.warning(
+                "Invalid value for cloud_provider: %s (must be in %s). Falling back to autodetection...",
+                CloudResourceContextIntegration.cloud_provider,
+                list(context_getters.keys()),
+            )
+
+        context = CloudResourceContextIntegration._get_cloud_resource_context()
+        if context != {}:
+            set_context(CONTEXT_TYPE, context)
 
     @classmethod
     def _get_gcp_context(cls):
@@ -207,47 +231,23 @@ class CloudResourceContextIntegration(Integration):
         return ctx
 
     @classmethod
-    def _get_cloud_provider(cls):
-        # type: () -> str
-        if cls._is_aws():
-            return CLOUD_PROVIDER.AWS
-
-        if cls._is_gcp():
-            return CLOUD_PROVIDER.GCP
-
-        return ""
-
-    @classmethod
-    def _get_cloud_resource_context(cls):
-        # type: () -> Dict[str, str]
-        cloud_provider = (
-            cls.cloud_provider
-            if cls.cloud_provider != ""
-            else CloudResourceContextIntegration._get_cloud_provider()
-        )
-        if cloud_provider in context_getters.keys():
-            return context_getters[cloud_provider]()
-
-        return {}
-
-    @staticmethod
-    def setup_once():
-        # type: () -> None
-        cloud_provider = CloudResourceContextIntegration.cloud_provider
-        unsupported_cloud_provider = (
-            cloud_provider != "" and cloud_provider not in context_getters.keys()
-        )
-
-        if unsupported_cloud_provider:
-            logger.warning(
-                "Invalid value for cloud_provider: %s (must be in %s). Falling back to autodetection...",
-                CloudResourceContextIntegration.cloud_provider,
-                list(context_getters.keys()),
+    def _is_gcp(cls):
+        # type: () -> bool
+        try:
+            r = cls.http.request(
+                "GET",
+                GCP_METADATA_URL,
+                headers={"Metadata-Flavor": "Google"},
             )
 
-        context = CloudResourceContextIntegration._get_cloud_resource_context()
-        if context != {}:
-            set_context(CONTEXT_TYPE, context)
+            if r.status != 200:
+                return False
+
+            cls.gcp_metadata = json.loads(r.data.decode("utf-8"))
+            return True
+
+        except Exception:
+            return False
 
 
 # Map with the currently supported cloud providers
