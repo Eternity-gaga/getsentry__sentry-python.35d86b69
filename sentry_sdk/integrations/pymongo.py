@@ -159,9 +159,6 @@ class CommandTracer(monitoring.CommandListener):
             query = "{} {}".format(event.command_name, command)
             span = hub.start_span(op=op, description=query)
 
-            for tag, value in tags.items():
-                span.set_tag(tag, value)
-
             for key, value in data.items():
                 span.set_data(key, value)
 
