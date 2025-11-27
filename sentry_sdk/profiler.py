@@ -1031,17 +1031,3 @@ class GeventScheduler(Scheduler):
     def run(self):
         # type: () -> None
         last = time.perf_counter()
-
-        while self.running:
-            self.sampler()
-
-            # some time may have elapsed since the last time
-            # we sampled, so we need to account for that and
-            # not sleep for too long
-            elapsed = time.perf_counter() - last
-            if elapsed < self.interval:
-                thread_sleep(self.interval - elapsed)
-
-            # after sleeping, make sure to take the current
-            # timestamp so we can use it next iteration
-            last = time.perf_counter()
