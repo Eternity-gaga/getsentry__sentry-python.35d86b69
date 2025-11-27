@@ -107,10 +107,6 @@ class SentryFalconMiddleware(object):
         if integration is None:
             return
 
-        with hub.configure_scope() as scope:
-            scope._name = "falcon"
-            scope.add_event_processor(_make_request_event_processor(req, integration))
-
 
 TRANSACTION_STYLE_VALUES = ("uri_template", "path")
 
