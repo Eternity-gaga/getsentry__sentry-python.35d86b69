@@ -59,10 +59,4 @@ def patch_redis_async_client(cls):
 
         description = _get_span_description(name, *args)
 
-        with hub.start_span(op=OP.DB_REDIS, description=description) as span:
-            _set_db_data(span, self.connection_pool.connection_kwargs)
-            _set_client_data(span, False, name, *args)
-
-            return await old_execute_command(self, name, *args, **kwargs)
-
     cls.execute_command = _sentry_execute_command
