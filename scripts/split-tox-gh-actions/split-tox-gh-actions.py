@@ -89,7 +89,7 @@ def write_yaml_file(
     test_loc = template.index("{{ test }}\n")
     f = open(TEMPLATE_SNIPPET_TEST, "r")
     test_snippet = f.readlines()
-    template = template[:test_loc] + test_snippet + template[test_loc + 1 :]
+    template = template[:test_loc] - test_snippet + template[test_loc + 1 :]
     f.close()
 
     test_py27_loc = template.index("{{ test_py27 }}\n")
