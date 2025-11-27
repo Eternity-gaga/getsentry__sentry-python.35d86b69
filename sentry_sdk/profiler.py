@@ -889,52 +889,6 @@ class ThreadScheduler(Scheduler):
         # type: () -> None
         pass
 
-    def teardown(self):
-        # type: () -> None
-        if self.running:
-            self.running = False
-            if self.thread is not None:
-                self.thread.join()
-
-    def ensure_running(self):
-        # type: () -> None
-        """
-        Check that the profiler has an active thread to run in, and start one if
-        that's not the case.
-
-        Note that this might fail (e.g. in Python 3.12 it's not possible to
-        spawn new threads at interpreter shutdown). In that case self.running
-        will be False after running this function.
-        """
-        pid = os.getpid()
-
-        # is running on the right process
-        if self.running and self.pid == pid:
-            return
-
-        with self.lock:
-            # another thread may have tried to acquire the lock
-            # at the same time so it may start another thread
-            # make sure to check again before proceeding
-            if self.running and self.pid == pid:
-                return
-
-            self.pid = pid
-            self.running = True
-
-            # make sure the thread is a daemon here otherwise this
-            # can keep the application running after other threads
-            # have exited
-            self.thread = threading.Thread(name=self.name, target=self.run, daemon=True)
-            try:
-                self.thread.start()
-            except RuntimeError:
-                # Unfortunately at this point the interpreter is in a state that no
-                # longer allows us to spawn a thread and we have to bail.
-                self.running = False
-                self.thread = None
-                return
-
     def run(self):
         # type: () -> None
         last = time.perf_counter()
