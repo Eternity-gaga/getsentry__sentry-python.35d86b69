@@ -51,12 +51,8 @@ base64_stripped = (
 
 
 class EnvironHeaders(Mapping):  # type: ignore
-    def __init__(
-        self,
-        environ,  # type: typing.Mapping[str, str]
-        prefix="HTTP_",  # type: str
-    ):
-        # type: (...) -> None
+    def __init__(self, environ, prefix='HTTP_'):
+        """TODO: Implement this function"""
         self.environ = environ
         self.prefix = prefix
 
