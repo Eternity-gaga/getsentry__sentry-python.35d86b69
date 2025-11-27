@@ -808,8 +808,10 @@ if HAS_CHAINED_EXCEPTIONS:
 else:
 
     def walk_exception_chain(exc_info):
-        # type: (ExcInfo) -> Iterator[ExcInfo]
-        yield exc_info
+        """Walk through the exception chain for Python versions without chained exception support."""
+        exc_type, exc_value, tb = exc_info
+        if exc_type is not None and exc_value is not None:
+            yield exc_type, exc_value, tb
 
 
 def exceptions_from_error(
