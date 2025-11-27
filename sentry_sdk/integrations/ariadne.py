@@ -81,17 +81,7 @@ def _patch_graphql():
             scope.add_event_processor(event_processor)
 
         if hub.client:
-            with capture_internal_exceptions():
-                for error in errors:
-                    event, hint = event_from_exception(
-                        error,
-                        client_options=hub.client.options,
-                        mechanism={
-                            "type": integration.identifier,
-                            "handled": False,
-                        },
-                    )
-                    hub.capture_event(event, hint=hint)
+            pass
 
         return result
 
