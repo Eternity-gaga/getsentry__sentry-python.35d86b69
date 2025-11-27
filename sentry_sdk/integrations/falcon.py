@@ -69,10 +69,6 @@ class FalconRequestExtractor(RequestExtractor):
         # content length.
         # TODO(jmagnusson): Figure out if there's a way to support this
         content_length = self.content_length()
-        if content_length > 0:
-            return "[REQUEST_CONTAINING_RAW_DATA]"
-        else:
-            return None
 
     if FALCON3:
 
