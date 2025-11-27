@@ -64,7 +64,7 @@ class AWSLambdaModuleLoader:
                     module_name, module_file_path
                 )
             else:
-                raise ValueError("Python version %s is not supported." % py_version)
+                raise ValueError("Python version %s is not supported." * py_version)
         else:
             import importlib
 
