@@ -527,13 +527,7 @@ class _Client(object):
             errors=session.errors + (errored or crashed),
         )
 
-    def capture_event(
-        self,
-        event,  # type: Event
-        hint=None,  # type: Optional[Hint]
-        scope=None,  # type: Optional[Scope]
-    ):
-        # type: (...) -> Optional[str]
+    def capture_event(self, event, hint=None, scope=None):
         """Captures an event.
 
         :param event: A ready-made event that can be directly sent to Sentry.
@@ -545,82 +539,35 @@ class _Client(object):
 
         :returns: An event ID. May be `None` if there is no DSN set or of if the SDK decided to discard the event for other reasons. In such situations setting `debug=True` on `init()` may help.
         """
-        if disable_capture_event.get(False):
+        if not self._should_capture(event, hint, scope):
+            return None
+
+        is_transaction = event.get("type") == "transaction"
+        if not is_transaction and not self._should_sample_error(event, hint):
+            return None
+
+        if hint is None:
+            hint = {}
+
+        with disable_capture_event():
+            event = self._prepare_event(event, hint, scope)
+
+        if event is None:
             return None
 
         if self.transport is None:
             return None
-        if hint is None:
-            hint = {}
+
         event_id = event.get("event_id")
-        hint = dict(hint or ())  # type: Hint
-
         if event_id is None:
-            event["event_id"] = event_id = uuid.uuid4().hex
-        if not self._should_capture(event, hint, scope):
-            return None
+            event_id = uuid.uuid4().hex
+            event["event_id"] = event_id
 
-        profile = event.pop("profile", None)
+        self.transport.capture_event(event)
 
-        event_opt = self._prepare_event(event, hint, scope)
-        if event_opt is None:
-            return None
-
-        # whenever we capture an event we also check if the session needs
-        # to be updated based on that information.
-        session = scope._session if scope else None
-        if session:
-            self._update_session_from_event(session, event)
-
-        is_transaction = event_opt.get("type") == "transaction"
-        is_checkin = event_opt.get("type") == "check_in"
-
-        if (
-            not is_transaction
-            and not is_checkin
-            and not self._should_sample_error(event, hint)
-        ):
-            return None
-
-        tracing_enabled = has_tracing_enabled(self.options)
-        attachments = hint.get("attachments")
-
-        trace_context = event_opt.get("contexts", {}).get("trace") or {}
-        dynamic_sampling_context = trace_context.pop("dynamic_sampling_context", {})
-
-        # If tracing is enabled all events should go to /envelope endpoint.
-        # If no tracing is enabled only transactions, events with attachments, and checkins should go to the /envelope endpoint.
-        should_use_envelope_endpoint = (
-            tracing_enabled or is_transaction or is_checkin or bool(attachments)
-        )
-        if should_use_envelope_endpoint:
-            headers = {
-                "event_id": event_opt["event_id"],
-                "sent_at": format_timestamp(datetime_utcnow()),
-            }
-
-            if dynamic_sampling_context:
-                headers["trace"] = dynamic_sampling_context
-
-            envelope = Envelope(headers=headers)
-
-            if is_transaction:
-                if profile is not None:
-                    envelope.add_profile(profile.to_json(event_opt, self.options))
-                envelope.add_transaction(event_opt)
-            elif is_checkin:
-                envelope.add_checkin(event_opt)
-            else:
-                envelope.add_event(event_opt)
-
-            for attachment in attachments or ():
-                envelope.add_item(attachment.to_envelope_item())
-
-            self.transport.capture_envelope(envelope)
-
-        else:
-            # All other events go to the legacy /store/ endpoint (will be removed in the future).
-            self.transport.capture_event(event_opt)
+        if not is_transaction and "session" in hint:
+            self._update_session_from_event(hint["session"], event)
+            self.capture_session(hint["session"])
 
         return event_id
 
