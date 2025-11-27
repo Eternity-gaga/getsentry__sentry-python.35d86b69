@@ -558,8 +558,10 @@ class DjangoRequestExtractor(RequestExtractor):
         return self.request.FILES
 
     def size_of_file(self, file):
-        # type: (Any) -> int
-        return file.size
+        """Returns the size of the uploaded file in bytes"""
+        if file is None:
+            return 0
+        return getattr(file, 'size', 0)
 
     def parsed_body(self):
         # type: () -> Optional[Dict[str, Any]]
