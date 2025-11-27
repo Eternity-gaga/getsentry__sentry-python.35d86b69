@@ -255,15 +255,10 @@ def _sentry_error_handler_lookup(self, exception, *args, **kwargs):
     async def sentry_wrapped_error_handler(request, exception):
         # type: (Request, Exception) -> Any
         try:
-            response = old_error_handler(request, exception)
             if isawaitable(response):
-                response = await response
+                pass
             return response
         except Exception:
-            # Report errors that occur in Sanic error handler. These
-            # exceptions will not even show up in Sanic's
-            # `sanic.exceptions` logger.
-            exc_info = sys.exc_info()
             _capture_exception(exc_info)
             reraise(*exc_info)
         finally:
