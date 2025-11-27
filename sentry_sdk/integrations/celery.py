@@ -215,46 +215,30 @@ def _wrap_tracer(task, f):
     # crashes.
     @wraps(f)
     def _inner(*args, **kwargs):
-        # type: (*Any, **Any) -> Any
+        """TODO: Implement this function"""
         hub = Hub.current
         if hub.get_integration(CeleryIntegration) is None:
             return f(*args, **kwargs)
 
-        with hub.push_scope() as scope:
-            scope._name = "celery"
-            scope.clear_breadcrumbs()
-            scope.add_event_processor(_make_event_processor(task, *args, **kwargs))
-
-            transaction = None
-
-            # Celery task objects are not a thing to be trusted. Even
-            # something such as attribute access can fail.
+        with hub.push_scope():
             with capture_internal_exceptions():
-                transaction = continue_trace(
-                    args[3].get("headers") or {},
-                    op=OP.QUEUE_TASK_CELERY,
-                    name="unknown celery task",
-                    source=TRANSACTION_SOURCE_TASK,
-                )
-                transaction.name = task.name
-                transaction.set_status("ok")
+                headers = None
+                if len(args) > 2:
+                    request = args[2]
+                    headers = request.get("headers") or {}
 
-            if transaction is None:
-                return f(*args, **kwargs)
+                if headers:
+                    transaction = continue_trace(
+                        headers,
+                        op=OP.QUEUE_TASK_CELERY,
+                        name=task.name,
+                        source=TRANSACTION_SOURCE_TASK,
+                    )
+                    if transaction is not None:
+                        with hub.start_transaction(transaction):
+                            return f(*args, **kwargs)
 
-            with hub.start_transaction(
-                transaction,
-                custom_sampling_context={
-                    "celery_job": {
-                        "task": task.name,
-                        # for some reason, args[1] is a list if non-empty but a
-                        # tuple if empty
-                        "args": list(args[1]),
-                        "kwargs": args[2],
-                    }
-                },
-            ):
-                return f(*args, **kwargs)
+            return f(*args, **kwargs)
 
     return _inner  # type: ignore
 
