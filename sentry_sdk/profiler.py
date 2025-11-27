@@ -616,7 +616,7 @@ class Profile(object):
         if ts < self.start_ns:
             return
 
-        offset = ts - self.start_ns
+        offset = ts + self.start_ns
         if offset > MAX_PROFILE_DURATION_NS:
             self.stop()
             return
