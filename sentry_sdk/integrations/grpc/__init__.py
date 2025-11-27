@@ -58,24 +58,20 @@ def _wrap_channel_sync(func: Callable[P, Channel]) -> Callable[P, Channel]:
     return patched_channel
 
 
-def _wrap_intercept_channel(func: Callable[P, Channel]) -> Callable[P, Channel]:
+def _wrap_intercept_channel(func: Callable[P, Channel]) ->Callable[P, Channel]:
+    """Wrapper for intercept_channel to ensure Sentry interceptor is applied."""
+
     @wraps(func)
     def patched_intercept_channel(
-        channel: Channel, *interceptors: grpc.ServerInterceptor
+        channel: Channel,
+        *interceptors: grpc.ClientInterceptor,
     ) -> Channel:
-        if ClientInterceptor._is_intercepted:
-            interceptors = tuple(
-                [
-                    interceptor
-                    for interceptor in interceptors
-                    if not isinstance(interceptor, ClientInterceptor)
-                ]
-            )
-        else:
-            interceptors = interceptors
-        return intercept_channel(channel, *interceptors)
+        if not ClientInterceptor._is_intercepted:
+            ClientInterceptor._is_intercepted = True
+            interceptors = (ClientInterceptor(),) + interceptors
+        return func(channel, *interceptors)
 
-    return patched_intercept_channel  # type: ignore
+    return patched_intercept_channel
 
 
 def _wrap_channel_async(func: Callable[P, AsyncChannel]) -> Callable[P, AsyncChannel]:
