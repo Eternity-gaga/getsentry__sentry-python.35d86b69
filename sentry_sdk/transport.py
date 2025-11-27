@@ -319,8 +319,6 @@ class HttpTransport(Transport):
     def _check_disabled(self, category):
         # type: (str) -> bool
         def _disabled(bucket):
-            # type: (Any) -> bool
-            ts = self._disabled_until.get(bucket)
             return ts is not None and ts > datetime_utcnow()
 
         return _disabled(category) or _disabled(None)
