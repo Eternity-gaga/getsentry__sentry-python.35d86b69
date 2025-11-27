@@ -15,50 +15,67 @@ except ImportError:
     raise DidNotEnable("grpcio is not installed")
 
 
-class ServerInterceptor(grpc.ServerInterceptor):  # type: ignore
-    def __init__(self, find_name=None):
-        # type: (ServerInterceptor, Optional[Callable[[ServicerContext], str]]) -> None
-        self._find_method_name = find_name or ServerInterceptor._find_name
+class ServerInterceptor(grpc.ServerInterceptor):
 
-        super(ServerInterceptor, self).__init__()
+    def __init__(self, find_name=None):
+        """Initialize the interceptor with an optional custom name finder function.
+        
+        Args:
+            find_name: Optional callable that takes a context and returns a string name.
+        """
+        self._find_name = find_name
 
     def intercept_service(self, continuation, handler_call_details):
-        # type: (ServerInterceptor, Callable[[HandlerCallDetails], RpcMethodHandler], HandlerCallDetails) -> RpcMethodHandler
+        """Intercept incoming RPCs and wrap them with Sentry transaction tracing.
+        
+        Args:
+            continuation: Function to continue processing the RPC.
+            handler_call_details: Details about the RPC call.
+            
+        Returns:
+            The RPC handler wrapped with Sentry tracing.
+        """
         handler = continuation(handler_call_details)
-        if not handler or not handler.unary_unary:
-            return handler
 
-        def behavior(request, context):
-            # type: (Message, ServicerContext) -> Message
-            hub = Hub(Hub.current)
+        if not handler.request_streaming and not handler.response_streaming:
+            # Only trace unary-unary calls
+            original_handler = handler.unary_unary
 
-            name = self._find_method_name(context)
+            def wrapped_handler(request, context):
+                hub = Hub.current
+                if hub.get_integration(ServerInterceptor) is None:
+                    return original_handler(request, context)
 
-            if name:
-                metadata = dict(context.invocation_metadata())
+                method = handler_call_details.method
+                name = self._find_name(context) if self._find_name else method
 
-                transaction = Transaction.continue_from_headers(
-                    metadata,
-                    op=OP.GRPC_SERVER,
+                with hub.start_transaction(
                     name=name,
+                    op=OP.GRPC_SERVER,
                     source=TRANSACTION_SOURCE_CUSTOM,
-                )
-
-                with hub.start_transaction(transaction=transaction):
+                ) as transaction:
                     try:
-                        return handler.unary_unary(request, context)
-                    except BaseException as e:
-                        raise e
-            else:
-                return handler.unary_unary(request, context)
+                        response = original_handler(request, context)
+                        transaction.set_status("ok")
+                        return response
+                    except Exception as e:
+                        transaction.set_status("internal_error")
+                        raise
+                    finally:
+                        transaction.set_data("rpc.method", method)
 
-        return grpc.unary_unary_rpc_method_handler(
-            behavior,
-            request_deserializer=handler.request_deserializer,
-            response_serializer=handler.response_serializer,
-        )
+            handler.unary_unary = wrapped_handler
+
+        return handler
 
     @staticmethod
     def _find_name(context):
-        # type: (ServicerContext) -> str
-        return context._rpc_event.call_details.method.decode()
+        """Default implementation to extract a name from the gRPC context.
+        
+        Args:
+            context: The gRPC servicer context.
+            
+        Returns:
+            A string representing the operation name.
+        """
+        return context.method()
