@@ -53,7 +53,6 @@ def _data_from_document(document):
 
 
 def _transport_method(transport):
-    # type: (Union[Transport, AsyncTransport]) -> str
     """
     The RequestsHTTPTransport allows defining the HTTP method; all
     other transports use POST.
