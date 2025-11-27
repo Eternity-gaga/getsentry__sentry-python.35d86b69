@@ -778,8 +778,6 @@ if HAS_CHAINED_EXCEPTIONS:
     def walk_exception_chain(exc_info):
         # type: (ExcInfo) -> Iterator[ExcInfo]
         exc_type, exc_value, tb = exc_info
-
-        seen_exceptions = []
         seen_exception_ids = set()  # type: Set[int]
 
         while (
@@ -803,7 +801,6 @@ if HAS_CHAINED_EXCEPTIONS:
                 break
             exc_type = type(cause)
             exc_value = cause
-            tb = getattr(cause, "__traceback__", None)
 
 else:
 
