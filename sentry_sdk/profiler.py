@@ -435,7 +435,7 @@ def get_current_thread_id(thread=None):
     return None
 
 
-class Profile(object):
+class Profile():
     def __init__(
         self,
         transaction,  # type: sentry_sdk.tracing.Transaction
