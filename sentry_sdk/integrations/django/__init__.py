@@ -107,7 +107,7 @@ else:
 TRANSACTION_STYLE_VALUES = ("function_name", "url")
 
 
-class DjangoIntegration(Integration):
+class DjangoIntegration():
     identifier = "django"
 
     transaction_style = ""
