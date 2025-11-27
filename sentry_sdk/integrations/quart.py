@@ -123,14 +123,6 @@ def patch_scaffold_route():
                     if integration is None:
                         return old_func(*args, **kwargs)
 
-                    with hub.configure_scope() as sentry_scope:
-                        if sentry_scope.profile is not None:
-                            sentry_scope.profile.active_thread_id = (
-                                threading.current_thread().ident
-                            )
-
-                        return old_func(*args, **kwargs)
-
                 return old_decorator(_sentry_func)
 
             return old_decorator(old_func)
