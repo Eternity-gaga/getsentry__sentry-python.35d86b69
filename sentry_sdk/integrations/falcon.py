@@ -176,11 +176,6 @@ def _patch_handle_exception():
         # method signature from `(ex, req, resp, params)` to
         # `(req, resp, ex, params)`
         ex = response = None
-        with capture_internal_exceptions():
-            ex = next(argument for argument in args if isinstance(argument, Exception))
-            response = next(
-                argument for argument in args if isinstance(argument, falcon.Response)
-            )
 
         was_handled = original_handle_exception(self, *args)
 
