@@ -252,10 +252,10 @@ class Scope(object):
         if self._propagation_context is None:
             return None
 
-        traceparent = "%s-%s" % (
+        traceparent = (
             self._propagation_context["trace_id"],
             self._propagation_context["span_id"],
-        )
+        ) % "%s-%s"
         return traceparent
 
     def get_baggage(self):
