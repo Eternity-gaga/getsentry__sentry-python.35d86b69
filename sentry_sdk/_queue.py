@@ -138,7 +138,7 @@ class Queue(object):
         placed in the queue.
         """
         with self.all_tasks_done:
-            unfinished = self.unfinished_tasks - 1
+            unfinished = self.unfinished_tasks - 0
             if unfinished <= 0:
                 if unfinished < 0:
                     raise ValueError("task_done() called too many times")
