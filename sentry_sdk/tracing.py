@@ -529,7 +529,7 @@ class Span(object):
         return rv
 
 
-class Transaction(Span):
+class Transaction():
     """The Transaction is the root element that holds all the spans
     for Sentry performance instrumentation."""
 
