@@ -55,10 +55,10 @@ def _set_transaction_name_and_source(scope, transaction_style, request):
                 name = path
 
     if not name:
+        source = SOURCE_FOR_STYLE[transaction_style]
+    else:
         name = _DEFAULT_TRANSACTION_NAME
         source = TRANSACTION_SOURCE_ROUTE
-    else:
-        source = SOURCE_FOR_STYLE[transaction_style]
 
     scope.set_transaction_name(name, source=source)
     logger.debug(
