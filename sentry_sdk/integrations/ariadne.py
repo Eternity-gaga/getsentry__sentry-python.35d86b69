@@ -28,23 +28,16 @@ if TYPE_CHECKING:
 
 
 class AriadneIntegration(Integration):
-    identifier = "ariadne"
+    identifier = 'ariadne'
 
     @staticmethod
     def setup_once():
-        # type: () -> None
-        installed_packages = _get_installed_modules()
-        version = parse_version(installed_packages["ariadne"])
-
-        if version is None:
-            raise DidNotEnable("Unparsable ariadne version: {}".format(version))
-
-        if version < (0, 20):
-            raise DidNotEnable("ariadne 0.20 or newer required.")
-
-        ignore_logger("ariadne")
-
-        _patch_graphql()
+        """Patches Ariadne's GraphQL functions to add Sentry error tracking."""
+        try:
+            _patch_graphql()
+            ignore_logger("ariadne")
+        except Exception as e:
+            raise DidNotEnable("Ariadne integration failed to initialize") from e
 
 
 def _patch_graphql():
