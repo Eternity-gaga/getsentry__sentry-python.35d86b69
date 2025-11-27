@@ -40,12 +40,6 @@ def start_child_span_decorator(func):
                 )
                 return await func(*args, **kwargs)
 
-            with span.start_child(
-                op=OP.FUNCTION,
-                description=qualname_from_function(func),
-            ):
-                return await func(*args, **kwargs)
-
     # Synchronous case
     else:
 
@@ -61,12 +55,6 @@ def start_child_span_decorator(func):
                     "Please start a Sentry transaction before calling this function.",
                     qualname_from_function(func),
                 )
-                return func(*args, **kwargs)
-
-            with span.start_child(
-                op=OP.FUNCTION,
-                description=qualname_from_function(func),
-            ):
                 return func(*args, **kwargs)
 
     return func_with_tracing
