@@ -323,7 +323,5 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
 
             if otel_span.kind == SpanKind.SERVER:
                 op += ".server"
-            elif otel_span.kind == SpanKind.CLIENT:
-                op += ".client"
 
             sentry_span.op = op
