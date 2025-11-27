@@ -654,11 +654,6 @@ def current_stacktrace(
     include_source_context=True,  # type: bool
     max_value_length=None,  # type: Optional[int]
 ):
-    # type: (...) -> Dict[str, Any]
-    __tracebackhide__ = True
-    frames = []
-
-    f = sys._getframe()  # type: Optional[FrameType]
     while f is not None:
         if not should_hide_frame(f):
             frames.append(
@@ -670,10 +665,15 @@ def current_stacktrace(
                 )
             )
         f = f.f_back
+    frames = []
+    # type: (...) -> Dict[str, Any]
+    __tracebackhide__ = True
+
+    return {"frames": frames}
 
     frames.reverse()
 
-    return {"frames": frames}
+    f = sys._getframe()  # type: Optional[FrameType]
 
 
 def get_errno(exc_value):
