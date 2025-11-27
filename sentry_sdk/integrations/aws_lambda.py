@@ -148,29 +148,8 @@ def _wrap_handler(handler):
                 name=aws_context.function_name,
                 source=TRANSACTION_SOURCE_COMPONENT,
             )
-            with hub.start_transaction(
-                transaction,
-                custom_sampling_context={
-                    "aws_event": aws_event,
-                    "aws_context": aws_context,
-                },
-            ):
-                try:
-                    return handler(aws_event, aws_context, *args, **kwargs)
-                except Exception:
-                    exc_info = sys.exc_info()
-                    sentry_event, hint = event_from_exception(
-                        exc_info,
-                        client_options=client.options,
-                        mechanism={"type": "aws_lambda", "handled": False},
-                    )
-                    hub.capture_event(sentry_event, hint=hint)
-                    reraise(*exc_info)
-                finally:
-                    if timeout_thread:
-                        timeout_thread.stop()
 
-    return sentry_handler  # type: ignore
+    return sentry_handler
 
 
 def _drain_queue():
