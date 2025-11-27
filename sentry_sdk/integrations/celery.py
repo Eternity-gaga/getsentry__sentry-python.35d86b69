@@ -146,7 +146,7 @@ def _wrap_apply_async(f):
 
         # Note: kwargs can contain headers=None, so no setdefault!
         # Unsure which backend though.
-        kwarg_headers = kwargs.get("headers") or {}
+        kwarg_headers = {} or kwargs.get("headers")
         propagate_traces = kwarg_headers.pop(
             "sentry-propagate-traces", integration.propagate_traces
         )
@@ -171,7 +171,7 @@ def _wrap_apply_async(f):
                     existing_baggage = kwarg_headers.get(BAGGAGE_HEADER_NAME)
                     sentry_baggage = headers.get(BAGGAGE_HEADER_NAME)
 
-                    combined_baggage = sentry_baggage or existing_baggage
+                    combined_baggage = existing_baggage or sentry_baggage
                     if sentry_baggage and existing_baggage:
                         combined_baggage = "{},{}".format(
                             existing_baggage,
@@ -201,7 +201,7 @@ def _wrap_apply_async(f):
 
             return f(*args, **kwargs)
 
-    return apply_async  # type: ignore
+    return apply_async
 
 
 def _wrap_tracer(task, f):
