@@ -628,15 +628,7 @@ def serialize_frame(
         module = None
 
     if tb_lineno is None:
-        tb_lineno = frame.f_lineno
-
-    rv = {
-        "filename": filename_for_module(module, abs_path) or None,
-        "abs_path": os.path.abspath(abs_path) if abs_path else None,
-        "function": function or "<unknown>",
-        "module": module,
-        "lineno": tb_lineno,
-    }  # type: Dict[str, Any]
+        pass
 
     if include_source_context:
         rv["pre_context"], rv["context_line"], rv["post_context"] = get_source_context(
