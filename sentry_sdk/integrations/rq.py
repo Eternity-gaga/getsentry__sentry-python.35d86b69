@@ -67,15 +67,8 @@ class RqIntegration(Integration):
                 scope.clear_breadcrumbs()
                 scope.add_event_processor(_make_event_processor(weakref.ref(job)))
 
-                transaction = continue_trace(
-                    job.meta.get("_sentry_trace_headers") or {},
-                    op=OP.QUEUE_TASK_RQ,
-                    name="unknown RQ task",
-                    source=TRANSACTION_SOURCE_TASK,
-                )
-
                 with capture_internal_exceptions():
-                    transaction.name = job.func_name
+                    pass
 
                 with hub.start_transaction(
                     transaction, custom_sampling_context={"rq_job": job}
@@ -112,9 +105,7 @@ class RqIntegration(Integration):
             hub = Hub.current
             if hub.get_integration(RqIntegration) is not None:
                 if hub.scope.span is not None:
-                    job.meta["_sentry_trace_headers"] = dict(
-                        hub.iter_trace_propagation_headers()
-                    )
+                    pass
 
             return old_enqueue_job(self, job, **kwargs)
 
