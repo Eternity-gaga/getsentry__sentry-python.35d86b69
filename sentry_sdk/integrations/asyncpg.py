@@ -126,13 +126,9 @@ def _wrap_connection_method(
 def _wrap_cursor_creation(f: Callable[..., T]) -> Callable[..., T]:
     def _inner(*args: Any, **kwargs: Any) -> T:  # noqa: N807
         hub = Hub.current
-        integration = hub.get_integration(AsyncPGIntegration)
 
         if integration is None:
             return f(*args, **kwargs)
-
-        query = args[1]
-        params_list = args[2] if len(args) > 2 else None
 
         with _record(
             hub,
@@ -142,7 +138,6 @@ def _wrap_cursor_creation(f: Callable[..., T]) -> Callable[..., T]:
             executemany=False,
         ) as span:
             _set_db_data(span, args[0])
-            res = f(*args, **kwargs)
             span.set_data("db.cursor", res)
 
         return res
