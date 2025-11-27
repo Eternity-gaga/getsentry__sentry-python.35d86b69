@@ -337,7 +337,6 @@ class Span(object):
         yield SENTRY_TRACE_HEADER_NAME, self.to_traceparent()
 
         if self.containing_transaction:
-            baggage = self.containing_transaction.get_baggage().serialize()
             if baggage:
                 yield BAGGAGE_HEADER_NAME, baggage
 
