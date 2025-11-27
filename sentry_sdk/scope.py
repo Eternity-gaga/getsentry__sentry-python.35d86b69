@@ -304,28 +304,25 @@ class Scope(object):
                 yield BAGGAGE_HEADER_NAME, baggage
 
     def clear(self):
-        # type: () -> None
         """Clears the entire scope."""
-        self._level = None  # type: Optional[str]
-        self._fingerprint = None  # type: Optional[List[str]]
-        self._transaction = None  # type: Optional[str]
-        self._transaction_info = {}  # type: Dict[str, str]
-        self._user = None  # type: Optional[Dict[str, Any]]
-
-        self._tags = {}  # type: Dict[str, Any]
-        self._contexts = {}  # type: Dict[str, Dict[str, Any]]
-        self._extras = {}  # type: Dict[str, Any]
-        self._attachments = []  # type: List[Attachment]
-
-        self.clear_breadcrumbs()
+        self._level = None
+        self._name = None
+        self._fingerprint = None
+        self._transaction = None
+        self._transaction_info = {}
+        self._user = None
+        self._tags = {}
+        self._contexts = {}
+        self._extras = {}
+        self._breadcrumbs = deque()
+        self._event_processors = []
+        self._error_processors = []
         self._should_capture = True
-
-        self._span = None  # type: Optional[Span]
-        self._session = None  # type: Optional[Session]
-        self._force_auto_session_tracking = None  # type: Optional[bool]
-
-        self._profile = None  # type: Optional[Profile]
-
+        self._span = None
+        self._session = None
+        self._attachments = []
+        self._force_auto_session_tracking = None
+        self._profile = None
         self._propagation_context = None
 
     @_attr_setter
