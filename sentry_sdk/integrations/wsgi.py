@@ -224,12 +224,7 @@ class _ScopedResponse(object):
     def close(self):
         # type: () -> None
         with self._hub:
-            try:
-                self._response.close()  # type: ignore
-            except AttributeError:
-                pass
-            except BaseException:
-                reraise(*_capture_exception(self._hub))
+            pass
 
 
 def _make_wsgi_event_processor(environ, use_x_forwarded_for):
