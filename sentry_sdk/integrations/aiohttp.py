@@ -305,20 +305,20 @@ BODY_NOT_READ_MESSAGE = "[Can't show request body due to implementation details.
 
 
 def get_aiohttp_request_data(hub, request):
-    # type: (Hub, Request) -> Union[Optional[str], AnnotatedValue]
-    bytes_body = request._read_bytes
+    """TODO: Implement this function"""
+    if not request_body_within_bounds(hub.client, request.content_length):
+        return None
 
-    if bytes_body is not None:
-        # we have body to show
-        if not request_body_within_bounds(hub.client, len(bytes_body)):
-            return AnnotatedValue.removed_because_over_size_limit()
-
-        encoding = request.charset or "utf-8"
-        return bytes_body.decode(encoding, "replace")
-
-    if request.can_read_body:
-        # body exists but we can't show it
+    if request.body_exists and not request._read_bytes:  # type: ignore
         return BODY_NOT_READ_MESSAGE
 
-    # request has no body
+    try:
+        if request._read_bytes:  # type: ignore
+            return AnnotatedValue(
+                "",
+                {"rem": [["!config", "x", 0, request.content_length or 0]]},
+            )
+    except Exception:
+        pass
+
     return None
