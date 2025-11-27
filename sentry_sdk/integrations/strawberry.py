@@ -353,6 +353,11 @@ def _make_request_event_processor(execution_context):
         # type: (Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
         with capture_internal_exceptions():
             if _should_send_default_pii():
+                try:
+                    del event["request"]["data"]
+                except (KeyError, TypeError):
+                    pass
+            else:
                 request_data = event.setdefault("request", {})
                 request_data["api_target"] = "graphql"
 
@@ -365,12 +370,6 @@ def _make_request_event_processor(execution_context):
                         request_data["data"][
                             "operationName"
                         ] = execution_context.operation_name
-
-            else:
-                try:
-                    del event["request"]["data"]
-                except (KeyError, TypeError):
-                    pass
 
         return event
 
