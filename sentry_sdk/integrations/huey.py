@@ -88,20 +88,23 @@ def _make_event_processor(task):
 
 
 def _capture_exception(exc_info):
-    # type: (ExcInfo) -> None
+    """TODO: Implement this function"""
     hub = Hub.current
-
-    if exc_info[0] in HUEY_CONTROL_FLOW_EXCEPTIONS:
-        hub.scope.transaction.set_status("aborted")
+    if hub.get_integration(HueyIntegration) is None:
         return
 
-    hub.scope.transaction.set_status("internal_error")
-    event, hint = event_from_exception(
-        exc_info,
-        client_options=hub.client.options if hub.client else None,
-        mechanism={"type": HueyIntegration.identifier, "handled": False},
-    )
-    hub.capture_event(event, hint=hint)
+    exc_type, exc_value, _ = exc_info
+    if isinstance(exc_value, HUEY_CONTROL_FLOW_EXCEPTIONS):
+        return
+
+    client = hub.client
+    if client is not None:
+        event, hint = event_from_exception(
+            exc_info,
+            client_options=client.options,
+            mechanism={"type": "huey", "handled": False},
+        )
+        hub.capture_event(event, hint=hint)
 
 
 def _wrap_task_execute(func):
