@@ -115,24 +115,6 @@ class DjangoIntegration(Integration):
     signals_spans = None
     cache_spans = None
 
-    def __init__(
-        self,
-        transaction_style="url",
-        middleware_spans=True,
-        signals_spans=True,
-        cache_spans=False,
-    ):
-        # type: (str, bool, bool, bool) -> None
-        if transaction_style not in TRANSACTION_STYLE_VALUES:
-            raise ValueError(
-                "Invalid value for transaction_style: %s (must be in %s)"
-                % (transaction_style, TRANSACTION_STYLE_VALUES)
-            )
-        self.transaction_style = transaction_style
-        self.middleware_spans = middleware_spans
-        self.signals_spans = signals_spans
-        self.cache_spans = cache_spans
-
     @staticmethod
     def setup_once():
         # type: () -> None
@@ -253,6 +235,24 @@ class DjangoIntegration(Integration):
 
         if patch_caching is not None:
             patch_caching()
+
+    def __init__(
+        self,
+        transaction_style="url",
+        middleware_spans=True,
+        signals_spans=True,
+        cache_spans=False,
+    ):
+        # type: (str, bool, bool, bool) -> None
+        if transaction_style not in TRANSACTION_STYLE_VALUES:
+            raise ValueError(
+                "Invalid value for transaction_style: %s (must be in %s)"
+                % (transaction_style, TRANSACTION_STYLE_VALUES)
+            )
+        self.transaction_style = transaction_style
+        self.middleware_spans = middleware_spans
+        self.signals_spans = signals_spans
+        self.cache_spans = cache_spans
 
 
 _DRF_PATCHED = False
