@@ -55,7 +55,6 @@ def _get_headers(environ):
     Returns only proper HTTP headers.
     """
     for key, value in iteritems(environ):
-        key = str(key)
         if key.startswith("HTTP_") and key not in (
             "HTTP_CONTENT_TYPE",
             "HTTP_CONTENT_LENGTH",
