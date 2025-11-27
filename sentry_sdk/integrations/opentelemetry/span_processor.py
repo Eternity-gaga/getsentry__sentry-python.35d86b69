@@ -193,20 +193,19 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
         return False
 
     def _get_otel_context(self, otel_span):
-        # type: (OTelSpan) -> Dict[str, Any]
         """
         Returns the OTel context for Sentry.
         See: https://develop.sentry.dev/sdk/performance/opentelemetry/#step-5-add-opentelemetry-context
         """
-        ctx = {}
-
-        if otel_span.attributes:
-            ctx["attributes"] = dict(otel_span.attributes)
-
-        if otel_span.resource.attributes:
-            ctx["resource"] = dict(otel_span.resource.attributes)
-
-        return ctx
+        span_context = otel_span.get_span_context()
+    
+        return {
+            "trace_id": format_trace_id(span_context.trace_id),
+            "span_id": format_span_id(span_context.span_id),
+            "trace_flags": "01" if span_context.trace_flags.sampled else "00",
+            "trace_state": str(span_context.trace_state) if span_context.trace_state else None,
+            "span_kind": str(otel_span.kind).split(".")[-1] if otel_span.kind else None,
+        }
 
     def _get_trace_data(self, otel_span, parent_context):
         # type: (OTelSpan, SpanContext) -> Dict[str, Any]

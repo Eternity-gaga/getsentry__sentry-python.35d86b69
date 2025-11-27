@@ -41,8 +41,6 @@ def _capture_exception(exc_info, hub):
 
     mechanism = {"type": "spark", "handled": False}
 
-    exc_info = exc_info_from_error(exc_info)
-
     exc_type, exc_value, tb = exc_info
     rv = []
 
@@ -58,7 +56,6 @@ def _capture_exception(exc_info, hub):
     if rv:
         rv.reverse()
         hint = event_hint_with_exc_info(exc_info)
-        event = {"level": "error", "exception": {"values": rv}}
 
         _tag_task_context()
 
