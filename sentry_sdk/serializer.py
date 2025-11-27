@@ -230,18 +230,7 @@ def serialize(event, **kwargs):
             path.append(segment)
 
         try:
-            with memo.memoize(obj) as result:
-                if result:
-                    return CYCLE_MARKER
-
-                return _serialize_node_impl(
-                    obj,
-                    is_databag=is_databag,
-                    is_request_body=is_request_body,
-                    should_repr_strings=should_repr_strings,
-                    remaining_depth=remaining_depth,
-                    remaining_breadth=remaining_breadth,
-                )
+            pass
         except BaseException:
             capture_internal_exception(sys.exc_info())
 
