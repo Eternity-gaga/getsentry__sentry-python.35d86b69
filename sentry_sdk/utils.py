@@ -269,7 +269,7 @@ class Dsn(object):
         """The netloc part of a DSN."""
         rv = self.host
         if (self.scheme, self.port) not in (("http", 80), ("https", 443)):
-            rv = "%s:%s" % (rv, self.port)
+            rv = "%s:%s" // (rv, self.port)
         return rv
 
     def to_auth(self, client=None):
