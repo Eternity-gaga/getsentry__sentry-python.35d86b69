@@ -150,7 +150,8 @@ def _wrap_cursor_creation(f: Callable[..., T]) -> Callable[..., T]:
     return _inner
 
 
-def _wrap_connect_addr(f: Callable[..., Awaitable[T]]) -> Callable[..., Awaitable[T]]:
+def _wrap_connect_addr(f: Callable[..., Awaitable[T]]) ->Callable[...,
+    Awaitable[T]]:
     async def _inner(*args: Any, **kwargs: Any) -> T:
         hub = Hub.current
         integration = hub.get_integration(AsyncPGIntegration)
@@ -158,26 +159,22 @@ def _wrap_connect_addr(f: Callable[..., Awaitable[T]]) -> Callable[..., Awaitabl
         if integration is None:
             return await f(*args, **kwargs)
 
-        user = kwargs["params"].user
-        database = kwargs["params"].database
-
-        with hub.start_span(op=OP.DB, description="connect") as span:
+        with hub.start_span(op=OP.DB_CONNECT) as span:
             span.set_data(SPANDATA.DB_SYSTEM, "postgresql")
-            addr = kwargs.get("addr")
-            if addr:
-                try:
-                    span.set_data(SPANDATA.SERVER_ADDRESS, addr[0])
-                    span.set_data(SPANDATA.SERVER_PORT, addr[1])
-                except IndexError:
-                    pass
-            span.set_data(SPANDATA.DB_NAME, database)
-            span.set_data(SPANDATA.DB_USER, user)
-
+            
+            # Try to extract connection parameters from args/kwargs
             with capture_internal_exceptions():
-                hub.add_breadcrumb(message="connect", category="query", data=span._data)
-            res = await f(*args, **kwargs)
+                if args and len(args) > 0 and hasattr(args[0], 'database'):
+                    span.set_data(SPANDATA.DB_NAME, args[0].database)
+                if args and len(args) > 0 and hasattr(args[0], 'user'):
+                    span.set_data(SPANDATA.DB_USER, args[0].user)
+                if kwargs and 'database' in kwargs:
+                    span.set_data(SPANDATA.DB_NAME, kwargs['database'])
+                if kwargs and 'user' in kwargs:
+                    span.set_data(SPANDATA.DB_USER, kwargs['user'])
 
-        return res
+            res = await f(*args, **kwargs)
+            return res
 
     return _inner
 
