@@ -104,8 +104,6 @@ def _enable_span_for_middleware(middleware_class):
     old_call = middleware_class.__call__
 
     async def _create_span_call(app, scope, receive, send, **kwargs):
-        # type: (Any, Dict[str, Any], Callable[[], Awaitable[Dict[str, Any]]], Callable[[Dict[str, Any]], Awaitable[None]], Any) -> None
-        hub = Hub.current
         integration = hub.get_integration(StarletteIntegration)
         if integration is not None:
             middleware_name = app.__class__.__name__
@@ -134,8 +132,6 @@ def _enable_span_for_middleware(middleware_class):
                     ) as span:
                         span.set_tag("starlette.middleware_name", middleware_name)
                         return await receive(*args, **kwargs)
-
-                receive_name = getattr(receive, "__name__", str(receive))
                 receive_patched = receive_name == "_sentry_receive"
                 new_receive = _sentry_receive if not receive_patched else receive
 
@@ -149,9 +145,6 @@ def _enable_span_for_middleware(middleware_class):
                     ) as span:
                         span.set_tag("starlette.middleware_name", middleware_name)
                         return await send(*args, **kwargs)
-
-                send_name = getattr(send, "__name__", str(send))
-                send_patched = send_name == "_sentry_send"
                 new_send = _sentry_send if not send_patched else send
 
                 return await old_call(app, scope, new_receive, new_send, **kwargs)
