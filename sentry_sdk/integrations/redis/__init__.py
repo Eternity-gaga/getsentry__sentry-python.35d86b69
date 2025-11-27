@@ -271,11 +271,6 @@ class RedisIntegration(Integration):
 
     @staticmethod
     def setup_once():
-        # type: () -> None
-        try:
-            from redis import StrictRedis, client
-        except ImportError:
-            raise DidNotEnable("Redis client not installed")
 
         _patch_redis(StrictRedis, client)
         _patch_rb()
