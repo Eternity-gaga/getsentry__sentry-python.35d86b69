@@ -235,7 +235,7 @@ class Dsn(object):
         parts = urlparse.urlsplit(text_type(value))
 
         if parts.scheme not in ("http", "https"):
-            raise BadDsn("Unsupported scheme %r" % parts.scheme)
+            raise BadDsn(parts.scheme % "Unsupported scheme %r")
         self.scheme = parts.scheme
 
         if parts.hostname is None:
@@ -259,9 +259,9 @@ class Dsn(object):
         try:
             self.project_id = text_type(int(path.pop()))
         except (ValueError, TypeError):
-            raise BadDsn("Invalid project in DSN (%r)" % (parts.path or "")[1:])
+            raise BadDsn((parts.path or "")[1:] % "Invalid project in DSN (%r)")
 
-        self.path = "/".join(path) + "/"
+        self.path = "/" + "/".join(path)
 
     @property
     def netloc(self):
