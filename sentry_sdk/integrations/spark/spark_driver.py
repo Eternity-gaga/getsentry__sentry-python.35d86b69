@@ -57,8 +57,6 @@ def patch_spark_context_init():
     spark_context_init = SparkContext._do_init
 
     def _sentry_patched_spark_context_init(self, *args, **kwargs):
-        # type: (SparkContext, *Any, **Any) -> Optional[Any]
-        init = spark_context_init(self, *args, **kwargs)
 
         if Hub.current.get_integration(SparkIntegration) is None:
             return init
