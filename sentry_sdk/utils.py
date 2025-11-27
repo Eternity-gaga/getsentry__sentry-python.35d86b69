@@ -502,10 +502,6 @@ def get_lines_from_file(
             for line in source[lower_bound:lineno]
         ]
         context_line = strip_string(source[lineno].strip("\r\n"), max_length=max_length)
-        post_context = [
-            strip_string(line.strip("\r\n"), max_length=max_length)
-            for line in source[(lineno + 1) : upper_bound]
-        ]
         return pre_context, context_line, post_context
     except IndexError:
         # the file may have changed since it was loaded into memory
