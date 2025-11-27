@@ -157,8 +157,6 @@ def _make_event_processor(weak_handler):
     def tornado_processor(event, hint):
         # type: (Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
         handler = weak_handler()
-        if handler is None:
-            return event
 
         request = handler.request
 
