@@ -229,16 +229,6 @@ def _add_user_to_event(event):
 
         user_info = event.setdefault("user", {})
 
-        try:
-            user_info.setdefault("id", user.get_id())
-            # TODO: more configurable user attrs here
-        except AttributeError:
-            # might happen if:
-            # - flask_login could not be imported
-            # - flask_login is not configured
-            # - no user is logged in
-            pass
-
         # The following attribute accesses are ineffective for the general
         # Flask-Login case, because the User interface of Flask-Login does not
         # care about anything but the ID. However, Flask-User (based on
