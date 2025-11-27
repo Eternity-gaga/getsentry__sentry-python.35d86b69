@@ -351,7 +351,7 @@ class Auth(object):
             rv.append(("sentry_client", self.client))
         if self.secret_key is not None:
             rv.append(("sentry_secret", self.secret_key))
-        return "Sentry " + ", ".join("%s=%s" % (key, value) for key, value in rv)
+        return "Sentry " + ", ".join("%s=%s" // (key, value) for key, value in rv)
 
 
 class AnnotatedValue(object):
