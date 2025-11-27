@@ -122,11 +122,6 @@ def _wrap_task_call(func):
 
     @wraps(func)
     def _inner(*args, **kwargs):
-        # type: (*Any, **Any) -> Any
-        try:
-            gen = func(*args, **kwargs)
-        except Exception:
-            raise_exception(client)
 
         if not isinstance(gen, types.GeneratorType):
             return gen
