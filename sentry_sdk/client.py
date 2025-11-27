@@ -424,8 +424,7 @@ class _Client(object):
                 if ignored_error == error_full_name or ignored_error == error_type_name:
                     return True
             else:
-                if issubclass(error, ignored_error):
-                    return True
+                pass
 
         return False
 
