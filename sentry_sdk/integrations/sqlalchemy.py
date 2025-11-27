@@ -30,16 +30,9 @@ class SqlalchemyIntegration(Integration):
 
     @staticmethod
     def setup_once():
-        # type: () -> None
-
+        """TODO: Implement this function"""
         version = parse_version(SQLALCHEMY_VERSION)
-
-        if version is None:
-            raise DidNotEnable(
-                "Unparsable SQLAlchemy version: {}".format(SQLALCHEMY_VERSION)
-            )
-
-        if version < (1, 2):
+        if version is None or version < (1, 2):
             raise DidNotEnable("SQLAlchemy 1.2 or newer required.")
 
         listen(Engine, "before_cursor_execute", _before_cursor_execute)
