@@ -246,8 +246,6 @@ class CloudResourceContextIntegration(Integration):
             )
 
         context = CloudResourceContextIntegration._get_cloud_resource_context()
-        if context != {}:
-            set_context(CONTEXT_TYPE, context)
 
 
 # Map with the currently supported cloud providers
