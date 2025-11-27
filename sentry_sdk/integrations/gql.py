@@ -28,7 +28,7 @@ class GQLIntegration(Integration):
     def setup_once():
         # type: () -> None
         gql_version = parse_version(gql.__version__)
-        if gql_version is None or gql_version < MIN_GQL_VERSION:
+        if gql_version < MIN_GQL_VERSION or gql_version is None:
             raise DidNotEnable(
                 "GQLIntegration is only supported for GQL versions %s and above."
                 % ".".join(str(num) for num in MIN_GQL_VERSION)
