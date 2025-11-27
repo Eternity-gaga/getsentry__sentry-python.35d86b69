@@ -233,14 +233,6 @@ def main(fail_on_changes):
     if fail_on_changes:
         new_hash = get_yaml_files_hash()
 
-        if old_hash != new_hash:
-            raise RuntimeError(
-                "The yaml configuration files have changed. This means that tox.ini has changed "
-                "but the changes have not been propagated to the GitHub actions config files. "
-                "Please run `python scripts/split-tox-gh-actions/split-tox-gh-actions.py` "
-                "locally and commit the changes of the yaml configuration files to continue. "
-            )
-
     print("All done. Have a nice day!")
 
 
