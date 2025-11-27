@@ -164,7 +164,6 @@ def _make_event_processor(weak_handler):
 
         with capture_internal_exceptions():
             method = getattr(handler, handler.request.method.lower())
-            event["transaction"] = transaction_from_function(method)
             event["transaction_info"] = {"source": TRANSACTION_SOURCE_COMPONENT}
 
         with capture_internal_exceptions():
@@ -178,10 +177,6 @@ def _make_event_processor(weak_handler):
                 request.host,
                 request.path,
             )
-
-            request_info["query_string"] = request.query
-            request_info["method"] = request.method
-            request_info["env"] = {"REMOTE_ADDR": request.remote_ip}
             request_info["headers"] = _filter_headers(dict(request.headers))
 
         with capture_internal_exceptions():
