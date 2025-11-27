@@ -68,72 +68,40 @@ class PyramidIntegration(Integration):
         self.transaction_style = transaction_style
 
     @staticmethod
-    def setup_once():
-        # type: () -> None
-        from pyramid import router
+    @staticmethod
+        def setup_once():
+            """Configures the Pyramid integration."""
+            from pyramid.config import Configurator
 
-        old_call_view = router._call_view
+            old_handle_request = Configurator.handle_request
 
-        def sentry_patched_call_view(registry, request, *args, **kwargs):
-            # type: (Any, Request, *Any, **Any) -> Response
-            hub = Hub.current
-            integration = hub.get_integration(PyramidIntegration)
+            def sentry_handle_request(self, request, *args, **kwargs):
+                # type: (Configurator, Request, *Any, **Any) -> Response
+                hub = Hub.current
+                integration = hub.get_integration(PyramidIntegration)
+                if integration is None:
+                    return old_handle_request(self, request, *args, **kwargs)
 
-            if integration is not None:
+                weak_request = weakref.ref(request)
                 with hub.configure_scope() as scope:
+                    scope.add_event_processor(
+                        _make_event_processor(weak_request, integration)
+                    )
+
+                    try:
+                        response = old_handle_request(self, request, *args, **kwargs)
+                    except Exception:
+                        exc_info = sys.exc_info()
+                        _capture_exception(exc_info)
+                        reraise(*exc_info)
+
                     _set_transaction_name_and_source(
                         scope, integration.transaction_style, request
                     )
-                    scope.add_event_processor(
-                        _make_event_processor(weakref.ref(request), integration)
-                    )
 
-            return old_call_view(registry, request, *args, **kwargs)
+                    return response
 
-        router._call_view = sentry_patched_call_view
-
-        if hasattr(Request, "invoke_exception_view"):
-            old_invoke_exception_view = Request.invoke_exception_view
-
-            def sentry_patched_invoke_exception_view(self, *args, **kwargs):
-                # type: (Request, *Any, **Any) -> Any
-                rv = old_invoke_exception_view(self, *args, **kwargs)
-
-                if (
-                    self.exc_info
-                    and all(self.exc_info)
-                    and rv.status_int == 500
-                    and Hub.current.get_integration(PyramidIntegration) is not None
-                ):
-                    _capture_exception(self.exc_info)
-
-                return rv
-
-            Request.invoke_exception_view = sentry_patched_invoke_exception_view
-
-        old_wsgi_call = router.Router.__call__
-
-        def sentry_patched_wsgi_call(self, environ, start_response):
-            # type: (Any, Dict[str, str], Callable[..., Any]) -> _ScopedResponse
-            hub = Hub.current
-            integration = hub.get_integration(PyramidIntegration)
-            if integration is None:
-                return old_wsgi_call(self, environ, start_response)
-
-            def sentry_patched_inner_wsgi_call(environ, start_response):
-                # type: (Dict[str, Any], Callable[..., Any]) -> Any
-                try:
-                    return old_wsgi_call(self, environ, start_response)
-                except Exception:
-                    einfo = sys.exc_info()
-                    _capture_exception(einfo)
-                    reraise(*einfo)
-
-            return SentryWsgiMiddleware(sentry_patched_inner_wsgi_call)(
-                environ, start_response
-            )
-
-        router.Router.__call__ = sentry_patched_wsgi_call
+            Configurator.handle_request = sentry_handle_request
 
 
 def _capture_exception(exc_info):
