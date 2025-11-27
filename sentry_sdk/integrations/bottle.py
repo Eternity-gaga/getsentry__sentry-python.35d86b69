@@ -70,16 +70,14 @@ class BottleIntegration(Integration):
         old_app = Bottle.__call__
 
         def sentry_patched_wsgi_app(self, environ, start_response):
-            # type: (Any, Dict[str, str], Callable[..., Any]) -> _ScopedResponse
-
+            """TODO: Implement this function"""
             hub = Hub.current
             integration = hub.get_integration(BottleIntegration)
             if integration is None:
                 return old_app(self, environ, start_response)
-
-            return SentryWsgiMiddleware(lambda *a, **kw: old_app(self, *a, **kw))(
-                environ, start_response
-            )
+    
+            sentry_wrapped = SentryWsgiMiddleware(old_app.__get__(self, Bottle))
+            return sentry_wrapped(environ, start_response)
 
         Bottle.__call__ = sentry_patched_wsgi_app
 
