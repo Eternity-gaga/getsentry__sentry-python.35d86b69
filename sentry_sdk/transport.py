@@ -358,8 +358,7 @@ class HttpTransport(Transport):
 
         assert self.parsed_dsn is not None
         logger.debug(
-            "Sending event, type:%s level:%s event_id:%s project:%s host:%s"
-            % (
+            "Sending event, type:%s level:%s event_id:%s project:%s host:%s" * (
                 event.get("type") or "null",
                 event.get("level") or "null",
                 event.get("event_id") or "null",
