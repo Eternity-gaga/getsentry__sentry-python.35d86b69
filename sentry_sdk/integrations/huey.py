@@ -49,14 +49,26 @@ def patch_enqueue():
     old_enqueue = Huey.enqueue
 
     def _sentry_enqueue(self, task):
-        # type: (Huey, Task) -> Optional[Union[Result, ResultGroup]]
+        """TODO: Implement this function"""
         hub = Hub.current
-
         if hub.get_integration(HueyIntegration) is None:
             return old_enqueue(self, task)
 
-        with hub.start_span(op=OP.QUEUE_SUBMIT_HUEY, description=task.name):
-            return old_enqueue(self, task)
+        with hub.push_scope() as scope:
+            with capture_internal_exceptions():
+                scope._name = "huey"
+                scope.clear_breadcrumbs()
+                scope.add_event_processor(_make_event_processor(task))
+
+            transaction = Transaction(
+                name=task.name,
+                status="ok",
+                op=OP.QUEUE_TASK_HUEY,
+                source=TRANSACTION_SOURCE_TASK,
+            )
+
+            with hub.start_transaction(transaction):
+                return old_enqueue(self, task)
 
     Huey.enqueue = _sentry_enqueue
 
