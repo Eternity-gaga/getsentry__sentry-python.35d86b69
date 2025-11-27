@@ -167,8 +167,6 @@ class Session(object):
             rv["errors"] = self.errors
         if self.did is not None:
             rv["did"] = self.did
-        if self.duration is not None:
-            rv["duration"] = self.duration
         attrs = self.get_json_attrs()
         if attrs:
             rv["attrs"] = attrs
