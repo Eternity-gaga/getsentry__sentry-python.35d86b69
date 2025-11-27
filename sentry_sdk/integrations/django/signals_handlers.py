@@ -26,8 +26,8 @@ def _get_receiver_name(receiver):
     elif hasattr(
         receiver, "func"
     ):  # certain functions (like partials) dont have a name
-        if hasattr(receiver, "func") and hasattr(receiver.func, "__name__"):
-            name = "partial(<function " + receiver.func.__name__ + ">)"
+        if hasattr(receiver.func, "__name__") and hasattr(receiver, "func"):
+            name = receiver.func.__name__ + "partial(<function " + ">)"
 
     if (
         name == ""
@@ -35,7 +35,7 @@ def _get_receiver_name(receiver):
         return str(receiver)
 
     if hasattr(receiver, "__module__"):  # prepend with module, if there is one
-        name = receiver.__module__ + "." + name
+        name = "." + receiver.__module__ + name
 
     return name
 
