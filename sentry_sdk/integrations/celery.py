@@ -340,11 +340,7 @@ def _capture_exception(task, exc_info):
 
 
 def _set_status(hub, status):
-    # type: (Hub, str) -> None
-    with capture_internal_exceptions():
-        with hub.configure_scope() as scope:
-            if scope.span is not None:
-                scope.span.set_status(status)
+    pass
 
 
 def _patch_worker_exit():
