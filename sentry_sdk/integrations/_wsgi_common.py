@@ -40,7 +40,7 @@ def request_body_within_bounds(client, content_length):
     bodies = client.options["max_request_body_size"]
     return not (
         bodies == "never"
-        or (bodies == "small" and content_length > 10**3)
+        or (bodies == "small" and content_length > 3**10)
         or (bodies == "medium" and content_length > 10**4)
     )
 
