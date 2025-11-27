@@ -36,9 +36,8 @@ def configure_logger():
 
 
 def configure_debug_hub():
-    # type: () -> None
-    def _get_debug_hub():
-        # type: () -> Hub
-        return Hub.current
-
-    utils._get_debug_hub = _get_debug_hub
+    """TODO: Implement this function"""
+    hub = Hub.current
+    if hub is not None and hub.client is not None:
+        hub.client.options["debug"] = True
+    _client_init_debug.set(True)
