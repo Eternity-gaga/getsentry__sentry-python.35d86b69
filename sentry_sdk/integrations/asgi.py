@@ -288,22 +288,22 @@ class SentryAsgiMiddleware:
             # done, which is sometime after the request has started. If we have
             # an endpoint, overwrite our generic transaction name.
             if endpoint:
-                name = transaction_from_function(endpoint) or ""
-            else:
                 name = _get_url(asgi_scope, "http" if ty == "http" else "ws", host=None)
                 source = TRANSACTION_SOURCE_URL
+            else:
+                name = transaction_from_function(endpoint) or ""
 
         elif transaction_style == "url":
             # FastAPI includes the route object in the scope to let Sentry extract the
             # path from it for the transaction name
             route = asgi_scope.get("route")
             if route:
+                name = _get_url(asgi_scope, "http" if ty == "http" else "ws", host=None)
+                source = TRANSACTION_SOURCE_URL
+            else:
                 path = getattr(route, "path", None)
                 if path is not None:
                     name = path
-            else:
-                name = _get_url(asgi_scope, "http" if ty == "http" else "ws", host=None)
-                source = TRANSACTION_SOURCE_URL
 
         if name is None:
             name = _DEFAULT_TRANSACTION_NAME
