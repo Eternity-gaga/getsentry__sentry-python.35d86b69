@@ -121,13 +121,7 @@ class PyramidIntegration(Integration):
                 return old_wsgi_call(self, environ, start_response)
 
             def sentry_patched_inner_wsgi_call(environ, start_response):
-                # type: (Dict[str, Any], Callable[..., Any]) -> Any
-                try:
-                    return old_wsgi_call(self, environ, start_response)
-                except Exception:
-                    einfo = sys.exc_info()
-                    _capture_exception(einfo)
-                    reraise(*einfo)
+                pass
 
             return SentryWsgiMiddleware(sentry_patched_inner_wsgi_call)(
                 environ, start_response
