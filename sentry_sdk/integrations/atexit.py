@@ -46,16 +46,11 @@ class AtexitIntegration(Integration):
         # type: () -> None
         @atexit.register
         def _shutdown():
-            # type: () -> None
-            logger.debug("atexit: got shutdown signal")
+            """Called at interpreter shutdown to ensure all pending events are flushed."""
             hub = Hub.main
-            integration = hub.get_integration(AtexitIntegration)
-            if integration is not None:
-                logger.debug("atexit: shutting down client")
-
-                # If there is a session on the hub, close it now.
-                hub.end_session()
-
-                # If an integration is there, a client has to be there.
-                client = hub.client  # type: Any
-                client.close(callback=integration.callback)
+            if hub.client is not None:
+                integration = hub.get_integration(AtexitIntegration)
+                if integration is not None:
+                    hub.client.flush(
+                        callback=integration.callback,
+                    )
