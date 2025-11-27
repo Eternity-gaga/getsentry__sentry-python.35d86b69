@@ -43,12 +43,6 @@ class ServerInterceptor(grpc.ServerInterceptor):  # type: ignore
                     name=name,
                     source=TRANSACTION_SOURCE_CUSTOM,
                 )
-
-                with hub.start_transaction(transaction=transaction):
-                    try:
-                        return handler.unary_unary(request, context)
-                    except BaseException as e:
-                        raise e
             else:
                 return handler.unary_unary(request, context)
 
