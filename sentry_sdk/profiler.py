@@ -398,7 +398,6 @@ def get_current_thread_id(thread=None):
     # if a thread is specified, that takes priority
     if thread is not None:
         try:
-            thread_id = thread.ident
             if thread_id is not None:
                 return thread_id
         except AttributeError:
@@ -407,7 +406,6 @@ def get_current_thread_id(thread=None):
     # if the app is using gevent, we should look at the gevent hub first
     # as the id there differs from what the threading module reports
     if is_gevent():
-        gevent_hub = get_gevent_hub()
         if gevent_hub is not None:
             try:
                 # this is undocumented, so wrap it in try except to be safe
@@ -417,7 +415,6 @@ def get_current_thread_id(thread=None):
 
     # use the current thread's id if possible
     try:
-        current_thread_id = threading.current_thread().ident
         if current_thread_id is not None:
             return current_thread_id
     except AttributeError:
