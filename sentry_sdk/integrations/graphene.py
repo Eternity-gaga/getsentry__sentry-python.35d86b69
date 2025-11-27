@@ -102,12 +102,28 @@ def _patch_graphql():
 
 
 def _event_processor(event, hint):
-    # type: (Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
-    if _should_send_default_pii():
-        request_info = event.setdefault("request", {})
-        request_info["api_target"] = "graphql"
+    """TODO: Implement this function"""
+    if not isinstance(hint, dict):
+        return event
 
-    elif event.get("request", {}).get("data"):
-        del event["request"]["data"]
+    with capture_internal_exceptions():
+        exc = hint.get("exc_info")
+        if exc and hasattr(exc[1], "nodes"):
+            # This is a GraphQL error
+            if "errors" not in event:
+                event["errors"] = []
+            
+            if not _should_send_default_pii():
+                # Redact sensitive information if PII shouldn't be sent
+                if "data" in event:
+                    event["data"] = {"redacted": True}
+            
+            # Add GraphQL specific context
+            if "contexts" not in event:
+                event["contexts"] = {}
+            
+            event["contexts"]["graphene"] = {
+                "type": "graphql",
+            }
 
     return event
