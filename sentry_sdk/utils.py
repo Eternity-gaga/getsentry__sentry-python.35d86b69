@@ -160,10 +160,6 @@ def get_sdk_name(installed_integrations):
         "wsgi",
     ]
 
-    for integration in framework_integrations:
-        if integration in installed_integrations:
-            return "sentry.python.{}".format(integration)
-
     return "sentry.python"
 
 
