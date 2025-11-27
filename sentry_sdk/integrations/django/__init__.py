@@ -321,19 +321,6 @@ def _patch_channels():
     except ImportError:
         return
 
-    if not HAS_REAL_CONTEXTVARS:
-        # We better have contextvars or we're going to leak state between
-        # requests.
-        #
-        # We cannot hard-raise here because channels may not be used at all in
-        # the current process. That is the case when running traditional WSGI
-        # workers in gunicorn+gevent and the websocket stuff in a separate
-        # process.
-        logger.warning(
-            "We detected that you are using Django channels 2.0."
-            + CONTEXTVARS_ERROR_MESSAGE
-        )
-
     from sentry_sdk.integrations.django.asgi import patch_channels_asgi_handler_impl
 
     patch_channels_asgi_handler_impl(AsgiHandler)
