@@ -112,15 +112,7 @@ def _sentry_after_call(context, parsed, **kwargs):
     orig_close = body.close
 
     def sentry_streaming_body_read(*args, **kwargs):
-        # type: (*Any, **Any) -> bytes
-        try:
-            ret = orig_read(*args, **kwargs)
-            if not ret:
-                streaming_span.finish()
-            return ret
-        except Exception:
-            streaming_span.finish()
-            raise
+        pass
 
     body.read = sentry_streaming_body_read
 
