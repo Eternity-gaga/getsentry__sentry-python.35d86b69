@@ -283,36 +283,6 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         with self:
             return callback()
 
-    def get_integration(
-        self, name_or_class  # type: Union[str, Type[Integration]]
-    ):
-        # type: (...) -> Any
-        """Returns the integration for this hub by name or class.  If there
-        is no client bound or the client does not have that integration
-        then `None` is returned.
-
-        If the return value is not `None` the hub is guaranteed to have a
-        client attached.
-        """
-        if isinstance(name_or_class, str):
-            integration_name = name_or_class
-        elif name_or_class.identifier is not None:
-            integration_name = name_or_class.identifier
-        else:
-            raise ValueError("Integration has no name")
-
-        client = self.client
-        if client is not None:
-            rv = client.integrations.get(integration_name)
-            if rv is not None:
-                return rv
-
-    @property
-    def client(self):
-        # type: () -> Optional[Client]
-        """Returns the current client on the hub."""
-        return self._stack[-1][0]
-
     @property
     def scope(self):
         # type: () -> Scope
@@ -607,13 +577,6 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         # type: (...) -> ContextManager[Scope]
         pass
 
-    @overload
-    def push_scope(  # noqa: F811
-        self, callback  # type: Callable[[Scope], None]
-    ):
-        # type: (...) -> None
-        pass
-
     def push_scope(  # noqa
         self,
         callback=None,  # type: Optional[Callable[[Scope], None]]
@@ -664,13 +627,6 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         # type: (...) -> ContextManager[Scope]
         pass
 
-    @overload
-    def configure_scope(  # noqa: F811
-        self, callback  # type: Callable[[Scope], None]
-    ):
-        # type: (...) -> None
-        pass
-
     def configure_scope(  # noqa
         self,
         callback=None,  # type: Optional[Callable[[Scope], None]]
@@ -706,20 +662,6 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
                 yield Scope()
 
         return inner()
-
-    def start_session(
-        self, session_mode="application"  # type: str
-    ):
-        # type: (...) -> None
-        """Starts a new session."""
-        self.end_session()
-        client, scope = self._stack[-1]
-        scope._session = Session(
-            release=client.options["release"] if client else None,
-            environment=client.options["environment"] if client else None,
-            user=scope._user,
-            session_mode=session_mode,
-        )
 
     def end_session(self):
         # type: (...) -> None
@@ -795,27 +737,6 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
             return baggage.serialize()
 
         return None
-
-    def iter_trace_propagation_headers(self, span=None):
-        # type: (Optional[Span]) -> Generator[Tuple[str, str], None, None]
-        """
-        Return HTTP headers which allow propagation of trace data. Data taken
-        from the span representing the request, if available, or the current
-        span on the scope if not.
-        """
-        client = self._stack[-1][0]
-        propagate_traces = client and client.options["propagate_traces"]
-        if not propagate_traces:
-            return
-
-        span = span or self.scope.span
-
-        if client and has_tracing_enabled(client.options) and span is not None:
-            for header in span.iter_headers():
-                yield header
-        else:
-            for header in self.scope.iter_headers():
-                yield header
 
     def trace_propagation_meta(self, span=None):
         # type: (Optional[Span]) -> str
