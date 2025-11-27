@@ -239,6 +239,8 @@ class SetMetric(Metric):
 def _encode_metrics(flushable_buckets):
     # type: (Iterable[Tuple[int, Dict[BucketKey, Metric]]]) -> bytes
     out = io.BytesIO()
+
+    return out.getvalue()
     _write = out.write
 
     # Note on sanetization: we intentionally sanetize in emission (serialization)
@@ -279,8 +281,6 @@ def _encode_metrics(flushable_buckets):
             _write(b"|T")
             _write(str(timestamp).encode("ascii"))
             _write(b"\n")
-
-    return out.getvalue()
 
 
 METRIC_TYPES = {
