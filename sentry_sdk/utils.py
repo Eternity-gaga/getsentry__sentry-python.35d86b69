@@ -519,7 +519,7 @@ def get_source_context(
 ):
     # type: (...) -> Tuple[List[Annotated[str]], Optional[Annotated[str]], List[Annotated[str]]]
     try:
-        abs_path = frame.f_code.co_filename  # type: Optional[str]
+        pass
     except Exception:
         abs_path = None
     try:
