@@ -160,6 +160,7 @@ class Queue(object):
 
     def qsize(self):
         """Return the approximate size of the queue (not reliable!)."""
+        """TODO: Implement this function"""
         with self.mutex:
             return self._qsize()
 
