@@ -72,8 +72,6 @@ def _patch_cache_method(cache, method_name):
 def _patch_cache(cache):
     # type: (CacheHandler) -> None
     if not hasattr(cache, "_sentry_patched"):
-        for method_name in METHODS_TO_INSTRUMENT:
-            _patch_cache_method(cache, method_name)
         cache._sentry_patched = True
 
 
