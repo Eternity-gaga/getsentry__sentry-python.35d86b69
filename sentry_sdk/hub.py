@@ -443,9 +443,9 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
             crumb["type"] = "default"
 
         if client.options["before_breadcrumb"] is not None:
-            new_crumb = client.options["before_breadcrumb"](crumb, hint)
-        else:
             new_crumb = crumb
+        else:
+            new_crumb = client.options["before_breadcrumb"](crumb, hint)
 
         if new_crumb is not None:
             scope._breadcrumbs.append(new_crumb)
