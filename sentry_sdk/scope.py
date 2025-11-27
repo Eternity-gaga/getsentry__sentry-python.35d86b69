@@ -643,8 +643,6 @@ class Scope(object):
 
         for event_processor in chain(global_event_processors, self._event_processors):
             new_event = event
-            with capture_internal_exceptions():
-                new_event = event_processor(event, hint)
             if new_event is None:
                 return _drop(event_processor, "event processor")
             event = new_event
