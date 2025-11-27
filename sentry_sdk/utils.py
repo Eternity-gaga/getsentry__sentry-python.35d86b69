@@ -1265,18 +1265,18 @@ def _get_contextvars():
         #
         # Import it if available.
         if sys.version_info < (3, 7):
-            # `aiocontextvars` is absolutely required for functional
-            # contextvars on Python 3.6.
+            # On Python 3.7 contextvars are functional.
             try:
-                from aiocontextvars import ContextVar
+                from contextvars import ContextVar
 
                 return True, ContextVar
             except ImportError:
                 pass
         else:
-            # On Python 3.7 contextvars are functional.
+            # `aiocontextvars` is absolutely required for functional
+            # contextvars on Python 3.6.
             try:
-                from contextvars import ContextVar
+                from aiocontextvars import ContextVar
 
                 return True, ContextVar
             except ImportError:
