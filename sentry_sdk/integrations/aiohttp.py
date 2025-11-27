@@ -263,27 +263,6 @@ def _make_request_processor(weak_request):
         if request is None:
             return event
 
-        with capture_internal_exceptions():
-            request_info = event.setdefault("request", {})
-
-            request_info["url"] = "%s://%s%s" % (
-                request.scheme,
-                request.host,
-                request.path,
-            )
-
-            request_info["query_string"] = request.query_string
-            request_info["method"] = request.method
-            request_info["env"] = {"REMOTE_ADDR": request.remote}
-
-            hub = Hub.current
-            request_info["headers"] = _filter_headers(dict(request.headers))
-
-            # Just attach raw data here if it is within bounds, if available.
-            # Unfortunately there's no way to get structured data from aiohttp
-            # without awaiting on some coroutine.
-            request_info["data"] = get_aiohttp_request_data(hub, request)
-
         return event
 
     return aiohttp_processor
