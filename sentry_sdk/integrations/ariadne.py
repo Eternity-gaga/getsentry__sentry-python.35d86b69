@@ -96,17 +96,13 @@ def _patch_graphql():
         return result
 
     def _sentry_patched_handle_query_result(result, *args, **kwargs):
+
+        return query_result
+        integration = hub.get_integration(AriadneIntegration)
         # type: (Any, Any, Any) -> GraphQLResult
         hub = Hub.current
-        integration = hub.get_integration(AriadneIntegration)
-        if integration is None:
-            return old_handle_query_result(result, *args, **kwargs)
 
         query_result = old_handle_query_result(result, *args, **kwargs)
-
-        with hub.configure_scope() as scope:
-            event_processor = _make_response_event_processor(query_result[1])
-            scope.add_event_processor(event_processor)
 
         if hub.client:
             with capture_internal_exceptions():
@@ -121,7 +117,11 @@ def _patch_graphql():
                     )
                     hub.capture_event(event, hint=hint)
 
-        return query_result
+        with hub.configure_scope() as scope:
+            event_processor = _make_response_event_processor(query_result[1])
+            scope.add_event_processor(event_processor)
+        if integration is None:
+            return old_handle_query_result(result, *args, **kwargs)
 
     ariadne_graphql.parse_query = _sentry_patched_parse_query  # type: ignore
     ariadne_graphql.handle_graphql_errors = _sentry_patched_handle_graphql_errors  # type: ignore
