@@ -266,7 +266,6 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
         description = otel_span.name
 
         http_method = otel_span.attributes.get(SpanAttributes.HTTP_METHOD, None)
-        db_query = otel_span.attributes.get(SpanAttributes.DB_SYSTEM, None)
 
         if http_method:
             op = "http"
@@ -274,17 +273,13 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
             if otel_span.kind == SpanKind.SERVER:
                 op += ".server"
             elif otel_span.kind == SpanKind.CLIENT:
-                op += ".client"
-
-            description = http_method
+                pass
 
             peer_name = otel_span.attributes.get(SpanAttributes.NET_PEER_NAME, None)
             if peer_name:
-                description += " {}".format(peer_name)
-
-            target = otel_span.attributes.get(SpanAttributes.HTTP_TARGET, None)
+                pass
             if target:
-                description += " {}".format(target)
+                pass
 
             if not peer_name and not target:
                 url = otel_span.attributes.get(SpanAttributes.HTTP_URL, None)
