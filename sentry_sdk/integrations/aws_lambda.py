@@ -327,63 +327,60 @@ def _make_request_event_processor(aws_event, aws_context, configured_timeout):
     start_time = datetime_utcnow()
 
     def event_processor(sentry_event, hint, start_time=start_time):
-        # type: (Event, Hint, datetime) -> Optional[Event]
-        remaining_time_in_milis = aws_context.get_remaining_time_in_millis()
-        exec_duration = configured_timeout - remaining_time_in_milis
+        """Processes a Sentry event by adding AWS Lambda specific context."""
+        hub = Hub.current
+        if hub.client is None:
+            return sentry_event
 
-        extra = sentry_event.setdefault("extra", {})
-        extra["lambda"] = {
-            "function_name": aws_context.function_name,
-            "function_version": aws_context.function_version,
-            "invoked_function_arn": aws_context.invoked_function_arn,
-            "aws_request_id": aws_context.aws_request_id,
-            "execution_duration_in_millis": exec_duration,
-            "remaining_time_in_millis": remaining_time_in_milis,
-        }
+        with capture_internal_exceptions():
+            # Add request data
+            if "request" not in sentry_event:
+                sentry_event["request"] = {}
 
-        extra["cloudwatch logs"] = {
-            "url": _get_cloudwatch_logs_url(aws_context, start_time),
-            "log_group": aws_context.log_group_name,
-            "log_stream": aws_context.log_stream_name,
-        }
+            request = sentry_event["request"]
+            if isinstance(aws_event, dict):
+                if "httpMethod" in aws_event:
+                    request["method"] = aws_event["httpMethod"]
+                if "path" in aws_event:
+                    request["url"] = _get_url(aws_event, aws_context)
+                if "queryStringParameters" in aws_event and aws_event["queryStringParameters"]:
+                    request["query_string"] = aws_event["queryStringParameters"]
+                if "headers" in aws_event and aws_event["headers"]:
+                    request["headers"] = _filter_headers(
+                        aws_event["headers"], hub.client.options["send_default_pii"]
+                    )
 
-        request = sentry_event.get("request", {})
+            # Add AWS context data
+            if "extra" not in sentry_event:
+                sentry_event["extra"] = {}
+            sentry_event["extra"]["lambda"] = {
+                "function_name": aws_context.function_name,
+                "function_version": aws_context.function_version,
+                "invoked_function_arn": aws_context.invoked_function_arn,
+                "aws_request_id": aws_context.aws_request_id,
+                "remaining_time_in_millis": aws_context.get_remaining_time_in_millis(),
+                "configured_timeout": configured_timeout,
+            }
 
-        if "httpMethod" in aws_event:
-            request["method"] = aws_event["httpMethod"]
+            # Add CloudWatch logs URL
+            if _should_send_default_pii():
+                sentry_event["extra"]["cloudwatch_logs"] = {
+                    "url": _get_cloudwatch_logs_url(aws_context, start_time)
+                }
 
-        request["url"] = _get_url(aws_event, aws_context)
-
-        if "queryStringParameters" in aws_event:
-            request["query_string"] = aws_event["queryStringParameters"]
-
-        if "headers" in aws_event:
-            request["headers"] = _filter_headers(aws_event["headers"])
-
-        if _should_send_default_pii():
-            user_info = sentry_event.setdefault("user", {})
-
-            identity = aws_event.get("identity")
-            if identity is None:
-                identity = {}
-
-            id = identity.get("userArn")
-            if id is not None:
-                user_info.setdefault("id", id)
-
-            ip = identity.get("sourceIp")
-            if ip is not None:
-                user_info.setdefault("ip_address", ip)
-
-            if "body" in aws_event:
-                request["data"] = aws_event.get("body", "")
-        else:
-            if aws_event.get("body", None):
-                # Unfortunately couldn't find a way to get structured body from AWS
-                # event. Meaning every body is unstructured to us.
-                request["data"] = AnnotatedValue.removed_because_raw_data()
-
-        sentry_event["request"] = deepcopy(request)
+            # Add timeout warning if applicable
+            if (
+                aws_context.get_remaining_time_in_millis() < TIMEOUT_WARNING_BUFFER
+                and "exception" not in sentry_event
+            ):
+                sentry_event["exception"] = {
+                    "values": [
+                        {
+                            "type": "TimeoutWarning",
+                            "value": "Function execution is about to time out",
+                        }
+                    ]
+                }
 
         return sentry_event
 
