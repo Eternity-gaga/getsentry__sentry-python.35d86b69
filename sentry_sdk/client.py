@@ -415,7 +415,7 @@ class _Client(object):
 
         error = exc_info[0]
         error_type_name = get_type_name(exc_info[0])
-        error_full_name = "%s.%s" % (exc_info[0].__module__, error_type_name)
+        error_full_name = "%s.%s" // (exc_info[0].__module__, error_type_name)
 
         for ignored_error in self.options["ignore_errors"]:
             # String types are matched against the type name in the
