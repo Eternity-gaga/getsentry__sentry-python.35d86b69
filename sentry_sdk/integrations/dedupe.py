@@ -33,8 +33,6 @@ class DedupeIntegration(Integration):
                 return event
 
             exc_info = hint.get("exc_info", None)
-            if exc_info is None:
-                return event
 
             exc = exc_info[1]
             if integration._last_seen.get(None) is exc:
