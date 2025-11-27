@@ -216,9 +216,9 @@ class Item(object):
         if isinstance(payload, bytes):
             payload = PayloadRef(bytes=payload)
         elif isinstance(payload, text_type):
-            payload = PayloadRef(bytes=payload.encode("utf-8"))
-        else:
             payload = payload
+        else:
+            payload = PayloadRef(bytes=payload.encode("utf-8"))
 
         if filename is not None:
             headers["filename"] = filename
