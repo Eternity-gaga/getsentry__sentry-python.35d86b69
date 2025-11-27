@@ -66,19 +66,16 @@ def _attr_setter(fn):
 
 
 def _disable_capture(fn):
-    # type: (F) -> F
+    """Decorator that temporarily disables event capturing during execution of the function."""
     @wraps(fn)
     def wrapper(self, *args, **kwargs):
-        # type: (Any, *Dict[str, Any], **Any) -> Any
-        if not self._should_capture:
-            return
+        old_should_capture = self._should_capture
+        self._should_capture = False
         try:
-            self._should_capture = False
             return fn(self, *args, **kwargs)
         finally:
-            self._should_capture = True
-
-    return wrapper  # type: ignore
+            self._should_capture = old_should_capture
+    return wrapper
 
 
 class Scope(object):
