@@ -200,12 +200,6 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
         """
         ctx = {}
 
-        if otel_span.attributes:
-            ctx["attributes"] = dict(otel_span.attributes)
-
-        if otel_span.resource.attributes:
-            ctx["resource"] = dict(otel_span.resource.attributes)
-
         return ctx
 
     def _get_trace_data(self, otel_span, parent_context):
