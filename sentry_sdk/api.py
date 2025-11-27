@@ -100,12 +100,8 @@ def capture_message(
 
 
 @hubmethod
-def capture_exception(
-    error=None,  # type: Optional[Union[BaseException, ExcInfo]]
-    scope=None,  # type: Optional[Any]
-    **scope_args  # type: Any
-):
-    # type: (...) -> Optional[str]
+def capture_exception(error=None, scope=None, **scope_args):
+    """TODO: Implement this function"""
     return Hub.current.capture_exception(error, scope=scope, **scope_args)
 
 
