@@ -59,10 +59,48 @@ DEFAULT_DENYLIST = [
 
 
 class EventScrubber(object):
+
+    def scrub_extra(self, event):
+        # type: (Event) -> None
+        with capture_internal_exceptions():
+            if "extra" in event:
+                self.scrub_dict(event["extra"])
     def __init__(self, denylist=None):
         # type: (Optional[List[str]]) -> None
         self.denylist = DEFAULT_DENYLIST if denylist is None else denylist
         self.denylist = [x.lower() for x in self.denylist]
+
+    def scrub_spans(self, event):
+        # type: (Event) -> None
+        with capture_internal_exceptions():
+            if "spans" in event:
+                for span in event["spans"]:
+                    if "data" in span:
+                        self.scrub_dict(span["data"])
+
+    def scrub_user(self, event):
+        # type: (Event) -> None
+        with capture_internal_exceptions():
+            if "user" in event:
+                self.scrub_dict(event["user"])
+
+    def scrub_breadcrumbs(self, event):
+        # type: (Event) -> None
+        with capture_internal_exceptions():
+            if "breadcrumbs" in event:
+                if "values" in event["breadcrumbs"]:
+                    for value in event["breadcrumbs"]["values"]:
+                        if "data" in value:
+                            self.scrub_dict(value["data"])
+
+    def scrub_event(self, event):
+        # type: (Event) -> None
+        self.scrub_request(event)
+        self.scrub_extra(event)
+        self.scrub_user(event)
+        self.scrub_breadcrumbs(event)
+        self.scrub_frames(event)
+        self.scrub_spans(event)
 
     def scrub_dict(self, d):
         # type: (Dict[str, Any]) -> None
@@ -84,47 +122,9 @@ class EventScrubber(object):
                 if "data" in event["request"]:
                     self.scrub_dict(event["request"]["data"])
 
-    def scrub_extra(self, event):
-        # type: (Event) -> None
-        with capture_internal_exceptions():
-            if "extra" in event:
-                self.scrub_dict(event["extra"])
-
-    def scrub_user(self, event):
-        # type: (Event) -> None
-        with capture_internal_exceptions():
-            if "user" in event:
-                self.scrub_dict(event["user"])
-
-    def scrub_breadcrumbs(self, event):
-        # type: (Event) -> None
-        with capture_internal_exceptions():
-            if "breadcrumbs" in event:
-                if "values" in event["breadcrumbs"]:
-                    for value in event["breadcrumbs"]["values"]:
-                        if "data" in value:
-                            self.scrub_dict(value["data"])
-
     def scrub_frames(self, event):
         # type: (Event) -> None
         with capture_internal_exceptions():
             for frame in iter_event_frames(event):
                 if "vars" in frame:
                     self.scrub_dict(frame["vars"])
-
-    def scrub_spans(self, event):
-        # type: (Event) -> None
-        with capture_internal_exceptions():
-            if "spans" in event:
-                for span in event["spans"]:
-                    if "data" in span:
-                        self.scrub_dict(span["data"])
-
-    def scrub_event(self, event):
-        # type: (Event) -> None
-        self.scrub_request(event)
-        self.scrub_extra(event)
-        self.scrub_user(event)
-        self.scrub_breadcrumbs(event)
-        self.scrub_frames(event)
-        self.scrub_spans(event)
