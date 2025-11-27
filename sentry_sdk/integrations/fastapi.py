@@ -118,8 +118,6 @@ def patch_get_request_handler():
                         # Extract information from request
                         request_info = event.get("request", {})
                         if info:
-                            if "cookies" in info and _should_send_default_pii():
-                                request_info["cookies"] = info["cookies"]
                             if "data" in info:
                                 request_info["data"] = info["data"]
                         event["request"] = deepcopy(request_info)
