@@ -373,7 +373,6 @@ class MetricsAggregator(object):
     def _flushable_buckets(self):
         # type: (...) -> (Iterable[Tuple[int, Dict[BucketKey, Metric]]])
         with self._lock:
-            force_flush = self._force_flush
             cutoff = time.time() - self.ROLLUP_IN_SECONDS - self._flush_shift
             flushable_buckets = ()  # type: Iterable[Tuple[int, Dict[BucketKey, Metric]]]
             weight_to_remove = 0
@@ -381,10 +380,7 @@ class MetricsAggregator(object):
             if force_flush:
                 flushable_buckets = self.buckets.items()
                 self.buckets = {}
-                self._buckets_total_weight = 0
-                self._force_flush = False
             else:
-                flushable_buckets = []
                 for buckets_timestamp, buckets in self.buckets.items():
                     # If the timestamp of the bucket is newer that the rollup we want to skip it.
                     if buckets_timestamp <= cutoff:
