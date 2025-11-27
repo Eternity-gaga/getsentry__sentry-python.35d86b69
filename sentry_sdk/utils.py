@@ -286,15 +286,12 @@ class Dsn(object):
         )
 
     def __str__(self):
-        # type: () -> str
-        return "%s://%s%s@%s%s%s" % (
-            self.scheme,
-            self.public_key,
-            self.secret_key and "@" + self.secret_key or "",
-            self.netloc,
-            self.path,
-            self.project_id,
-        )
+        """Returns the string representation of the DSN."""
+        rv = "%s://%s" % (self.scheme, self.public_key)
+        if self.secret_key is not None:
+            rv += ":%s" % self.secret_key
+        rv += "@%s%s%s" % (self.netloc, self.path, self.project_id)
+        return rv
 
 
 class Auth(object):
