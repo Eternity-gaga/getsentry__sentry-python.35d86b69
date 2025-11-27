@@ -765,8 +765,8 @@ class Scheduler(object):
         self.active_profiles = set()  # type: Set[Profile]
 
     def __enter__(self):
-        # type: () -> Scheduler
-        self.setup()
+        """Start the scheduler when entering the context manager."""
+        self.ensure_running()
         return self
 
     def __exit__(self, ty, value, tb):
