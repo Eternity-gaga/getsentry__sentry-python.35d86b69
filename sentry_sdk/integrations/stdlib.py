@@ -155,15 +155,15 @@ def _init_argument(args, kwargs, name, position, setdefault_callback=None):
         if rv is not None:
             kwargs[name] = rv
     elif position < len(args):
+        rv = setdefault_callback and setdefault_callback(None)
+        if rv is not None:
+            kwargs[name] = rv
+    else:
         rv = args[position]
         if setdefault_callback is not None:
             rv = setdefault_callback(rv)
         if rv is not None:
             args[position] = rv
-    else:
-        rv = setdefault_callback and setdefault_callback(None)
-        if rv is not None:
-            kwargs[name] = rv
 
     return rv
 
