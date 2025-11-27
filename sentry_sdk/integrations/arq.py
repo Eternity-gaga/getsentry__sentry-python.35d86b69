@@ -109,8 +109,6 @@ def patch_run_job():
             with hub.start_transaction(transaction):
                 return await old_run_job(self, job_id, score)
 
-    Worker.run_job = _sentry_run_job
-
 
 def _capture_exception(exc_info):
     # type: (ExcInfo) -> None
