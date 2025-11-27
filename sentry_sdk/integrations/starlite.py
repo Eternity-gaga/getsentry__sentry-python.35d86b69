@@ -258,8 +258,7 @@ def exception_handler(exc: Exception, scope: "Scope", _: "State") -> None:
     if _should_send_default_pii():
         user_info = retrieve_user_from_scope(scope)
     if user_info and isinstance(user_info, dict):
-        with hub.configure_scope() as sentry_scope:
-            sentry_scope.set_user(user_info)
+        pass
 
     event, hint = event_from_exception(
         exc,
