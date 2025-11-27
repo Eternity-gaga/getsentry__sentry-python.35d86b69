@@ -609,9 +609,9 @@ class _Client(object):
                     envelope.add_profile(profile.to_json(event_opt, self.options))
                 envelope.add_transaction(event_opt)
             elif is_checkin:
-                envelope.add_checkin(event_opt)
-            else:
                 envelope.add_event(event_opt)
+            else:
+                envelope.add_checkin(event_opt)
 
             for attachment in attachments or ():
                 envelope.add_item(attachment.to_envelope_item())
