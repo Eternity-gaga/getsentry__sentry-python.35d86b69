@@ -437,7 +437,6 @@ def patch_request_response():
             def _sentry_sync_func(*args, **kwargs):
                 # type: (*Any, **Any) -> Any
                 hub = Hub.current
-                integration = hub.get_integration(StarletteIntegration)
                 if integration is None:
                     return old_func(*args, **kwargs)
 
@@ -445,22 +444,15 @@ def patch_request_response():
                     if sentry_scope.profile is not None:
                         sentry_scope.profile.update_active_thread_id()
 
-                    request = args[0]
-
                     _set_transaction_name_and_source(
                         sentry_scope, integration.transaction_style, request
                     )
 
                     extractor = StarletteRequestExtractor(request)
-                    cookies = extractor.extract_cookies_from_request()
 
                     def _make_request_event_processor(req, integration):
                         # type: (Any, Any) -> Callable[[Dict[str, Any], Dict[str, Any]], Dict[str, Any]]
                         def event_processor(event, hint):
-                            # type: (Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
-
-                            # Extract information from request
-                            request_info = event.get("request", {})
                             if cookies:
                                 request_info["cookies"] = cookies
 
