@@ -49,14 +49,7 @@ def patch_views():
         integration = hub.get_integration(DjangoIntegration)
 
         if integration is not None and integration.middleware_spans:
-            if (
-                iscoroutinefunction is not None
-                and wrap_async_view is not None
-                and iscoroutinefunction(callback)
-            ):
-                sentry_wrapped_callback = wrap_async_view(hub, callback)
-            else:
-                sentry_wrapped_callback = _wrap_sync_view(hub, callback)
+            pass
 
         else:
             sentry_wrapped_callback = callback
