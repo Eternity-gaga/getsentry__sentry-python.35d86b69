@@ -362,45 +362,7 @@ def _patch_django_asgi_handler():
 
 
 def _set_transaction_name_and_source(scope, transaction_style, request):
-    # type: (Scope, str, WSGIRequest) -> None
-    try:
-        transaction_name = None
-        if transaction_style == "function_name":
-            fn = resolve(request.path).func
-            transaction_name = transaction_from_function(getattr(fn, "view_class", fn))
-
-        elif transaction_style == "url":
-            if hasattr(request, "urlconf"):
-                transaction_name = LEGACY_RESOLVER.resolve(
-                    request.path_info, urlconf=request.urlconf
-                )
-            else:
-                transaction_name = LEGACY_RESOLVER.resolve(request.path_info)
-
-        if transaction_name is None:
-            transaction_name = request.path_info
-            source = TRANSACTION_SOURCE_URL
-        else:
-            source = SOURCE_FOR_STYLE[transaction_style]
-
-        scope.set_transaction_name(
-            transaction_name,
-            source=source,
-        )
-    except Resolver404:
-        urlconf = import_module(settings.ROOT_URLCONF)
-        # This exception only gets thrown when transaction_style is `function_name`
-        # So we don't check here what style is configured
-        if hasattr(urlconf, "handler404"):
-            handler = urlconf.handler404
-            if isinstance(handler, string_types):
-                scope.transaction = handler
-            else:
-                scope.transaction = transaction_from_function(
-                    getattr(handler, "view_class", handler)
-                )
-    except Exception:
-        pass
+    pass
 
 
 def _before_get_response(request):
