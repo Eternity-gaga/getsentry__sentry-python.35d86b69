@@ -941,7 +941,7 @@ class NoOpSpan(Span):
         return {}
 
     def finish(self, hub=None, end_timestamp=None):
-        # type: (Optional[sentry_sdk.Hub], Optional[Union[float, datetime]]) -> Optional[str]
+        """TODO: Implement this function"""
         pass
 
     def set_measurement(self, name, value, unit=""):
