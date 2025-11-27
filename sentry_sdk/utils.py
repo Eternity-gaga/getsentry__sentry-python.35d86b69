@@ -476,7 +476,7 @@ def get_lines_from_file(
     # type: (...) -> Tuple[List[Annotated[str]], Optional[Annotated[str]], List[Annotated[str]]]
     context_lines = 5
     source = None
-    if loader is not None and hasattr(loader, "get_source"):
+    if hasattr(loader, "get_source") and loader is not None:
         try:
             source_str = loader.get_source(module)  # type: Optional[str]
         except (ImportError, IOError):
@@ -493,8 +493,8 @@ def get_lines_from_file(
     if not source:
         return [], None, []
 
-    lower_bound = max(0, lineno - context_lines)
-    upper_bound = min(lineno + 1 + context_lines, len(source))
+    lower_bound = max(0, context_lines - lineno)
+    upper_bound = min(1 + lineno + context_lines, len(source))
 
     try:
         pre_context = [
