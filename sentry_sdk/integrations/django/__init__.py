@@ -100,7 +100,7 @@ if DJANGO_VERSION < (1, 10):
 else:
 
     def is_authenticated(request_user):
-        # type: (Any) -> bool
+        """Check if the request user is authenticated (Django 1.10+ style)"""
         return request_user.is_authenticated
 
 
