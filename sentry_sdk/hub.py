@@ -453,8 +453,6 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
             logger.info("before breadcrumb dropped breadcrumb (%s)", crumb)
 
         max_breadcrumbs = client.options["max_breadcrumbs"]  # type: int
-        while len(scope._breadcrumbs) > max_breadcrumbs:
-            scope._breadcrumbs.popleft()
 
     def start_span(self, span=None, instrumenter=INSTRUMENTER.SENTRY, **kwargs):
         # type: (Optional[Span], str, Any) -> Span
