@@ -357,14 +357,7 @@ def _patch_worker_exit():
     old_workloop = Worker.workloop
 
     def sentry_workloop(*args, **kwargs):
-        # type: (*Any, **Any) -> Any
-        try:
-            return old_workloop(*args, **kwargs)
-        finally:
-            with capture_internal_exceptions():
-                hub = Hub.current
-                if hub.get_integration(CeleryIntegration) is not None:
-                    hub.flush()
+        pass
 
     Worker.workloop = sentry_workloop
 
