@@ -38,9 +38,6 @@ class Boto3Integration(Integration):
                 "Unparsable botocore version: {}".format(BOTOCORE_VERSION)
             )
 
-        if version < (1, 12):
-            raise DidNotEnable("Botocore 1.12 or newer is required.")
-
         orig_init = BaseClient.__init__
 
         def sentry_patched_init(self, *args, **kwargs):
