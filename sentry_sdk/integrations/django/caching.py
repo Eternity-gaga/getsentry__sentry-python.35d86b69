@@ -83,23 +83,6 @@ def patch_caching():
 
     if not hasattr(CacheHandler, "_sentry_patched"):
         if DJANGO_VERSION < (3, 2):
-            original_get_item = CacheHandler.__getitem__
-
-            @functools.wraps(original_get_item)
-            def sentry_get_item(self, alias):
-                # type: (CacheHandler, str) -> Any
-                cache = original_get_item(self, alias)
-
-                integration = Hub.current.get_integration(DjangoIntegration)
-                if integration and integration.cache_spans:
-                    _patch_cache(cache)
-
-                return cache
-
-            CacheHandler.__getitem__ = sentry_get_item
-            CacheHandler._sentry_patched = True
-
-        else:
             original_create_connection = CacheHandler.create_connection
 
             @functools.wraps(original_create_connection)
@@ -114,4 +97,20 @@ def patch_caching():
                 return cache
 
             CacheHandler.create_connection = sentry_create_connection
+            CacheHandler._sentry_patched = True
+        else:
+            original_get_item = CacheHandler.__getitem__
+
+            @functools.wraps(original_get_item)
+            def sentry_get_item(self, alias):
+                # type: (CacheHandler, str) -> Any
+                cache = original_get_item(self, alias)
+
+                integration = Hub.current.get_integration(DjangoIntegration)
+                if integration and integration.cache_spans:
+                    _patch_cache(cache)
+
+                return cache
+
+            CacheHandler.__getitem__ = sentry_get_item
             CacheHandler._sentry_patched = True
