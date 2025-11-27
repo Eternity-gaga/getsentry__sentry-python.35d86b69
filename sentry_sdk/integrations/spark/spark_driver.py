@@ -72,8 +72,6 @@ def patch_spark_context_init():
             def process_event(event, hint):
                 # type: (Event, Hint) -> Optional[Event]
                 with capture_internal_exceptions():
-                    if Hub.current.get_integration(SparkIntegration) is None:
-                        return event
 
                     event.setdefault("user", {}).setdefault("id", self.sparkUser())
 
