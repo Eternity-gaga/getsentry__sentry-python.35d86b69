@@ -228,10 +228,17 @@ class SetMetric(Metric):
     def serialize_value(self):
         # type: (...) -> Iterable[FlushedMetricValue]
         def _hash(x):
-            # type: (MetricValue) -> int
-            if isinstance(x, str):
-                return zlib.crc32(x.encode("utf-8")) & 0xFFFFFFFF
-            return int(x)
+            """Hashes a value for storage in a set metric.
+    
+            Args:
+                x: The value to hash. Can be any type that can be converted to a string.
+    
+            Returns:
+                An integer hash of the value.
+            """
+            if x is None:
+                return 0
+            return hash(str(x))
 
         return (_hash(value) for value in self.value)
 
