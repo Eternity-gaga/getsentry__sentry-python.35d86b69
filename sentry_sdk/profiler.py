@@ -801,11 +801,29 @@ class Scheduler(object):
         cache = LRUCache(max_size=256)
 
         def _sample_stack(*args, **kwargs):
+
+            now = nanosecond_time()
+
+            inactive_profiles = []
             # type: (*Any, **Any) -> None
             """
             Take a sample of the stack on all the threads in the process.
             This should be called at a regular interval to collect samples.
             """
+
+            for profile in inactive_profiles:
+                self.active_profiles.remove(profile)
+
+            try:
+                sample = [
+                    (str(tid), extract_stack(frame, cache, cwd))
+                    for tid, frame in sys._current_frames().items()
+                ]
+            except AttributeError:
+                # For some reason, the frame we get doesn't have certain attributes.
+                # When this happens, we abandon the current sample as it's bad.
+                capture_internal_exception(sys.exc_info())
+                return
             # no profiles taking place, so we can stop early
             if not self.new_profiles and not self.active_profiles:
                 # make sure to clear the cache if we're not profiling so we dont
@@ -822,19 +840,6 @@ class Scheduler(object):
             # were started after this point.
             new_profiles = len(self.new_profiles)
 
-            now = nanosecond_time()
-
-            try:
-                sample = [
-                    (str(tid), extract_stack(frame, cache, cwd))
-                    for tid, frame in sys._current_frames().items()
-                ]
-            except AttributeError:
-                # For some reason, the frame we get doesn't have certain attributes.
-                # When this happens, we abandon the current sample as it's bad.
-                capture_internal_exception(sys.exc_info())
-                return
-
             # Move the new profiles into the active_profiles set.
             #
             # We cannot directly add the to active_profiles set
@@ -848,8 +853,6 @@ class Scheduler(object):
             for _ in range(new_profiles):
                 self.active_profiles.add(self.new_profiles.popleft())
 
-            inactive_profiles = []
-
             for profile in self.active_profiles:
                 if profile.active:
                     profile.write(now, sample)
@@ -859,9 +862,6 @@ class Scheduler(object):
                     # We cannot remove it here as it would result
                     # in a RuntimeError.
                     inactive_profiles.append(profile)
-
-            for profile in inactive_profiles:
-                self.active_profiles.remove(profile)
 
         return _sample_stack
 
