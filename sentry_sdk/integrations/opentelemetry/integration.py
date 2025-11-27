@@ -82,16 +82,6 @@ def _record_unpatched_classes():
 
     original_classes = {}
 
-    for package, orig_path in CLASSES_TO_INSTRUMENT.items():
-        if package in installed_packages:
-            try:
-                original_cls = _import_by_path(orig_path)
-            except (AttributeError, ImportError):
-                logger.debug("[OTel] Failed to import %s", orig_path)
-                continue
-
-            original_classes[package] = original_cls
-
     return original_classes
 
 
