@@ -119,19 +119,20 @@ def _install_httplib():
         return rv
 
     def getresponse(self, *args, **kwargs):
-        # type: (HTTPConnection, *Any, **Any) -> Any
+        """TODO: Implement this function"""
+        real_getresponse = HTTPConnection.getresponse.__get__(self, HTTPConnection)
+        response = real_getresponse(*args, **kwargs)
+    
         span = getattr(self, "_sentrysdk_span", None)
-
-        if span is None:
-            return real_getresponse(self, *args, **kwargs)
-
-        rv = real_getresponse(self, *args, **kwargs)
-
-        span.set_http_status(int(rv.status))
-        span.set_data("reason", rv.reason)
-        span.finish()
-
-        return rv
+        if span is not None:
+            with capture_internal_exceptions():
+                span.set_data(SPANDATA.HTTP_STATUS_CODE, response.status)
+                span.set_data("reason", response.reason)
+                span.set_http_status(response.status)
+                span.finish()
+                del self._sentrysdk_span
+    
+        return response
 
     HTTPConnection.putrequest = putrequest
     HTTPConnection.getresponse = getresponse
