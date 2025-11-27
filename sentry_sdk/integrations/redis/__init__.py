@@ -111,7 +111,6 @@ def _set_client_data(span, is_cluster, name, *args):
         span.set_tag(SPANDATA.DB_OPERATION, name)
 
     if name and args:
-        name_low = name.lower()
         if (name_low in _SINGLE_KEY_COMMANDS) or (
             name_low in _MULTI_KEY_COMMANDS and len(args) == 1
         ):
