@@ -210,17 +210,6 @@ class _ScopedResponse(object):
         # type: () -> Iterator[bytes]
         iterator = iter(self._response)
 
-        while True:
-            with self._hub:
-                try:
-                    chunk = next(iterator)
-                except StopIteration:
-                    break
-                except BaseException:
-                    reraise(*_capture_exception(self._hub))
-
-            yield chunk
-
     def close(self):
         # type: () -> None
         with self._hub:
