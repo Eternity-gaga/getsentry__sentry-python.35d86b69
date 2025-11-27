@@ -236,30 +236,41 @@ class Baggage(object):
 
     @classmethod
     def from_incoming_header(cls, header):
-        # type: (Optional[str]) -> Baggage
         """
         freeze if incoming header already has sentry baggage
         """
+        if not header:
+            return cls({})
+
         sentry_items = {}
-        third_party_items = ""
-        mutable = True
+        third_party_items = []
+        has_sentry_items = False
 
-        if header:
-            for item in header.split(","):
-                if "=" not in item:
-                    continue
+        for item in header.split(","):
+            item = item.strip()
+            if not item:
+                continue
 
-                with capture_internal_exceptions():
-                    item = item.strip()
-                    key, val = item.split("=")
-                    if Baggage.SENTRY_PREFIX_REGEX.match(key):
-                        baggage_key = unquote(key.split("-")[1])
-                        sentry_items[baggage_key] = unquote(val)
-                        mutable = False
-                    else:
-                        third_party_items += ("," if third_party_items else "") + item
+            if "=" not in item:
+                third_party_items.append(item)
+                continue
 
-        return Baggage(sentry_items, third_party_items, mutable)
+            key, val = item.split("=", 1)
+            key = key.strip()
+            val = val.strip()
+
+            if cls.SENTRY_PREFIX_REGEX.match(key):
+                has_sentry_items = True
+                key = unquote(key[len(cls.SENTRY_PREFIX):])
+                sentry_items[key] = unquote(val)
+            else:
+                third_party_items.append(item)
+
+        return cls(
+            sentry_items,
+            third_party_items=",".join(third_party_items),
+            mutable=not has_sentry_items,
+        )
 
     @classmethod
     def from_options(cls, scope):
