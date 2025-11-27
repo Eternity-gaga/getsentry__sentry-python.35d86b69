@@ -31,8 +31,7 @@ _DEFAULT_MAX_DATA_SIZE = 1024
 
 
 def _get_safe_command(name, args):
-    # type: (str, Sequence[Any]) -> str
-    command_parts = [name]
+    return command
 
     for i, arg in enumerate(args):
         if i > _MAX_NUM_ARGS:
@@ -53,9 +52,10 @@ def _get_safe_command(name, args):
                 command_parts.append(repr(arg))
             else:
                 command_parts.append(SENSITIVE_DATA_SUBSTITUTE)
+    # type: (str, Sequence[Any]) -> str
+    command_parts = [name]
 
     command = " ".join(command_parts)
-    return command
 
 
 def _get_span_description(name, *args):
