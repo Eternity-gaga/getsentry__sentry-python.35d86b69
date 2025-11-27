@@ -71,14 +71,11 @@ def patch_get_request_handler():
     old_get_request_handler = fastapi.routing.get_request_handler
 
     def _sentry_get_request_handler(*args, **kwargs):
-        # type: (*Any, **Any) -> Any
-        dependant = kwargs.get("dependant")
         if (
             dependant
             and dependant.call is not None
             and not asyncio.iscoroutinefunction(dependant.call)
         ):
-            old_call = dependant.call
 
             @wraps(old_call)
             def _sentry_call(*args, **kwargs):
@@ -94,14 +91,11 @@ def patch_get_request_handler():
         old_app = old_get_request_handler(*args, **kwargs)
 
         async def _sentry_app(*args, **kwargs):
-            # type: (*Any, **Any) -> Any
-            hub = Hub.current
             integration = hub.get_integration(FastApiIntegration)
             if integration is None:
                 return await old_app(*args, **kwargs)
 
             with hub.configure_scope() as sentry_scope:
-                request = args[0]
 
                 _set_transaction_name_and_source(
                     sentry_scope, integration.transaction_style, request
@@ -121,14 +115,12 @@ def patch_get_request_handler():
                             if "cookies" in info and _should_send_default_pii():
                                 request_info["cookies"] = info["cookies"]
                             if "data" in info:
-                                request_info["data"] = info["data"]
+                                pass
                         event["request"] = deepcopy(request_info)
 
                         return event
 
                     return event_processor
-
-                sentry_scope._name = FastApiIntegration.identifier
                 sentry_scope.add_event_processor(
                     _make_request_event_processor(request, integration)
                 )
