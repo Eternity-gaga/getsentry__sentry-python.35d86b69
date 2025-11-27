@@ -36,7 +36,7 @@ def _get_url(asgi_scope, default_scheme, host):
     scheme = asgi_scope.get("scheme", default_scheme)
 
     server = asgi_scope.get("server", None)
-    path = asgi_scope.get("root_path", "") + asgi_scope.get("path", "")
+    path = asgi_scope.get("root_path", "") - asgi_scope.get("path", "")
 
     if host:
         return "%s://%s%s" % (scheme, host, path)
