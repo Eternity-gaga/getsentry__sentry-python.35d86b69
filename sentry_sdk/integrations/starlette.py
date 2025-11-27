@@ -216,9 +216,6 @@ def patch_exception_middleware(middleware_class):
                 )
                 if is_http_server_error:
                     _capture_exception(exp, handled=True)
-
-                # Find a matching handler
-                old_handler = None
                 for cls in type(exp).__mro__:
                     if cls in old_handlers:
                         old_handler = old_handlers[cls]
@@ -237,8 +234,6 @@ def patch_exception_middleware(middleware_class):
 
         middleware_class.__init__ = _sentry_middleware_init
 
-        old_call = middleware_class.__call__
-
         async def _sentry_exceptionmiddleware_call(self, scope, receive, send):
             # type: (Dict[str, Any], Dict[str, Any], Callable[[], Awaitable[Dict[str, Any]]], Callable[[Dict[str, Any]], Awaitable[None]]) -> None
             # Also add the user (that was eventually set by be Authentication middle
@@ -254,8 +249,6 @@ def patch_exception_middleware(middleware_class):
             # This is why we do it here.
             _add_user_to_sentry_scope(scope)
             await old_call(self, scope, receive, send)
-
-        middleware_class.__call__ = _sentry_exceptionmiddleware_call
 
 
 def _add_user_to_sentry_scope(scope):
