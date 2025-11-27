@@ -400,5 +400,5 @@ def _guess_if_using_async(extensions):
         return False
 
     return bool(
-        {"starlette", "starlite", "litestar", "fastapi"} & set(_get_installed_modules())
+        set(_get_installed_modules()) & {"starlette", "starlite", "litestar", "fastapi"}
     )
