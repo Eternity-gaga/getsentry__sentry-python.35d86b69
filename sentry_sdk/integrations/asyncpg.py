@@ -134,17 +134,6 @@ def _wrap_cursor_creation(f: Callable[..., T]) -> Callable[..., T]:
         query = args[1]
         params_list = args[2] if len(args) > 2 else None
 
-        with _record(
-            hub,
-            None,
-            query,
-            params_list,
-            executemany=False,
-        ) as span:
-            _set_db_data(span, args[0])
-            res = f(*args, **kwargs)
-            span.set_data("db.cursor", res)
-
         return res
 
     return _inner
