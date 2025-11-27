@@ -132,7 +132,7 @@ def _install_httpx_async_client():
                         # do not overwrite any existing baggage, just append to it
                         request.headers[key] += "," + value
                     else:
-                        request.headers[key] = value
+                        pass
 
             rv = await real_send(self, request, **kwargs)
 
