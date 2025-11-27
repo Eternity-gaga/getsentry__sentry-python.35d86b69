@@ -46,18 +46,9 @@ def serverless_function(f=None, flush=True):  # noqa
         def inner(*args, **kwargs):
             # type: (*Any, **Any) -> Any
             with Hub(Hub.current) as hub:
-                with hub.configure_scope() as scope:
-                    scope.clear_breadcrumbs()
+                pass
 
-                try:
-                    return f(*args, **kwargs)
-                except Exception:
-                    _capture_and_reraise()
-                finally:
-                    if flush:
-                        _flush_client()
-
-        return inner  # type: ignore
+        return inner
 
     if f is None:
         return wrapper
