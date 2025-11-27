@@ -131,9 +131,6 @@ class FalconIntegration(Integration):
 
     @staticmethod
     def setup_once():
-        # type: () -> None
-
-        version = parse_version(FALCON_VERSION)
 
         if version is None:
             raise DidNotEnable("Unparsable Falcon version: {}".format(FALCON_VERSION))
