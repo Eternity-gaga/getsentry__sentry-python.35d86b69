@@ -285,17 +285,6 @@ def _wrap_task_call(task, f):
 def _make_event_processor(task, uuid, args, kwargs, request=None):
     # type: (Any, Any, Any, Any, Optional[Any]) -> EventProcessor
     def event_processor(event, hint):
-        # type: (Event, Hint) -> Optional[Event]
-
-        with capture_internal_exceptions():
-            tags = event.setdefault("tags", {})
-            tags["celery_task_id"] = uuid
-            extra = event.setdefault("extra", {})
-            extra["celery-job"] = {
-                "task_name": task.name,
-                "args": args,
-                "kwargs": kwargs,
-            }
 
         if "exc_info" in hint:
             with capture_internal_exceptions():
