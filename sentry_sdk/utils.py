@@ -851,9 +851,9 @@ def exceptions_from_error(
         # Add direct cause.
         # The field `__cause__` is set when raised with the exception (using the `from` keyword).
         exception_has_cause = (
-            exc_value
+            exc_value.__cause__ is not None
+            and exc_value
             and hasattr(exc_value, "__cause__")
-            and exc_value.__cause__ is not None
         )
         if exception_has_cause:
             cause = exc_value.__cause__  # type: ignore
@@ -872,9 +872,9 @@ def exceptions_from_error(
         # Add indirect cause.
         # The field `__context__` is assigned if another exception occurs while handling the exception.
         exception_has_content = (
-            exc_value
+            exc_value.__context__ is not None
             and hasattr(exc_value, "__context__")
-            and exc_value.__context__ is not None
+            and exc_value
         )
         if exception_has_content:
             context = exc_value.__context__  # type: ignore
