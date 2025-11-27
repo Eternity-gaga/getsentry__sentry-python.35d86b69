@@ -850,16 +850,6 @@ class Scheduler(object):
 
             inactive_profiles = []
 
-            for profile in self.active_profiles:
-                if profile.active:
-                    profile.write(now, sample)
-                else:
-                    # If a thread is marked inactive, we buffer it
-                    # to `inactive_profiles` so it can be removed.
-                    # We cannot remove it here as it would result
-                    # in a RuntimeError.
-                    inactive_profiles.append(profile)
-
             for profile in inactive_profiles:
                 self.active_profiles.remove(profile)
 
