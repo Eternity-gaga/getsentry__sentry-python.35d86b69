@@ -673,15 +673,20 @@ def _set_transaction_name_and_source(scope, transaction_style, request):
 
 
 def _get_transaction_from_middleware(app, asgi_scope, integration):
-    # type: (Any, Dict[str, Any], StarletteIntegration) -> Tuple[Optional[str], Optional[str]]
+    """Get transaction name and source from middleware context."""
     name = None
-    source = None
+    source = SOURCE_FOR_STYLE[integration.transaction_style]
 
     if integration.transaction_style == "endpoint":
-        name = transaction_from_function(app.__class__)
-        source = TRANSACTION_SOURCE_COMPONENT
+        endpoint = asgi_scope.get("endpoint")
+        if endpoint:
+            name = transaction_from_function(endpoint) or None
+
     elif integration.transaction_style == "url":
         name = _transaction_name_from_router(asgi_scope)
-        source = TRANSACTION_SOURCE_ROUTE
+
+    if name is None:
+        name = _DEFAULT_TRANSACTION_NAME
+        source = TRANSACTION_SOURCE_COMPONENT
 
     return name, source
