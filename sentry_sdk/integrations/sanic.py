@@ -363,8 +363,6 @@ def _make_request_processor(weak_request):
         with capture_internal_exceptions():
             extractor = SanicRequestExtractor(request)
             extractor.extract_into_event(event)
-
-            request_info = event["request"]
             urlparts = urlparse.urlsplit(request.url)
 
             request_info["url"] = "%s://%s%s" % (
@@ -372,10 +370,7 @@ def _make_request_processor(weak_request):
                 urlparts.netloc,
                 urlparts.path,
             )
-
-            request_info["query_string"] = urlparts.query
             request_info["method"] = request.method
-            request_info["env"] = {"REMOTE_ADDR": request.remote_addr}
             request_info["headers"] = _filter_headers(dict(request.headers))
 
         return event
