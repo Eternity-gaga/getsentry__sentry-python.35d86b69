@@ -174,11 +174,6 @@ class HubMeta(type):
 
 
 class _ScopeManager(object):
-    def __init__(self, hub):
-        # type: (Hub) -> None
-        self._hub = hub
-        self._original_len = len(hub._stack)
-        self._layer = hub._stack[-1]
 
     def __enter__(self):
         # type: () -> Scope
