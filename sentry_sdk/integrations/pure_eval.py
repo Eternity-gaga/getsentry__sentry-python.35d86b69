@@ -36,48 +36,25 @@ class PureEvalIntegration(Integration):
 
     @staticmethod
     def setup_once():
-        # type: () -> None
-
+        """TODO: Implement this function"""
         @add_global_event_processor
-        def add_executing_info(event, hint):
-            # type: (Event, Optional[Hint]) -> Optional[Event]
-            if Hub.current.get_integration(PureEvalIntegration) is None:
-                return event
-
+        def processor(event, hint):
+            # type: (Event, Hint) -> Optional[Event]
             if hint is None:
                 return event
 
             exc_info = hint.get("exc_info", None)
-
             if exc_info is None:
                 return event
 
-            exception = event.get("exception", None)
+            exception = exc_info[1]
+            for exception, _ in walk_exception_chain(exception):
+                for stack in iter_stacks(exception):
+                    frame = stack.stack
+                    while frame is not None:
+                        frame.f_locals.update(pure_eval_frame(frame))
+                        frame = frame.f_back
 
-            if exception is None:
-                return event
-
-            values = exception.get("values", None)
-
-            if values is None:
-                return event
-
-            for exception, (_exc_type, _exc_value, exc_tb) in zip(
-                reversed(values), walk_exception_chain(exc_info)
-            ):
-                sentry_frames = [
-                    frame
-                    for frame in exception.get("stacktrace", {}).get("frames", [])
-                    if frame.get("function")
-                ]
-                tbs = list(iter_stacks(exc_tb))
-                if len(sentry_frames) != len(tbs):
-                    continue
-
-                for sentry_frame, tb in zip(sentry_frames, tbs):
-                    sentry_frame["vars"] = (
-                        pure_eval_frame(tb.tb_frame) or sentry_frame["vars"]
-                    )
             return event
 
 
