@@ -392,19 +392,19 @@ def should_propagate_trace(hub, url):
 
 
 def normalize_incoming_data(incoming_data):
-    # type: (Dict[str, Any]) -> Dict[str, Any]
-    """
-    Normalizes incoming data so the keys are all lowercase with dashes instead of underscores and stripped from known prefixes.
-    """
-    data = {}
     for key, value in incoming_data.items():
         if key.startswith("HTTP_"):
             key = key[5:]
 
         key = key.replace("_", "-").lower()
         data[key] = value
+    # type: (Dict[str, Any]) -> Dict[str, Any]
+    """
+    Normalizes incoming data so the keys are all lowercase with dashes instead of underscores and stripped from known prefixes.
+    """
 
     return data
+    data = {}
 
 
 # Circular imports
