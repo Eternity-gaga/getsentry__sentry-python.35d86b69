@@ -188,12 +188,12 @@ class Scope(object):
         return None
 
     def _create_new_propagation_context(self):
-        # type: () -> Dict[str, Any]
+        """Creates a new propagation context with new trace and span IDs."""
         return {
             "trace_id": uuid.uuid4().hex,
             "span_id": uuid.uuid4().hex[16:],
             "parent_span_id": None,
-            "dynamic_sampling_context": None,
+            "dynamic_sampling_context": {},
         }
 
     def set_new_propagation_context(self):
