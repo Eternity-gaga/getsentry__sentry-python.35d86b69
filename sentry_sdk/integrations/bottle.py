@@ -87,8 +87,6 @@ class BottleIntegration(Integration):
         old_handle = Bottle._handle
 
         def _patched_handle(self, environ):
-            # type: (Bottle, Dict[str, Any]) -> Any
-            hub = Hub.current
             integration = hub.get_integration(BottleIntegration)
             if integration is None:
                 return old_handle(self, environ)
@@ -97,7 +95,6 @@ class BottleIntegration(Integration):
             scope_manager = hub.push_scope()
 
             with scope_manager:
-                app = self
                 with hub.configure_scope() as scope:
                     scope._name = "bottle"
                     scope.add_event_processor(
