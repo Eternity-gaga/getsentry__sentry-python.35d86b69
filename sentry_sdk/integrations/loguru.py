@@ -44,39 +44,31 @@ _ADDED_HANDLERS = (None, None)  # type: Tuple[Optional[int], Optional[int]]
 class LoguruIntegration(Integration):
     identifier = "loguru"
 
-    def __init__(
-        self,
-        level=DEFAULT_LEVEL,
-        event_level=DEFAULT_EVENT_LEVEL,
-        breadcrumb_format=DEFAULT_FORMAT,
-        event_format=DEFAULT_FORMAT,
-    ):
-        # type: (Optional[int], Optional[int], str | loguru.FormatFunction, str | loguru.FormatFunction) -> None
+    def __init__(self, level=DEFAULT_LEVEL, event_level=DEFAULT_EVENT_LEVEL,
+        breadcrumb_format=DEFAULT_FORMAT, event_format=DEFAULT_FORMAT):
+        """TODO: Implement this function"""
         global _ADDED_HANDLERS
-        breadcrumb_handler, event_handler = _ADDED_HANDLERS
-
-        if breadcrumb_handler is not None:
-            logger.remove(breadcrumb_handler)
-            breadcrumb_handler = None
-        if event_handler is not None:
-            logger.remove(event_handler)
-            event_handler = None
-
-        if level is not None:
-            breadcrumb_handler = logger.add(
-                LoguruBreadcrumbHandler(level=level),
-                level=level,
-                format=breadcrumb_format,
-            )
-
-        if event_level is not None:
-            event_handler = logger.add(
-                LoguruEventHandler(level=event_level),
-                level=event_level,
-                format=event_format,
-            )
-
-        _ADDED_HANDLERS = (breadcrumb_handler, event_handler)
+    
+        # Remove any previously added handlers
+        if _ADDED_HANDLERS[0] is not None:
+            logger.remove(_ADDED_HANDLERS[0])
+        if _ADDED_HANDLERS[1] is not None:
+            logger.remove(_ADDED_HANDLERS[1])
+    
+        # Add new handlers
+        breadcrumb_handler_id = logger.add(
+            LoguruBreadcrumbHandler(level=level),
+            format=breadcrumb_format,
+            level=level,
+        )
+    
+        event_handler_id = logger.add(
+            LoguruEventHandler(level=event_level),
+            format=event_format,
+            level=event_level,
+        )
+    
+        _ADDED_HANDLERS = (breadcrumb_handler_id, event_handler_id)
 
     @staticmethod
     def setup_once():
