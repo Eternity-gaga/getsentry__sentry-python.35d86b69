@@ -47,30 +47,6 @@ class Monitor(object):
         if self._thread_for_pid == os.getpid() and self._thread is not None:
             return None
 
-        with self._thread_lock:
-            if self._thread_for_pid == os.getpid() and self._thread is not None:
-                return None
-
-            def _thread():
-                # type: (...) -> None
-                while self._running:
-                    time.sleep(self.interval)
-                    if self._running:
-                        self.run()
-
-            thread = Thread(name=self.name, target=_thread)
-            thread.daemon = True
-            try:
-                thread.start()
-            except RuntimeError:
-                # Unfortunately at this point the interpreter is in a state that no
-                # longer allows us to spawn a thread and we have to bail.
-                self._running = False
-                return None
-
-            self._thread = thread
-            self._thread_for_pid = os.getpid()
-
         return None
 
     def run(self):
