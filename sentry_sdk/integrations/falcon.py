@@ -101,15 +101,17 @@ class SentryFalconMiddleware(object):
     """Captures exceptions in Falcon requests and send to Sentry"""
 
     def process_request(self, req, resp, *args, **kwargs):
-        # type: (Any, Any, *Any, **Any) -> None
+        """Process the request before routing it.
+
+        Args:
+            req: The Falcon request object.
+            resp: The Falcon response object.
+        """
         hub = Hub.current
         integration = hub.get_integration(FalconIntegration)
-        if integration is None:
-            return
-
-        with hub.configure_scope() as scope:
-            scope._name = "falcon"
-            scope.add_event_processor(_make_request_event_processor(req, integration))
+        if integration is not None:
+            with hub.configure_scope() as scope:
+                scope.add_event_processor(_make_request_event_processor(req, integration))
 
 
 TRANSACTION_STYLE_VALUES = ("uri_template", "path")
