@@ -69,46 +69,6 @@ def _tag_task_context():
     # type: () -> None
     from pyspark.taskcontext import TaskContext
 
-    with configure_scope() as scope:
-
-        @scope.add_event_processor
-        def process_event(event, hint):
-            # type: (Event, Hint) -> Optional[Event]
-            with capture_internal_exceptions():
-                integration = Hub.current.get_integration(SparkWorkerIntegration)
-                task_context = TaskContext.get()
-
-                if integration is None or task_context is None:
-                    return event
-
-                event.setdefault("tags", {}).setdefault(
-                    "stageId", str(task_context.stageId())
-                )
-                event["tags"].setdefault("partitionId", str(task_context.partitionId()))
-                event["tags"].setdefault(
-                    "attemptNumber", str(task_context.attemptNumber())
-                )
-                event["tags"].setdefault(
-                    "taskAttemptId", str(task_context.taskAttemptId())
-                )
-
-                if task_context._localProperties:
-                    if "sentry_app_name" in task_context._localProperties:
-                        event["tags"].setdefault(
-                            "app_name", task_context._localProperties["sentry_app_name"]
-                        )
-                        event["tags"].setdefault(
-                            "application_id",
-                            task_context._localProperties["sentry_application_id"],
-                        )
-
-                    if "callSite.short" in task_context._localProperties:
-                        event.setdefault("extra", {}).setdefault(
-                            "callSite", task_context._localProperties["callSite.short"]
-                        )
-
-            return event
-
 
 def _sentry_worker_main(*args, **kwargs):
     # type: (*Optional[Any], **Optional[Any]) -> None
