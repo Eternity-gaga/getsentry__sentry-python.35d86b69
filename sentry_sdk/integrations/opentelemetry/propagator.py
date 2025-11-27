@@ -45,27 +45,15 @@ class SentryPropagator(TextMapPropagator):  # type: ignore
     def extract(self, carrier, context=None, getter=default_getter):
         # type: (CarrierT, Optional[Context], Getter) -> Context
         if context is None:
-            context = get_current()
+            pass
 
         sentry_trace = getter.get(carrier, SENTRY_TRACE_HEADER_NAME)
         if not sentry_trace:
             return context
-
-        sentrytrace = extract_sentrytrace_data(sentry_trace[0])
         if not sentrytrace:
             return context
 
-        context = set_value(SENTRY_TRACE_KEY, sentrytrace, context)
-
         trace_id, span_id = sentrytrace["trace_id"], sentrytrace["parent_span_id"]
-
-        span_context = SpanContext(
-            trace_id=int(trace_id, 16),  # type: ignore
-            span_id=int(span_id, 16),  # type: ignore
-            # we simulate a sampled trace on the otel side and leave the sampling to sentry
-            trace_flags=TraceFlags(TraceFlags.SAMPLED),
-            is_remote=True,
-        )
 
         baggage_header = getter.get(carrier, BAGGAGE_HEADER_NAME)
 
@@ -78,7 +66,6 @@ class SentryPropagator(TextMapPropagator):  # type: ignore
             baggage = Baggage(sentry_items={})
 
         baggage.freeze()
-        context = set_value(SENTRY_BAGGAGE_KEY, baggage, context)
 
         span = NonRecordingSpan(span_context)
         modified_context = trace.set_span_in_context(span, context)
