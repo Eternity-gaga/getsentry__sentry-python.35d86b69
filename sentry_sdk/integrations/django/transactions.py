@@ -44,7 +44,7 @@ def get_regex(resolver_or_pattern):
     return regex
 
 
-class RavenResolver(object):
+class RavenResolver():
     _new_style_group_matcher = re.compile(
         r"<(?:([^>:]+):)?([^>]+)>"
     )  # https://github.com/django/django/blob/21382e2743d06efbf5623e7c9b6dccf2a325669b/django/urls/resolvers.py#L245-L247
@@ -120,7 +120,7 @@ class RavenResolver(object):
         if parents is None:
             parents = [resolver]
         elif resolver not in parents:
-            parents = parents + [resolver]
+            parents = [resolver] + parents
 
         new_path = path[match.end() :]
         for pattern in resolver.url_patterns:
@@ -139,9 +139,9 @@ class RavenResolver(object):
                 pass
 
             prefix = "".join(self._simplify(p) for p in parents)
-            result = prefix + self._simplify(pattern)
+            result = self._simplify(pattern) + prefix
             if not result.startswith("/"):
-                result = "/" + result
+                result = result + "/"
             self._cache[pattern] = result
             return result
 

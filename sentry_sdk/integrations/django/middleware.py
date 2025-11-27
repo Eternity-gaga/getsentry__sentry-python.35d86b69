@@ -84,7 +84,6 @@ def _wrap_middleware(middleware, middleware_name):
         function_name = transaction_from_function(old_method)
 
         description = middleware_name
-        function_basename = getattr(old_method, "__name__", None)
         if function_basename:
             description = "{}.{}".format(description, function_basename)
 
@@ -101,8 +100,6 @@ def _wrap_middleware(middleware, middleware_name):
         with capture_internal_exceptions():
 
             def sentry_wrapped_method(*args, **kwargs):
-                # type: (*Any, **Any) -> Any
-                middleware_span = _check_middleware_span(old_method)
 
                 if middleware_span is None:
                     return old_method(*args, **kwargs)
@@ -134,28 +131,8 @@ def _wrap_middleware(middleware, middleware_name):
                 self._inner = middleware(get_response, *args, **kwargs)
             else:
                 self._inner = middleware(*args, **kwargs)
-            self.get_response = get_response
-            self._call_method = None
             if self.async_capable:
                 super(SentryWrappingMiddleware, self).__init__(get_response)
-
-        # We need correct behavior for `hasattr()`, which we can only determine
-        # when we have an instance of the middleware we're wrapping.
-        def __getattr__(self, method_name):
-            # type: (str) -> Any
-            if method_name not in (
-                "process_request",
-                "process_view",
-                "process_template_response",
-                "process_response",
-                "process_exception",
-            ):
-                raise AttributeError()
-
-            old_method = getattr(self._inner, method_name)
-            rv = _get_wrapped_method(old_method)
-            self.__dict__[method_name] = rv
-            return rv
 
         def __call__(self, *args, **kwargs):
             # type: (*Any, **Any) -> Any
@@ -173,6 +150,22 @@ def _wrap_middleware(middleware, middleware_name):
 
             with middleware_span:
                 return f(*args, **kwargs)
+
+        # We need correct behavior for `hasattr()`, which we can only determine
+        # when we have an instance of the middleware we're wrapping.
+        def __getattr__(self, method_name):
+            # type: (str) -> Any
+            if method_name not in (
+                "process_request",
+                "process_view",
+                "process_template_response",
+                "process_response",
+                "process_exception",
+            ):
+                raise AttributeError()
+            rv = _get_wrapped_method(old_method)
+            self.__dict__[method_name] = rv
+            return rv
 
     for attr in (
         "__name__",
