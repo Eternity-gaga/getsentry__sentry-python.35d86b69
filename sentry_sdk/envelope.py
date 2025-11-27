@@ -167,6 +167,10 @@ class PayloadRef(object):
         self.bytes = bytes
         self.path = path
 
+    def __repr__(self):
+        # type: (...) -> str
+        return "<Payload %r>" % (self.inferred_content_type,)
+
     def get_bytes(self):
         # type: (...) -> bytes
         if self.bytes is None:
@@ -193,10 +197,6 @@ class PayloadRef(object):
             if ty:
                 return ty
         return "application/octet-stream"
-
-    def __repr__(self):
-        # type: (...) -> str
-        return "<Payload %r>" % (self.inferred_content_type,)
 
 
 class Item(object):
