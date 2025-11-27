@@ -595,80 +595,31 @@ def _set_user_info(request, event):
 
 
 def install_sql_hook():
-    # type: () -> None
     """If installed this causes Django's queries to be captured."""
     try:
         from django.db.backends.utils import CursorWrapper
-    except ImportError:
-        from django.db.backends.util import CursorWrapper
-
-    try:
-        # django 1.6 and 1.7 compatability
-        from django.db.backends import BaseDatabaseWrapper
-    except ImportError:
-        # django 1.8 or later
         from django.db.backends.base.base import BaseDatabaseWrapper
 
-    try:
-        real_execute = CursorWrapper.execute
-        real_executemany = CursorWrapper.executemany
-        real_connect = BaseDatabaseWrapper.connect
-    except AttributeError:
-        # This won't work on Django versions < 1.6
-        return
+        old_cursor = BaseDatabaseWrapper.cursor
 
-    def execute(self, sql, params=None):
-        # type: (CursorWrapper, Any, Optional[Any]) -> Any
-        hub = Hub.current
-        if hub.get_integration(DjangoIntegration) is None:
-            return real_execute(self, sql, params)
+        def cursor(*args, **kwargs):
+            # type: (*Any, **Any) -> Any
+            hub = Hub.current
+            if hub.get_integration(DjangoIntegration) is None:
+                return old_cursor(*args, **kwargs)
 
-        with record_sql_queries(
-            hub, self.cursor, sql, params, paramstyle="format", executemany=False
-        ) as span:
-            _set_db_data(span, self)
-            if hub.client:
-                options = hub.client.options["_experiments"].get("attach_explain_plans")
-                if options is not None:
-                    attach_explain_plan_to_span(
-                        span,
-                        self.cursor.connection,
-                        sql,
-                        params,
-                        self.mogrify,
-                        options,
-                    )
-            return real_execute(self, sql, params)
+            cursor_or_db = old_cursor(*args, **kwargs)
 
-    def executemany(self, sql, param_list):
-        # type: (CursorWrapper, Any, List[Any]) -> Any
-        hub = Hub.current
-        if hub.get_integration(DjangoIntegration) is None:
-            return real_executemany(self, sql, param_list)
+            return record_sql_queries(
+                hub,
+                cursor_or_db,
+                lambda *args, **kwargs: CursorWrapper(cursor_or_db, *args, **kwargs),
+                _set_db_data,
+            )
 
-        with record_sql_queries(
-            hub, self.cursor, sql, param_list, paramstyle="format", executemany=True
-        ) as span:
-            _set_db_data(span, self)
-            return real_executemany(self, sql, param_list)
-
-    def connect(self):
-        # type: (BaseDatabaseWrapper) -> None
-        hub = Hub.current
-        if hub.get_integration(DjangoIntegration) is None:
-            return real_connect(self)
-
-        with capture_internal_exceptions():
-            hub.add_breadcrumb(message="connect", category="query")
-
-        with hub.start_span(op=OP.DB, description="connect") as span:
-            _set_db_data(span, self)
-            return real_connect(self)
-
-    CursorWrapper.execute = execute
-    CursorWrapper.executemany = executemany
-    BaseDatabaseWrapper.connect = connect
-    ignore_logger("django.db.backends")
+        BaseDatabaseWrapper.cursor = cursor
+    except Exception:
+        logger.exception("failed to install django sql hook")
 
 
 def _set_db_data(span, cursor_or_db):
