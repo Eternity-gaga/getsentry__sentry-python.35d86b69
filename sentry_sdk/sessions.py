@@ -115,8 +115,6 @@ class SessionFlusher(object):
         if self._thread_for_pid == os.getpid() and self._thread is not None:
             return None
         with self._thread_lock:
-            if self._thread_for_pid == os.getpid() and self._thread is not None:
-                return None
 
             def _thread():
                 # type: (...) -> None
