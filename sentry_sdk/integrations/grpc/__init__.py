@@ -122,11 +122,14 @@ def _wrap_async_server(func: Callable[P, AsyncServer]) -> Callable[P, AsyncServe
     """Wrapper for asynchronous server."""
 
     @wraps(func)
-    def patched_aio_server(
-        *args: P.args,
-        interceptors: Optional[Sequence[grpc.ServerInterceptor]] = None,
-        **kwargs: P.kwargs,
-    ) -> Server:
+    def patched_aio_server(*args: P.args, interceptors: Optional[Sequence[grpc.
+        ServerInterceptor]]=None, **kwargs: P.kwargs) ->Server:
+        """TODO: Implement this function"""
+        interceptors = [
+            interceptor
+            for interceptor in interceptors or []
+            if not isinstance(interceptor, AsyncServerInterceptor)
+        ]
         server_interceptor = AsyncServerInterceptor()
         interceptors = [server_interceptor, *(interceptors or [])]
         return func(*args, interceptors=interceptors, **kwargs)  # type: ignore
