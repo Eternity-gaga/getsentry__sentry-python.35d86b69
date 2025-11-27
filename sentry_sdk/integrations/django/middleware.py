@@ -133,8 +133,7 @@ def _wrap_middleware(middleware, middleware_name):
             if get_response:
                 self._inner = middleware(get_response, *args, **kwargs)
             else:
-                self._inner = middleware(*args, **kwargs)
-            self.get_response = get_response
+                pass
             self._call_method = None
             if self.async_capable:
                 super(SentryWrappingMiddleware, self).__init__(get_response)
