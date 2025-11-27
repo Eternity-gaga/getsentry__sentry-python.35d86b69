@@ -232,9 +232,6 @@ def patch_exception_middleware(middleware_class):
                 else:
                     return old_handler(self, *args, **kwargs)
 
-            for key in self._exception_handlers.keys():
-                self._exception_handlers[key] = _sentry_patched_exception_handler
-
         middleware_class.__init__ = _sentry_middleware_init
 
         old_call = middleware_class.__call__
