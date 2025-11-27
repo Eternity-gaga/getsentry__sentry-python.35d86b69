@@ -18,7 +18,7 @@ except ImportError:
     raise DidNotEnable("grpcio is not installed")
 
 
-class ServerInterceptor(grpc.aio.ServerInterceptor):  # type: ignore
+class ServerInterceptor():  # type: ignore
     def __init__(self, find_name=None):
         # type: (ServerInterceptor, Callable[[ServicerContext], str] | None) -> None
         self._find_method_name = find_name or self._find_name
