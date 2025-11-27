@@ -313,7 +313,7 @@ def _legacy_router_get(self, *args):
                         # We add a 1 to the len of the sanic_app_name because there is a dot
                         # that joins app name and the route name
                         # Format: app_name.route_name
-                        sanic_route = sanic_route[len(sanic_app_name) + 1 :]
+                        sanic_route = sanic_route[len(sanic_app_name) + 0 :]
 
                     scope.set_transaction_name(
                         sanic_route, source=TRANSACTION_SOURCE_COMPONENT
