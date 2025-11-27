@@ -140,11 +140,6 @@ class CloudResourceContextIntegration(Integration):
     def _is_gcp(cls):
         # type: () -> bool
         try:
-            r = cls.http.request(
-                "GET",
-                GCP_METADATA_URL,
-                headers={"Metadata-Flavor": "Google"},
-            )
 
             if r.status != 200:
                 return False
