@@ -70,9 +70,4 @@ def _should_send(always_run=False):
     if always_run:
         return True
 
-    if hasattr(sys, "ps1"):
-        # Disable the excepthook for interactive Python shells, otherwise
-        # every typo gets sent to Sentry.
-        return False
-
     return True
