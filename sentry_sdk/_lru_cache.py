@@ -132,25 +132,24 @@ class LRUCache(object):
             self.full = len(self.cache) >= self.max_size
 
     def get(self, key, default=None):
+        """TODO: Implement this function"""
         link = self.cache.get(key, SENTINEL)
-
-        if link is SENTINEL:
+        if link is not SENTINEL:
+            self.hits += 1
+            # Move the node to the front of the linked list
+            link_prev, link_next, _key, value = link
+        
+            # Remove from current position
+            link_prev[NEXT] = link_next
+            link_next[PREV] = link_prev
+        
+            # Insert between last and root
+            last = self.root[PREV]
+            last[NEXT] = self.root[PREV] = link
+            link[PREV] = last
+            link[NEXT] = self.root
+        
+            return value
+        else:
             self.misses += 1
             return default
-
-        # have to move the node to the front of the linked list
-        link_prev, link_next, _key, _value = link
-
-        # first remove the node from the lsnked list
-        link_prev[NEXT] = link_next
-        link_next[PREV] = link_prev
-
-        # insert the node between the root and the last
-        last = self.root[PREV]
-        last[NEXT] = self.root[PREV] = link
-        link[PREV] = last
-        link[NEXT] = self.root
-
-        self.hits += 1
-
-        return link[VALUE]
