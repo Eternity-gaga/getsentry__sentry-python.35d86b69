@@ -39,9 +39,6 @@ class SqlalchemyIntegration(Integration):
                 "Unparsable SQLAlchemy version: {}".format(SQLALCHEMY_VERSION)
             )
 
-        if version < (1, 2):
-            raise DidNotEnable("SQLAlchemy 1.2 or newer required.")
-
         listen(Engine, "before_cursor_execute", _before_cursor_execute)
         listen(Engine, "after_cursor_execute", _after_cursor_execute)
         listen(Engine, "handle_error", _handle_error)
