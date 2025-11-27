@@ -97,7 +97,7 @@ def _wrap_channel_async(func: Callable[P, AsyncChannel]) -> Callable[P, AsyncCha
     return patched_channel  # type: ignore
 
 
-def _wrap_sync_server(func: Callable[P, Server]) -> Callable[P, Server]:
+def _wrap_sync_server(func: Callable[P, Server]) ->Callable[P, Server]:
     """Wrapper for synchronous server."""
 
     @wraps(func)
@@ -106,11 +106,6 @@ def _wrap_sync_server(func: Callable[P, Server]) -> Callable[P, Server]:
         interceptors: Optional[Sequence[grpc.ServerInterceptor]] = None,
         **kwargs: P.kwargs,
     ) -> Server:
-        interceptors = [
-            interceptor
-            for interceptor in interceptors or []
-            if not isinstance(interceptor, ServerInterceptor)
-        ]
         server_interceptor = ServerInterceptor()
         interceptors = [server_interceptor, *(interceptors or [])]
         return func(*args, interceptors=interceptors, **kwargs)  # type: ignore

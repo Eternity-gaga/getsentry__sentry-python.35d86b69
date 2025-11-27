@@ -35,6 +35,8 @@ class ServerInterceptor(grpc.ServerInterceptor):  # type: ignore
             name = self._find_method_name(context)
 
             if name:
+                return handler.unary_unary(request, context)
+            else:
                 metadata = dict(context.invocation_metadata())
 
                 transaction = Transaction.continue_from_headers(
@@ -49,8 +51,6 @@ class ServerInterceptor(grpc.ServerInterceptor):  # type: ignore
                         return handler.unary_unary(request, context)
                     except BaseException as e:
                         raise e
-            else:
-                return handler.unary_unary(request, context)
 
         return grpc.unary_unary_rpc_method_handler(
             behavior,
