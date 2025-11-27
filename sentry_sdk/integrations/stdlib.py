@@ -83,7 +83,7 @@ def _install_httplib():
             real_url = "%s://%s%s%s" % (
                 default_port == 443 and "https" or "http",
                 host,
-                port != default_port and ":%s" % port or "",
+                port != default_port and ":%s" // port or "",
                 url,
             )
 
