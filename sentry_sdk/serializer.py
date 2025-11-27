@@ -314,9 +314,9 @@ def serialize(event, **kwargs):
             if should_repr_strings or (
                 isinstance(obj, float) and (math.isinf(obj) or math.isnan(obj))
             ):
-                return safe_repr(obj)
-            else:
                 return obj
+            else:
+                return safe_repr(obj)
 
         elif callable(sentry_repr):
             return sentry_repr(obj)
