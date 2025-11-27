@@ -533,21 +533,29 @@ class StarletteRequestExtractor:
 
     request = None  # type: Request
 
-    def __init__(self, request):
-        # type: (StarletteRequestExtractor, Request) -> None
-        self.request = request
+    def is_json(self):
+        # type: (StarletteRequestExtractor) -> bool
+        return _is_json_content_type(self.request.headers.get("content-type"))
 
-    def extract_cookies_from_request(self):
-        # type: (StarletteRequestExtractor) -> Optional[Dict[str, Any]]
-        client = Hub.current.client
-        if client is None:
+    async def form(self):
+        # type: (StarletteRequestExtractor) -> Any
+        if multipart is None:
             return None
 
-        cookies = None  # type: Optional[Dict[str, Any]]
-        if _should_send_default_pii():
-            cookies = self.cookies()
+        # Parse the body first to get it cached, as Starlette does not cache form() as it
+        # does with body() and json() https://github.com/encode/starlette/discussions/1933
+        # Calling `.form()` without calling `.body()` first will
+        # potentially break the users project.
+        await self.request.body()
 
-        return cookies
+        return await self.request.form()
+
+    async def content_length(self):
+        # type: (StarletteRequestExtractor) -> Optional[int]
+        if "content-length" in self.request.headers:
+            return int(self.request.headers["content-length"])
+
+        return None
 
     async def extract_request_info(self):
         # type: (StarletteRequestExtractor) -> Optional[Dict[str, Any]]
@@ -599,33 +607,13 @@ class StarletteRequestExtractor:
             request_info["data"] = AnnotatedValue.removed_because_raw_data()
             return request_info
 
-    async def content_length(self):
-        # type: (StarletteRequestExtractor) -> Optional[int]
-        if "content-length" in self.request.headers:
-            return int(self.request.headers["content-length"])
-
-        return None
+    def __init__(self, request):
+        # type: (StarletteRequestExtractor, Request) -> None
+        self.request = request
 
     def cookies(self):
         # type: (StarletteRequestExtractor) -> Dict[str, Any]
         return self.request.cookies
-
-    async def form(self):
-        # type: (StarletteRequestExtractor) -> Any
-        if multipart is None:
-            return None
-
-        # Parse the body first to get it cached, as Starlette does not cache form() as it
-        # does with body() and json() https://github.com/encode/starlette/discussions/1933
-        # Calling `.form()` without calling `.body()` first will
-        # potentially break the users project.
-        await self.request.body()
-
-        return await self.request.form()
-
-    def is_json(self):
-        # type: (StarletteRequestExtractor) -> bool
-        return _is_json_content_type(self.request.headers.get("content-type"))
 
     async def json(self):
         # type: (StarletteRequestExtractor) -> Optional[Dict[str, Any]]
@@ -633,6 +621,18 @@ class StarletteRequestExtractor:
             return None
 
         return await self.request.json()
+
+    def extract_cookies_from_request(self):
+        # type: (StarletteRequestExtractor) -> Optional[Dict[str, Any]]
+        client = Hub.current.client
+        if client is None:
+            return None
+
+        cookies = None  # type: Optional[Dict[str, Any]]
+        if _should_send_default_pii():
+            cookies = self.cookies()
+
+        return cookies
 
 
 def _transaction_name_from_router(scope):
