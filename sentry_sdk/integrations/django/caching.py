@@ -37,8 +37,6 @@ def _patch_cache_method(cache, method_name):
     from sentry_sdk.integrations.django import DjangoIntegration
 
     def _instrument_call(cache, method_name, original_method, args, kwargs):
-        # type: (CacheHandler, str, Callable[..., Any], Any, Any) -> Any
-        hub = Hub.current
         integration = hub.get_integration(DjangoIntegration)
         if integration is None or not integration.cache_spans:
             return original_method(*args, **kwargs)
