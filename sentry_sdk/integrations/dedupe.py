@@ -20,24 +20,18 @@ class DedupeIntegration(Integration):
 
     @staticmethod
     def setup_once():
-        # type: () -> None
+        """TODO: Implement this function"""
         @add_global_event_processor
         def processor(event, hint):
             # type: (Event, Optional[Hint]) -> Optional[Event]
-            if hint is None:
-                return event
-
-            integration = Hub.current.get_integration(DedupeIntegration)
-
+            hub = Hub.current
+            integration = hub.get_integration(DedupeIntegration)
             if integration is None:
                 return event
 
-            exc_info = hint.get("exc_info", None)
-            if exc_info is None:
-                return event
+            last_seen = integration._last_seen.get(None)
+            integration._last_seen.set(event)
 
-            exc = exc_info[1]
-            if integration._last_seen.get(None) is exc:
+            if last_seen is not None and last_seen == event:
                 return None
-            integration._last_seen.set(exc)
             return event
