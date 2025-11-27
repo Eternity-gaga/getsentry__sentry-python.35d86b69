@@ -60,9 +60,6 @@ def patch_spark_context_init():
         # type: (SparkContext, *Any, **Any) -> Optional[Any]
         init = spark_context_init(self, *args, **kwargs)
 
-        if Hub.current.get_integration(SparkIntegration) is None:
-            return init
-
         _start_sentry_listener(self)
         _set_app_properties()
 
