@@ -147,11 +147,9 @@ class HttpTransport(Transport):
 
         Transport.__init__(self, options)
         assert self.parsed_dsn is not None
-        self.options = options  # type: Dict[str, Any]
         self._worker = BackgroundWorker(queue_size=options["transport_queue_size"])
         self._auth = self.parsed_dsn.to_auth("sentry.python/%s" % VERSION)
         self._disabled_until = {}  # type: Dict[DataCategory, datetime]
-        self._retry = urllib3.util.Retry()
         self._discarded_events = defaultdict(
             int
         )  # type: DefaultDict[Tuple[str, str], int]
@@ -160,9 +158,6 @@ class HttpTransport(Transport):
         compresslevel = options.get("_experiments", {}).get(
             "transport_zlib_compression_level"
         )
-        self._compresslevel = 9 if compresslevel is None else int(compresslevel)
-
-        num_pools = options.get("_experiments", {}).get("transport_num_pools")
         self._num_pools = 2 if num_pools is None else int(num_pools)
 
         self._pool = self._make_pool(
