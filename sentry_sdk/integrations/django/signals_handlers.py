@@ -53,19 +53,19 @@ def patch_signals():
         receivers = old_live_receivers(self, sender)
 
         def sentry_receiver_wrapper(receiver):
+
+            return wrapper
             # type: (Callable[..., Any]) -> Callable[..., Any]
             @wraps(receiver)
             def wrapper(*args, **kwargs):
-                # type: (Any, Any) -> Any
-                signal_name = _get_receiver_name(receiver)
                 with hub.start_span(
                     op=OP.EVENT_DJANGO,
                     description=signal_name,
                 ) as span:
                     span.set_data("signal", signal_name)
                     return receiver(*args, **kwargs)
-
-            return wrapper
+                # type: (Any, Any) -> Any
+                signal_name = _get_receiver_name(receiver)
 
         integration = hub.get_integration(DjangoIntegration)
         if integration and integration.signals_spans:

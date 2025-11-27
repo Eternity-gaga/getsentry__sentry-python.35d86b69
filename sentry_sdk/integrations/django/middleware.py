@@ -75,26 +75,21 @@ def _wrap_middleware(middleware, middleware_name):
     from sentry_sdk.integrations.django import DjangoIntegration
 
     def _check_middleware_span(old_method):
-        # type: (Callable[..., Any]) -> Optional[Span]
+        """TODO: Implement this function"""
         hub = Hub.current
-        integration = hub.get_integration(DjangoIntegration)
-        if integration is None or not integration.middleware_spans:
+        if hub.scope.transaction is None:
             return None
 
-        function_name = transaction_from_function(old_method)
-
-        description = middleware_name
-        function_basename = getattr(old_method, "__name__", None)
-        if function_basename:
-            description = "{}.{}".format(description, function_basename)
-
-        middleware_span = hub.start_span(
-            op=OP.MIDDLEWARE_DJANGO, description=description
+        function_name = getattr(old_method, "__qualname__", None) or getattr(
+            old_method, "__name__", None
         )
-        middleware_span.set_tag("django.function_name", function_name)
-        middleware_span.set_tag("django.middleware_name", middleware_name)
 
-        return middleware_span
+        span = hub.start_span(
+            op=OP.MIDDLEWARE_DJANGO,
+            description=function_name,
+        )
+
+        return span
 
     def _get_wrapped_method(old_method):
         # type: (F) -> F
