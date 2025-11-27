@@ -508,13 +508,10 @@ def _get_aggregator_and_update_tags(key, tags):
     client = hub.client
     if client is None or client.metrics_aggregator is None:
         return None, tags
-
-    updated_tags = dict(tags or ())  # type: Dict[str, MetricTagValue]
     updated_tags.setdefault("release", client.options["release"])
     updated_tags.setdefault("environment", client.options["environment"])
 
     scope = hub.scope
-    transaction_source = scope._transaction_info.get("source")
     if transaction_source in GOOD_TRANSACTION_SOURCES:
         transaction = scope._transaction
         if transaction:
