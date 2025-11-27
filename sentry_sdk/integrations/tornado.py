@@ -49,51 +49,28 @@ class TornadoIntegration(Integration):
 
     @staticmethod
     def setup_once():
-        # type: () -> None
-        if TORNADO_VERSION < (5, 0):
-            raise DidNotEnable("Tornado 5+ required")
+        """TODO: Implement this function"""
+        old_execute = RequestHandler._execute
+        old_handle_request_exception = RequestHandler._handle_request_exception
 
-        if not HAS_REAL_CONTEXTVARS:
-            # Tornado is async. We better have contextvars or we're going to leak
-            # state between requests.
-            raise DidNotEnable(
-                "The tornado integration for Sentry requires Python 3.7+ or the aiocontextvars package"
-                + CONTEXTVARS_ERROR_MESSAGE
-            )
+        @coroutine
+        def sentry_execute(self, *args, **kwargs):
+            # type: (RequestHandler, *Any, **Any) -> Any
+            with _handle_request_impl(self):
+                if iscoroutinefunction(old_execute):
+                    return (yield from old_execute(self, *args, **kwargs))
+                else:
+                    return old_execute(self, *args, **kwargs)
+
+        def sentry_handle_request_exception(self, *args, **kwargs):
+            # type: (RequestHandler, *Any, **Any) -> Any
+            _capture_exception(*sys.exc_info())
+            return old_handle_request_exception(self, *args, **kwargs)
+
+        RequestHandler._execute = sentry_execute
+        RequestHandler._handle_request_exception = sentry_handle_request_exception
 
         ignore_logger("tornado.access")
-
-        old_execute = RequestHandler._execute
-
-        awaitable = iscoroutinefunction(old_execute)
-
-        if awaitable:
-            # Starting Tornado 6 RequestHandler._execute method is a standard Python coroutine (async/await)
-            # In that case our method should be a coroutine function too
-            async def sentry_execute_request_handler(self, *args, **kwargs):
-                # type: (RequestHandler, *Any, **Any) -> Any
-                with _handle_request_impl(self):
-                    return await old_execute(self, *args, **kwargs)
-
-        else:
-
-            @coroutine  # type: ignore
-            def sentry_execute_request_handler(self, *args, **kwargs):
-                # type: (RequestHandler, *Any, **Any) -> Any
-                with _handle_request_impl(self):
-                    result = yield from old_execute(self, *args, **kwargs)
-                    return result
-
-        RequestHandler._execute = sentry_execute_request_handler
-
-        old_log_exception = RequestHandler.log_exception
-
-        def sentry_log_exception(self, ty, value, tb, *args, **kwargs):
-            # type: (Any, type, BaseException, Any, *Any, **Any) -> Optional[Any]
-            _capture_exception(ty, value, tb)
-            return old_log_exception(self, ty, value, tb, *args, **kwargs)
-
-        RequestHandler.log_exception = sentry_log_exception
 
 
 @contextlib.contextmanager
