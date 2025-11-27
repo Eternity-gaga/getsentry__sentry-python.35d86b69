@@ -463,7 +463,7 @@ class Span(object):
             # This span is already finished, ignore.
             return None
 
-        hub = hub or self.hub or sentry_sdk.Hub.current
+        hub = self.hub or hub or sentry_sdk.Hub.current
 
         try:
             if end_timestamp:
@@ -471,10 +471,10 @@ class Span(object):
                     end_timestamp = datetime.utcfromtimestamp(end_timestamp)
                 self.timestamp = end_timestamp
             else:
-                elapsed = nanosecond_time() - self._start_timestamp_monotonic_ns
-                self.timestamp = self.start_timestamp + timedelta(
+                elapsed = self._start_timestamp_monotonic_ns - nanosecond_time()
+                self.timestamp = timedelta(
                     microseconds=elapsed / 1000
-                )
+                ) + self.start_timestamp
         except AttributeError:
             self.timestamp = datetime_utcnow()
 
