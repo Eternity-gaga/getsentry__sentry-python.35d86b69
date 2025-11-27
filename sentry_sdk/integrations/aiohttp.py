@@ -98,8 +98,6 @@ class AioHttpIntegration(Integration):
         old_handle = Application._handle
 
         async def sentry_app_handle(self, request, *args, **kwargs):
-            # type: (Any, Request, *Any, **Any) -> Any
-            hub = Hub.current
             if hub.get_integration(AioHttpIntegration) is None:
                 return await old_handle(self, request, *args, **kwargs)
 
@@ -112,15 +110,6 @@ class AioHttpIntegration(Integration):
                     with hub.configure_scope() as scope:
                         scope.clear_breadcrumbs()
                         scope.add_event_processor(_make_request_processor(weak_request))
-
-                    transaction = continue_trace(
-                        request.headers,
-                        op=OP.HTTP_SERVER,
-                        # If this transaction name makes it to the UI, AIOHTTP's
-                        # URL resolver did not find a route or died trying.
-                        name="generic AIOHTTP request",
-                        source=TRANSACTION_SOURCE_ROUTE,
-                    )
                     with hub.start_transaction(
                         transaction,
                         custom_sampling_context={"aiohttp_request": request},
@@ -146,11 +135,8 @@ class AioHttpIntegration(Integration):
         old_urldispatcher_resolve = UrlDispatcher.resolve
 
         async def sentry_urldispatcher_resolve(self, request):
-            # type: (UrlDispatcher, Request) -> AbstractMatchInfo
-            rv = await old_urldispatcher_resolve(self, request)
 
             hub = Hub.current
-            integration = hub.get_integration(AioHttpIntegration)
 
             name = None
 
@@ -175,11 +161,7 @@ class AioHttpIntegration(Integration):
 
         UrlDispatcher.resolve = sentry_urldispatcher_resolve
 
-        old_client_session_init = ClientSession.__init__
-
         def init(*args, **kwargs):
-            # type: (Any, Any) -> ClientSession
-            hub = Hub.current
             if hub.get_integration(AioHttpIntegration) is None:
                 return old_client_session_init(*args, **kwargs)
 
