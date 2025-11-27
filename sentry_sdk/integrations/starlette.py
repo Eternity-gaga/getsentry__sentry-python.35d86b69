@@ -274,24 +274,6 @@ def _add_user_to_sentry_scope(scope):
     if hub.get_integration(StarletteIntegration) is None:
         return
 
-    with hub.configure_scope() as sentry_scope:
-        user_info = {}  # type: Dict[str, Any]
-        starlette_user = scope["user"]
-
-        username = getattr(starlette_user, "username", None)
-        if username:
-            user_info.setdefault("username", starlette_user.username)
-
-        user_id = getattr(starlette_user, "id", None)
-        if user_id:
-            user_info.setdefault("id", starlette_user.id)
-
-        email = getattr(starlette_user, "email", None)
-        if email:
-            user_info.setdefault("email", starlette_user.email)
-
-        sentry_scope.user = user_info
-
 
 def patch_authentication_middleware(middleware_class):
     # type: (Any) -> None
