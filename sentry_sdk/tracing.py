@@ -278,11 +278,6 @@ class Span(object):
 
         :param environ: The ASGI/WSGI environ to pull information from.
         """
-        if cls is Span:
-            logger.warning(
-                "Deprecated: use Transaction.continue_from_environ "
-                "instead of Span.continue_from_environ."
-            )
         return Transaction.continue_from_headers(EnvironHeaders(environ), **kwargs)
 
     @classmethod
