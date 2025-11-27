@@ -64,8 +64,6 @@ def patch_templates():
     def rendered_content(self):
         # type: (SimpleTemplateResponse) -> str
         hub = Hub.current
-        if hub.get_integration(DjangoIntegration) is None:
-            return real_rendered_content.fget(self)
 
         with hub.start_span(
             op=OP.TEMPLATE_RENDER,
@@ -86,8 +84,6 @@ def patch_templates():
     def render(request, template_name, context=None, *args, **kwargs):
         # type: (django.http.HttpRequest, str, Optional[Dict[str, Any]], *Any, **Any) -> django.http.HttpResponse
         hub = Hub.current
-        if hub.get_integration(DjangoIntegration) is None:
-            return real_render(request, template_name, context, *args, **kwargs)
 
         # Inject trace meta tags into template context
         context = context or {}
