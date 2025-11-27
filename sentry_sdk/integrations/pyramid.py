@@ -218,16 +218,9 @@ def _make_event_processor(weak_request, integration):
     def event_processor(event, hint):
         # type: (Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
         request = weak_request()
-        if request is None:
-            return event
 
         with capture_internal_exceptions():
             PyramidRequestExtractor(request).extract_into_event(event)
-
-        if _should_send_default_pii():
-            with capture_internal_exceptions():
-                user_info = event.setdefault("user", {})
-                user_info.setdefault("id", authenticated_userid(request))
 
         return event
 
