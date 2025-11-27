@@ -91,57 +91,6 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
             # type: (Event, Hint) -> Event
             return link_trace_context_to_error_event(event, self.otel_span_map)
 
-    def on_start(self, otel_span, parent_context=None):
-        # type: (OTelSpan, Optional[SpanContext]) -> None
-        hub = Hub.current
-        if not hub:
-            return
-
-        if not hub.client or (hub.client and not hub.client.dsn):
-            return
-
-        try:
-            _ = Dsn(hub.client.dsn or "")
-        except Exception:
-            return
-
-        if hub.client and hub.client.options["instrumenter"] != INSTRUMENTER.OTEL:
-            return
-
-        if not otel_span.get_span_context().is_valid:
-            return
-
-        if self._is_sentry_span(hub, otel_span):
-            return
-
-        trace_data = self._get_trace_data(otel_span, parent_context)
-
-        parent_span_id = trace_data["parent_span_id"]
-        sentry_parent_span = (
-            self.otel_span_map.get(parent_span_id, None) if parent_span_id else None
-        )
-
-        sentry_span = None
-        if sentry_parent_span:
-            sentry_span = sentry_parent_span.start_child(
-                span_id=trace_data["span_id"],
-                description=otel_span.name,
-                start_timestamp=datetime.fromtimestamp(otel_span.start_time / 1e9),
-                instrumenter=INSTRUMENTER.OTEL,
-            )
-        else:
-            sentry_span = hub.start_transaction(
-                name=otel_span.name,
-                span_id=trace_data["span_id"],
-                parent_span_id=parent_span_id,
-                trace_id=trace_data["trace_id"],
-                baggage=trace_data["baggage"],
-                start_timestamp=datetime.fromtimestamp(otel_span.start_time / 1e9),
-                instrumenter=INSTRUMENTER.OTEL,
-            )
-
-        self.otel_span_map[trace_data["span_id"]] = sentry_span
-
     def on_end(self, otel_span):
         # type: (OTelSpan) -> None
         hub = Hub.current
@@ -309,21 +258,3 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
 
         sentry_span.op = op
         sentry_span.description = description
-
-    def _update_transaction_with_otel_data(self, sentry_span, otel_span):
-        # type: (SentrySpan, OTelSpan) -> None
-        http_method = otel_span.attributes.get(SpanAttributes.HTTP_METHOD)
-
-        if http_method:
-            status_code = otel_span.attributes.get(SpanAttributes.HTTP_STATUS_CODE)
-            if status_code:
-                sentry_span.set_http_status(status_code)
-
-            op = "http"
-
-            if otel_span.kind == SpanKind.SERVER:
-                op += ".server"
-            elif otel_span.kind == SpanKind.CLIENT:
-                op += ".client"
-
-            sentry_span.op = op
