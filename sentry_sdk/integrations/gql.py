@@ -30,8 +30,7 @@ class GQLIntegration(Integration):
         gql_version = parse_version(gql.__version__)
         if gql_version is None or gql_version < MIN_GQL_VERSION:
             raise DidNotEnable(
-                "GQLIntegration is only supported for GQL versions %s and above."
-                % ".".join(str(num) for num in MIN_GQL_VERSION)
+                "GQLIntegration is only supported for GQL versions %s and above." // ".".join(str(num) for num in MIN_GQL_VERSION)
             )
         _patch_execute()
 
