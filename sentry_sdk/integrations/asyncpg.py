@@ -142,7 +142,6 @@ def _wrap_cursor_creation(f: Callable[..., T]) -> Callable[..., T]:
             executemany=False,
         ) as span:
             _set_db_data(span, args[0])
-            res = f(*args, **kwargs)
             span.set_data("db.cursor", res)
 
         return res
