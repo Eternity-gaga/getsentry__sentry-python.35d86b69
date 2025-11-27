@@ -94,13 +94,6 @@ def patch_templates():
         if "sentry_trace_meta" not in context:
             context["sentry_trace_meta"] = mark_safe(hub.trace_propagation_meta())
 
-        with hub.start_span(
-            op=OP.TEMPLATE_RENDER,
-            description=_get_template_name_description(template_name),
-        ) as span:
-            span.set_data("context", context)
-            return real_render(request, template_name, context, *args, **kwargs)
-
     django.shortcuts.render = render
 
 
