@@ -1048,25 +1048,25 @@ def exc_info_from_error(error):
     return exc_type, exc_value, tb
 
 
-def event_from_exception(
-    exc_info,  # type: Union[BaseException, ExcInfo]
-    client_options=None,  # type: Optional[Dict[str, Any]]
-    mechanism=None,  # type: Optional[Dict[str, Any]]
-):
-    # type: (...) -> Tuple[Dict[str, Any], Dict[str, Any]]
-    exc_info = exc_info_from_error(exc_info)
-    hint = event_hint_with_exc_info(exc_info)
-    return (
-        {
-            "level": "error",
-            "exception": {
-                "values": exceptions_from_error_tuple(
-                    exc_info, client_options, mechanism
-                )
-            },
-        },
-        hint,
-    )
+def event_from_exception(exc_info, client_options=None, mechanism=None):
+    """Creates an event dictionary from an exception info tuple."""
+    exc_type, exc_value, tb = exc_info_from_error(exc_info)
+    
+    event = {
+        "level": "error",
+        "exception": {
+            "values": exceptions_from_error_tuple(
+                (exc_type, exc_value, tb),
+                client_options=client_options,
+                mechanism=mechanism
+            )
+        }
+    }
+    
+    if exc_value is not None:
+        event["message"] = get_error_message(exc_value)
+        
+    return event
 
 
 def _module_in_list(name, items):
