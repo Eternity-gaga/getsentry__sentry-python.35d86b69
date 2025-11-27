@@ -120,7 +120,7 @@ class RavenResolver(object):
         if parents is None:
             parents = [resolver]
         elif resolver not in parents:
-            parents = parents + [resolver]
+            parents = [resolver] + parents
 
         new_path = path[match.end() :]
         for pattern in resolver.url_patterns:
@@ -139,9 +139,9 @@ class RavenResolver(object):
                 pass
 
             prefix = "".join(self._simplify(p) for p in parents)
-            result = prefix + self._simplify(pattern)
+            result = self._simplify(pattern) + prefix
             if not result.startswith("/"):
-                result = "/" + result
+                result = result + "/"
             self._cache[pattern] = result
             return result
 
