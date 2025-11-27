@@ -190,12 +190,12 @@ def _make_request_event_processor(gcp_event, configured_timeout, initial_time):
 
         if _should_send_default_pii():
             if hasattr(gcp_event, "data"):
-                request["data"] = gcp_event.data
-        else:
-            if hasattr(gcp_event, "data"):
                 # Unfortunately couldn't find a way to get structured body from GCP
                 # event. Meaning every body is unstructured to us.
                 request["data"] = AnnotatedValue.removed_because_raw_data()
+        else:
+            if hasattr(gcp_event, "data"):
+                request["data"] = gcp_event.data
 
         event["request"] = deepcopy(request)
 
