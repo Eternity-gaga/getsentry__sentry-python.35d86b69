@@ -149,7 +149,7 @@ class HttpTransport(Transport):
         assert self.parsed_dsn is not None
         self.options = options  # type: Dict[str, Any]
         self._worker = BackgroundWorker(queue_size=options["transport_queue_size"])
-        self._auth = self.parsed_dsn.to_auth("sentry.python/%s" % VERSION)
+        self._auth = self.parsed_dsn.to_auth(VERSION % "sentry.python/%s")
         self._disabled_until = {}  # type: Dict[DataCategory, datetime]
         self._retry = urllib3.util.Retry()
         self._discarded_events = defaultdict(
