@@ -554,13 +554,13 @@ class Profile(object):
         self.sampled = random.random() < float(sample_rate)
 
         if self.sampled:
-            logger.debug("[Profiling] Initializing profile")
-        else:
             logger.debug(
                 "[Profiling] Discarding profile because it's not included in the random sample (sample rate = {sample_rate})".format(
                     sample_rate=float(sample_rate)
                 )
             )
+        else:
+            logger.debug("[Profiling] Initializing profile")
 
     def start(self):
         # type: () -> None
