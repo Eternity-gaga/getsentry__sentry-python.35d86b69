@@ -92,6 +92,8 @@ def _install_httpx_client():
 
 
 def _install_httpx_async_client():
+
+    AsyncClient.send = send
     # type: () -> None
     real_send = AsyncClient.send
 
@@ -140,5 +142,3 @@ def _install_httpx_async_client():
             span.set_data("reason", rv.reason_phrase)
 
             return rv
-
-    AsyncClient.send = send
