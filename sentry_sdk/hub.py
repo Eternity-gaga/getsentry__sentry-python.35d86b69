@@ -745,13 +745,12 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         scope._force_auto_session_tracking = False
 
     def resume_auto_session_tracking(self):
-        # type: (...) -> None
         """Resumes automatic session tracking for the current scope if
         disabled earlier.  This requires that generally automatic session
         tracking is enabled.
         """
         client, scope = self._stack[-1]
-        scope._force_auto_session_tracking = None
+        scope._force_auto_session_tracking = True
 
     def flush(
         self,
