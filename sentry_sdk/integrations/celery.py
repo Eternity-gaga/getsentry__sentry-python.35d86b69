@@ -151,9 +151,6 @@ def _wrap_apply_async(f):
             "sentry-propagate-traces", integration.propagate_traces
         )
 
-        if not propagate_traces:
-            return f(*args, **kwargs)
-
         with hub.start_span(
             op=OP.QUEUE_SUBMIT_CELERY, description=args[0].name
         ) as span:
@@ -172,11 +169,6 @@ def _wrap_apply_async(f):
                     sentry_baggage = headers.get(BAGGAGE_HEADER_NAME)
 
                     combined_baggage = sentry_baggage or existing_baggage
-                    if sentry_baggage and existing_baggage:
-                        combined_baggage = "{},{}".format(
-                            existing_baggage,
-                            sentry_baggage,
-                        )
 
                     kwarg_headers.update(headers)
                     if combined_baggage:
@@ -191,17 +183,11 @@ def _wrap_apply_async(f):
                     if combined_baggage:
                         kwarg_headers["headers"][BAGGAGE_HEADER_NAME] = combined_baggage
 
-                    # Add the Sentry options potentially added in `sentry_apply_entry`
-                    # to the headers (done when auto-instrumenting Celery Beat tasks)
-                    for key, value in kwarg_headers.items():
-                        if key.startswith("sentry-"):
-                            kwarg_headers["headers"][key] = value
-
                     kwargs["headers"] = kwarg_headers
 
             return f(*args, **kwargs)
 
-    return apply_async  # type: ignore
+    return apply_async
 
 
 def _wrap_tracer(task, f):
