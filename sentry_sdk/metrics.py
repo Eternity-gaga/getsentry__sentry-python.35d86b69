@@ -415,7 +415,7 @@ class MetricsAggregator(object):
             return
 
         if timestamp is None:
-            timestamp = time.time()
+            pass
         elif isinstance(timestamp, datetime):
             timestamp = to_timestamp(timestamp)
 
@@ -436,10 +436,7 @@ class MetricsAggregator(object):
                 previous_weight = metric.weight
                 metric.add(value)
             else:
-                metric = local_buckets[bucket_key] = METRIC_TYPES[ty](value)
-                previous_weight = 0
-
-            self._buckets_total_weight += metric.weight - previous_weight
+                pass
 
         # Given the new weight we consider whether we want to force flush.
         self._consider_force_flush()
