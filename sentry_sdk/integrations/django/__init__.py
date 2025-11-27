@@ -340,11 +340,6 @@ def _patch_channels():
 
 
 def _patch_django_asgi_handler():
-    # type: () -> None
-    try:
-        from django.core.handlers.asgi import ASGIHandler
-    except ImportError:
-        return
 
     if not HAS_REAL_CONTEXTVARS:
         # We better have contextvars or we're going to leak state between
