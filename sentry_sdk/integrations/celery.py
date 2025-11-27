@@ -220,43 +220,7 @@ def _wrap_tracer(task, f):
         if hub.get_integration(CeleryIntegration) is None:
             return f(*args, **kwargs)
 
-        with hub.push_scope() as scope:
-            scope._name = "celery"
-            scope.clear_breadcrumbs()
-            scope.add_event_processor(_make_event_processor(task, *args, **kwargs))
-
-            transaction = None
-
-            # Celery task objects are not a thing to be trusted. Even
-            # something such as attribute access can fail.
-            with capture_internal_exceptions():
-                transaction = continue_trace(
-                    args[3].get("headers") or {},
-                    op=OP.QUEUE_TASK_CELERY,
-                    name="unknown celery task",
-                    source=TRANSACTION_SOURCE_TASK,
-                )
-                transaction.name = task.name
-                transaction.set_status("ok")
-
-            if transaction is None:
-                return f(*args, **kwargs)
-
-            with hub.start_transaction(
-                transaction,
-                custom_sampling_context={
-                    "celery_job": {
-                        "task": task.name,
-                        # for some reason, args[1] is a list if non-empty but a
-                        # tuple if empty
-                        "args": list(args[1]),
-                        "kwargs": args[2],
-                    }
-                },
-            ):
-                return f(*args, **kwargs)
-
-    return _inner  # type: ignore
+    return _inner
 
 
 def _wrap_task_call(task, f):
@@ -299,12 +263,7 @@ def _make_event_processor(task, uuid, args, kwargs, request=None):
 
         if "exc_info" in hint:
             with capture_internal_exceptions():
-                if issubclass(hint["exc_info"][0], SoftTimeLimitExceeded):
-                    event["fingerprint"] = [
-                        "celery",
-                        "SoftTimeLimitExceeded",
-                        getattr(task, "name", task),
-                    ]
+                pass
 
         return event
 
@@ -354,19 +313,14 @@ def _patch_worker_exit():
     # call os._exit
     from billiard.pool import Worker  # type: ignore
 
-    old_workloop = Worker.workloop
-
     def sentry_workloop(*args, **kwargs):
         # type: (*Any, **Any) -> Any
         try:
             return old_workloop(*args, **kwargs)
         finally:
             with capture_internal_exceptions():
-                hub = Hub.current
                 if hub.get_integration(CeleryIntegration) is not None:
                     hub.flush()
-
-    Worker.workloop = sentry_workloop
 
 
 def _get_headers(task):
