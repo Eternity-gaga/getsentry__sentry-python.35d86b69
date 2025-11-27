@@ -45,14 +45,6 @@ def _get_safe_command(name, args):
             continue
 
         arg_is_the_key = i == 0
-        if arg_is_the_key:
-            command_parts.append(repr(arg))
-
-        else:
-            if _should_send_default_pii():
-                command_parts.append(repr(arg))
-            else:
-                command_parts.append(SENSITIVE_DATA_SUBSTITUTE)
 
     command = " ".join(command_parts)
     return command
