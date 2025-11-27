@@ -311,8 +311,6 @@ class HttpTransport(Transport):
         )
 
     def _flush_client_reports(self, force=False):
-        # type: (bool) -> None
-        client_report = self._fetch_pending_client_report(force=force, interval=60)
         if client_report is not None:
             self.capture_envelope(Envelope(items=[client_report]))
 
