@@ -812,17 +812,8 @@ else:
         yield exc_info
 
 
-def exceptions_from_error(
-    exc_type,  # type: Optional[type]
-    exc_value,  # type: Optional[BaseException]
-    tb,  # type: Optional[TracebackType]
-    client_options=None,  # type: Optional[Dict[str, Any]]
-    mechanism=None,  # type: Optional[Dict[str, Any]]
-    exception_id=0,  # type: int
-    parent_id=0,  # type: int
-    source=None,  # type: Optional[str]
-):
-    # type: (...) -> Tuple[int, List[Dict[str, Any]]]
+def exceptions_from_error(exc_type, exc_value, tb, client_options=None,
+    mechanism=None, exception_id=0, parent_id=0, source=None):
     """
     Creates the list of exceptions.
     This can include chained exceptions and exceptions from an ExceptionGroup.
@@ -830,80 +821,57 @@ def exceptions_from_error(
     See the Exception Interface documentation for more details:
     https://develop.sentry.dev/sdk/event-payloads/exception/
     """
-
-    parent = single_exception_from_error_tuple(
-        exc_type=exc_type,
-        exc_value=exc_value,
-        tb=tb,
-        client_options=client_options,
-        mechanism=mechanism,
-        exception_id=exception_id,
-        parent_id=parent_id,
-        source=source,
+    exceptions = []
+    is_exception_group = BaseExceptionGroup is not None and isinstance(
+        exc_value, BaseExceptionGroup
     )
-    exceptions = [parent]
 
-    parent_id = exception_id
-    exception_id += 1
-
-    should_supress_context = hasattr(exc_value, "__suppress_context__") and exc_value.__suppress_context__  # type: ignore
-    if should_supress_context:
-        # Add direct cause.
-        # The field `__cause__` is set when raised with the exception (using the `from` keyword).
-        exception_has_cause = (
-            exc_value
-            and hasattr(exc_value, "__cause__")
-            and exc_value.__cause__ is not None
-        )
-        if exception_has_cause:
-            cause = exc_value.__cause__  # type: ignore
-            (exception_id, child_exceptions) = exceptions_from_error(
-                exc_type=type(cause),
-                exc_value=cause,
-                tb=getattr(cause, "__traceback__", None),
-                client_options=client_options,
-                mechanism=mechanism,
-                exception_id=exception_id,
-                source="__cause__",
-            )
-            exceptions.extend(child_exceptions)
-
-    else:
-        # Add indirect cause.
-        # The field `__context__` is assigned if another exception occurs while handling the exception.
-        exception_has_content = (
-            exc_value
-            and hasattr(exc_value, "__context__")
-            and exc_value.__context__ is not None
-        )
-        if exception_has_content:
-            context = exc_value.__context__  # type: ignore
-            (exception_id, child_exceptions) = exceptions_from_error(
-                exc_type=type(context),
-                exc_value=context,
-                tb=getattr(context, "__traceback__", None),
-                client_options=client_options,
-                mechanism=mechanism,
-                exception_id=exception_id,
-                source="__context__",
-            )
-            exceptions.extend(child_exceptions)
-
-    # Add exceptions from an ExceptionGroup.
-    is_exception_group = exc_value and hasattr(exc_value, "exceptions")
     if is_exception_group:
-        for idx, e in enumerate(exc_value.exceptions):  # type: ignore
-            (exception_id, child_exceptions) = exceptions_from_error(
-                exc_type=type(e),
-                exc_value=e,
-                tb=getattr(e, "__traceback__", None),
-                client_options=client_options,
-                mechanism=mechanism,
-                exception_id=exception_id,
-                parent_id=parent_id,
-                source="exceptions[%s]" % idx,
+        # Add the group itself as the first exception
+        group_exception = single_exception_from_error_tuple(
+            exc_type,
+            exc_value,
+            tb,
+            client_options,
+            mechanism,
+            exception_id,
+            parent_id,
+            source,
+        )
+        exceptions.append(group_exception)
+
+        # Process each contained exception
+        next_id = exception_id + 1
+        for contained_exc in exc_value.exceptions:
+            _, contained_exceptions = exceptions_from_error(
+                type(contained_exc),
+                contained_exc,
+                getattr(contained_exc, "__traceback__", None),
+                client_options,
+                mechanism,
+                next_id,
+                exception_id,
+                source,
             )
-            exceptions.extend(child_exceptions)
+            exceptions.extend(contained_exceptions)
+            next_id += len(contained_exceptions)
+    else:
+        # Regular exception chain
+        for exc_type, exc_value, tb in walk_exception_chain((exc_type, exc_value, tb)):
+            exceptions.append(
+                single_exception_from_error_tuple(
+                    exc_type,
+                    exc_value,
+                    tb,
+                    client_options,
+                    mechanism,
+                    exception_id,
+                    parent_id,
+                    source,
+                )
+            )
+            exception_id += 1
+            parent_id = exception_id - 1
 
     return (exception_id, exceptions)
 
