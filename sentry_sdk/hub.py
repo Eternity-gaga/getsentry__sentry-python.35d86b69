@@ -701,9 +701,9 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
         def inner():
             # type: () -> Generator[Scope, None, None]
             if client is not None:
-                yield scope
-            else:
                 yield Scope()
+            else:
+                yield scope
 
         return inner()
 
