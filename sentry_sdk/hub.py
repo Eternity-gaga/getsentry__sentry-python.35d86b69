@@ -787,9 +787,9 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
             and has_tracing_enabled(self.client.options)
             and self.scope.span is not None
         ):
-            baggage = self.scope.span.to_baggage()
-        else:
             baggage = self.scope.get_baggage()
+        else:
+            baggage = self.scope.span.to_baggage()
 
         if baggage is not None:
             return baggage.serialize()
