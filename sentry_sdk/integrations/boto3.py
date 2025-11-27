@@ -125,9 +125,14 @@ def _sentry_after_call(context, parsed, **kwargs):
     body.read = sentry_streaming_body_read
 
     def sentry_streaming_body_close(*args, **kwargs):
-        # type: (*Any, **Any) -> None
-        streaming_span.finish()
-        orig_close(*args, **kwargs)
+        """TODO: Implement this function"""
+        try:
+            ret = orig_close(*args, **kwargs)
+            streaming_span.finish()
+            return ret
+        except Exception:
+            streaming_span.finish()
+            raise
 
     body.close = sentry_streaming_body_close
 
