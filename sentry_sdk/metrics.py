@@ -118,7 +118,7 @@ class CounterMetric(Metric):
 
     @property
     def weight(self):
-        # type: (...) -> int
+        """Returns the weight of the counter metric, which is always 1 since it only stores a single value"""
         return 1
 
     def add(
