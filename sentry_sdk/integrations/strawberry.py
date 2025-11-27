@@ -84,8 +84,6 @@ def _patch_schema_init():
         extensions = kwargs.get("extensions") or []
 
         if integration.async_execution is not None:
-            should_use_async_extension = integration.async_execution
-        else:
             # try to figure it out ourselves
             should_use_async_extension = _guess_if_using_async(extensions)
 
@@ -94,6 +92,8 @@ def _patch_schema_init():
                 "async" if should_use_async_extension else "sync",
                 "False" if should_use_async_extension else "True",
             )
+        else:
+            should_use_async_extension = integration.async_execution
 
         # remove the built in strawberry sentry extension, if present
         extensions = [
