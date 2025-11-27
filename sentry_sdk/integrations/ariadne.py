@@ -133,9 +133,6 @@ def _make_request_event_processor(data):
     """Add request data and api_target to events."""
 
     def inner(event, hint):
-        # type: (Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
-        if not isinstance(data, dict):
-            return event
 
         with capture_internal_exceptions():
             try:
@@ -151,9 +148,6 @@ def _make_request_event_processor(data):
                 request_info = event.setdefault("request", {})
                 request_info["api_target"] = "graphql"
                 request_info["data"] = data
-
-            elif event.get("request", {}).get("data"):
-                del event["request"]["data"]
 
         return event
 
