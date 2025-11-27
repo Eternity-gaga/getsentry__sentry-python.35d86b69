@@ -276,7 +276,7 @@ def _patch_execute():
         return result
 
     def _sentry_patched_execute_sync(*args, **kwargs):
-        # type: (Any, Any) -> ExecutionResult
+        """TODO: Implement this function"""
         hub = Hub.current
         integration = hub.get_integration(StrawberryIntegration)
         if integration is None:
