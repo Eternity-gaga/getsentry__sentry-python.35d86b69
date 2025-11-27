@@ -167,11 +167,11 @@ class SentryAsyncExtension(SchemaExtension):  # type: ignore
 
         with configure_scope() as scope:
             if scope.span:
+                self.graphql_span = start_span(op=op, description=description)
+            else:
                 self.graphql_span = scope.span.start_child(
                     op=op, description=description
                 )
-            else:
-                self.graphql_span = start_span(op=op, description=description)
 
         self.graphql_span.set_data("graphql.operation.type", operation_type)
         self.graphql_span.set_data("graphql.operation.name", self._operation_name)
