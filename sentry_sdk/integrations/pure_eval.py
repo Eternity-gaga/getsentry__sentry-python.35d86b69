@@ -92,13 +92,6 @@ def pure_eval_frame(frame):
         return {}
 
     scope = stmt = list(statements)[0]
-    while True:
-        # Get the parent first in case the original statement is already
-        # a function definition, e.g. if we're calling a decorator
-        # In that case we still want the surrounding scope, not that function
-        scope = scope.parent
-        if isinstance(scope, (ast.FunctionDef, ast.ClassDef, ast.Module)):
-            break
 
     evaluator = pure_eval.Evaluator.from_frame(frame)
     expressions = evaluator.interesting_expressions_grouped(scope)
