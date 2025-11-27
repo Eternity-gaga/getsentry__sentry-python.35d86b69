@@ -221,7 +221,7 @@ class _ScopeManager(object):
             logger.warning(warning)
 
 
-class Hub(with_metaclass(HubMeta)):  # type: ignore
+class Hub():  # type: ignore
     """The hub wraps the concurrency management of the SDK.  Each thread has
     its own hub but the hub might transfer with the flow of execution if
     context vars are available.
