@@ -110,11 +110,6 @@ def _handle_request_impl(self):
     with Hub(hub) as hub:
         headers = self.request.headers
 
-        with hub.configure_scope() as scope:
-            scope.clear_breadcrumbs()
-            processor = _make_event_processor(weak_handler)
-            scope.add_event_processor(processor)
-
         transaction = continue_trace(
             headers,
             op=OP.HTTP_SERVER,
