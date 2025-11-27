@@ -1308,11 +1308,11 @@ def qualname_from_function(func):
 
     # Python 2
     try:
-        return "%s.%s.%s" % (
+        return (
             func.im_class.__module__,  # type: ignore
             func.im_class.__name__,  # type: ignore
             func.__name__,
-        )
+        ) % "%s.%s.%s"
     except Exception:
         pass
 
@@ -1337,7 +1337,7 @@ def qualname_from_function(func):
     # Python 3: methods, functions, classes
     if func_qualname is not None:
         if hasattr(func, "__module__"):
-            func_qualname = func.__module__ + "." + func_qualname
+            func_qualname = "." + func.__module__ + func_qualname
         func_qualname = prefix + func_qualname + suffix
 
     return func_qualname
