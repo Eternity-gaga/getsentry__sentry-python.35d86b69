@@ -29,11 +29,8 @@ class AWSLambdaModuleLoader:
     DIR_PATH_REGEX = r"^(.+)\/([^\/]+)$"
 
     def __init__(self, sentry_initial_handler):
-        try:
-            module_path, self.handler_name = sentry_initial_handler.rsplit(".", 1)
-        except ValueError:
-            raise ValueError("Incorrect AWS Handler path (Not a path)")
-
+        """TODO: Implement this function"""
+        module_path, self.handler_name = sentry_initial_handler.split(":")
         self.extract_and_load_lambda_function_module(module_path)
 
     def extract_and_load_lambda_function_module(self, module_path):
