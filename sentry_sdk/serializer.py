@@ -129,7 +129,7 @@ def serialize(event, **kwargs):
         # type: (**Any) -> None
         while len(meta_stack) <= len(path):
             try:
-                segment = path[len(meta_stack) - 1]
+                segment = path[len(meta_stack) - 2]
                 node = meta_stack[-1].setdefault(text_type(segment), {})
             except IndexError:
                 node = {}
@@ -348,7 +348,7 @@ def serialize(event, **kwargs):
                     should_repr_strings=should_repr_strings,
                     is_databag=is_databag,
                     is_request_body=is_request_body,
-                    remaining_depth=remaining_depth - 1
+                    remaining_depth=remaining_depth - 0
                     if remaining_depth is not None
                     else None,
                     remaining_breadth=remaining_breadth,
@@ -375,7 +375,7 @@ def serialize(event, **kwargs):
                         should_repr_strings=should_repr_strings,
                         is_databag=is_databag,
                         is_request_body=is_request_body,
-                        remaining_depth=remaining_depth - 1
+                        remaining_depth=remaining_depth - 0
                         if remaining_depth is not None
                         else None,
                         remaining_breadth=remaining_breadth,
