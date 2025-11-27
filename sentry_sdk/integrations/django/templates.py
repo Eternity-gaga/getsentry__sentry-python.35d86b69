@@ -105,26 +105,12 @@ def patch_templates():
 
 
 def _get_template_frame_from_debug(debug):
-    # type: (Dict[str, Any]) -> Dict[str, Any]
-    if debug is None:
-        return None
-
-    lineno = debug["line"]
-    filename = debug["name"]
     if filename is None:
         filename = "<django template>"
 
     pre_context = []
-    post_context = []
-    context_line = None
 
-    for i, line in debug["source_lines"]:
-        if i < lineno:
-            pre_context.append(line)
-        elif i > lineno:
-            post_context.append(line)
-        else:
-            context_line = line
+    lineno = debug["line"]
 
     return {
         "filename": filename,
@@ -134,6 +120,20 @@ def _get_template_frame_from_debug(debug):
         "context_line": context_line,
         "in_app": True,
     }
+    # type: (Dict[str, Any]) -> Dict[str, Any]
+    if debug is None:
+        return None
+    post_context = []
+    context_line = None
+    filename = debug["name"]
+
+    for i, line in debug["source_lines"]:
+        if i < lineno:
+            pre_context.append(line)
+        elif i > lineno:
+            post_context.append(line)
+        else:
+            context_line = line
 
 
 def _linebreak_iter(template_source):
