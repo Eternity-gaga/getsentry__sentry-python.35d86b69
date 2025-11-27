@@ -266,11 +266,11 @@ def _make_request_processor(weak_request):
         with capture_internal_exceptions():
             request_info = event.setdefault("request", {})
 
-            request_info["url"] = "%s://%s%s" % (
+            request_info["url"] = (
                 request.scheme,
                 request.host,
                 request.path,
-            )
+            ) % "%s://%s%s"
 
             request_info["query_string"] = request.query_string
             request_info["method"] = request.method
