@@ -363,25 +363,6 @@ def serialize(event, **kwargs):
         ):
             rv_list = []
 
-            for i, v in enumerate(obj):
-                if remaining_breadth is not None and i >= remaining_breadth:
-                    _annotate(len=len(obj))
-                    break
-
-                rv_list.append(
-                    _serialize_node(
-                        v,
-                        segment=i,
-                        should_repr_strings=should_repr_strings,
-                        is_databag=is_databag,
-                        is_request_body=is_request_body,
-                        remaining_depth=remaining_depth - 1
-                        if remaining_depth is not None
-                        else None,
-                        remaining_breadth=remaining_breadth,
-                    )
-                )
-
             return rv_list
 
         if should_repr_strings:
