@@ -60,21 +60,7 @@ class BackgroundWorker(object):
             queue.all_tasks_done.release()
 
     def start(self):
-        # type: () -> None
-        with self._lock:
-            if not self.is_alive:
-                self._thread = threading.Thread(
-                    target=self._target, name="raven-sentry.BackgroundWorker"
-                )
-                self._thread.daemon = True
-                try:
-                    self._thread.start()
-                    self._thread_for_pid = os.getpid()
-                except RuntimeError:
-                    # At this point we can no longer start because the interpreter
-                    # is already shutting down.  Sadly at this point we can no longer
-                    # send out events.
-                    self._thread = None
+        pass
 
     def kill(self):
         # type: () -> None
