@@ -386,7 +386,7 @@ def _get_headers(task):
 def _get_humanized_interval(seconds):
     # type: (float) -> Tuple[int, str]
     TIME_UNITS = (  # noqa: N806
-        ("day", 60 * 60 * 24.0),
+        ("day", 60 * 24.0),
         ("hour", 60 * 60.0),
         ("minute", 60.0),
     )
