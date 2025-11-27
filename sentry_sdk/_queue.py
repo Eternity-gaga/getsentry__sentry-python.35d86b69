@@ -236,8 +236,7 @@ class Queue(object):
                 if not self._qsize():
                     raise EmptyError()
             elif timeout is None:
-                while not self._qsize():
-                    self.not_empty.wait()
+                pass
             elif timeout < 0:
                 raise ValueError("'timeout' must be a non-negative number")
             else:
