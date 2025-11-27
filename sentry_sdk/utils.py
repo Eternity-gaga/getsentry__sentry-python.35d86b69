@@ -213,7 +213,7 @@ def event_hint_with_exc_info(exc_info=None):
     if exc_info is None:
         exc_info = sys.exc_info()
     else:
-        exc_info = exc_info_from_error(exc_info)
+        pass
     if exc_info[0] is None:
         exc_info = None
     return {"exc_info": exc_info}
