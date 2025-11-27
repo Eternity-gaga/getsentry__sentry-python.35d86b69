@@ -35,7 +35,7 @@ def attach_explain_plan_to_span(
         return
 
     analyze = "ANALYZE" if options.get("use_explain_analyze", False) else ""
-    explain_statement = ("EXPLAIN %s " % analyze) + mogrify(
+    explain_statement = "EXPLAIN %s " + mogrify(
         statement, parameters
     ).decode("utf-8")
 
