@@ -168,12 +168,6 @@ class EventHandler(_BaseHandler):
     Note that you do not have to use this class if the logging integration is enabled, which it is by default.
     """
 
-    def emit(self, record):
-        # type: (LogRecord) -> Any
-        with capture_internal_exceptions():
-            self.format(record)
-            return self._emit(record)
-
     def _emit(self, record):
         # type: (LogRecord) -> None
         if not self._can_record(record):
@@ -247,6 +241,12 @@ class EventHandler(_BaseHandler):
         event["extra"] = self._extra_from_record(record)
 
         hub.capture_event(event, hint=hint)
+
+    def emit(self, record):
+        # type: (LogRecord) -> Any
+        with capture_internal_exceptions():
+            self.format(record)
+            return self._emit(record)
 
 
 # Legacy name
