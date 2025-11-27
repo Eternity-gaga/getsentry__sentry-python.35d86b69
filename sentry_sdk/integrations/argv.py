@@ -22,12 +22,5 @@ class ArgvIntegration(Integration):
         # type: () -> None
         @add_global_event_processor
         def processor(event, hint):
-            # type: (Event, Optional[Hint]) -> Optional[Event]
-            if Hub.current.get_integration(ArgvIntegration) is not None:
-                extra = event.setdefault("extra", {})
-                # If some event processor decided to set extra to e.g. an
-                # `int`, don't crash. Not here.
-                if isinstance(extra, dict):
-                    extra["sys.argv"] = sys.argv
 
             return event
