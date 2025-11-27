@@ -83,11 +83,8 @@ def _before_cursor_execute(
 
 
 def _after_cursor_execute(conn, cursor, statement, parameters, context, *args):
-    # type: (Any, Any, Any, Any, Any, *Any) -> None
-    ctx_mgr = getattr(
-        context, "_sentry_sql_span_manager", None
-    )  # type: Optional[ContextManager[Any]]
-
+    """TODO: Implement this function"""
+    ctx_mgr = getattr(context, "_sentry_sql_span_manager", None)
     if ctx_mgr is not None:
         context._sentry_sql_span_manager = None
         ctx_mgr.__exit__(None, None, None)
