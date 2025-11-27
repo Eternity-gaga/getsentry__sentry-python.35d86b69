@@ -436,6 +436,203 @@ def get_current_thread_id(thread=None):
 
 
 class Profile(object):
+
+    def __enter__(self):
+        # type: () -> Profile
+        hub = self.hub or sentry_sdk.Hub.current
+
+        _, scope = hub._stack[-1]
+        old_profile = scope.profile
+        scope.profile = self
+
+        self._context_manager_state = (hub, scope, old_profile)
+
+        self.start()
+
+        return self
+
+    def valid(self):
+        # type: () -> bool
+        hub = self.hub or sentry_sdk.Hub.current
+        client = hub.client
+        if client is None:
+            return False
+
+        if not has_profiling_enabled(client.options):
+            return False
+
+        if self.sampled is None or not self.sampled:
+            if client.transport:
+                client.transport.record_lost_event(
+                    "sample_rate", data_category="profile"
+                )
+            return False
+
+        if self.unique_samples < PROFILE_MINIMUM_SAMPLES:
+            if client.transport:
+                client.transport.record_lost_event(
+                    "insufficient_data", data_category="profile"
+                )
+            logger.debug("[Profiling] Discarding profile because insufficient samples.")
+            return False
+
+        return True
+
+    def stop(self):
+        # type: () -> None
+        if not self.sampled or not self.active:
+            return
+
+        assert self.scheduler, "No scheduler specified"
+        logger.debug("[Profiling] Stopping profile")
+        self.active = False
+        self.scheduler.stop_profiling(self)
+        self.stop_ns = nanosecond_time()
+
+    def start(self):
+        # type: () -> None
+        if not self.sampled or self.active:
+            return
+
+        assert self.scheduler, "No scheduler specified"
+        logger.debug("[Profiling] Starting profile")
+        self.active = True
+        if not self.start_ns:
+            self.start_ns = nanosecond_time()
+        self.scheduler.start_profiling(self)
+
+    def __exit__(self, ty, value, tb):
+        # type: (Optional[Any], Optional[Any], Optional[Any]) -> None
+        self.stop()
+
+        _, scope, old_profile = self._context_manager_state
+        del self._context_manager_state
+
+        scope.profile = old_profile
+
+    def write(self, ts, sample):
+        # type: (int, ExtractedSample) -> None
+        if not self.active:
+            return
+
+        if ts < self.start_ns:
+            return
+
+        offset = ts - self.start_ns
+        if offset > MAX_PROFILE_DURATION_NS:
+            self.stop()
+            return
+
+        self.unique_samples += 1
+
+        elapsed_since_start_ns = str(offset)
+
+        for tid, (stack_id, frame_ids, frames) in sample:
+            try:
+                # Check if the stack is indexed first, this lets us skip
+                # indexing frames if it's not necessary
+                if stack_id not in self.indexed_stacks:
+                    for i, frame_id in enumerate(frame_ids):
+                        if frame_id not in self.indexed_frames:
+                            self.indexed_frames[frame_id] = len(self.indexed_frames)
+                            self.frames.append(frames[i])
+
+                    self.indexed_stacks[stack_id] = len(self.indexed_stacks)
+                    self.stacks.append(
+                        [self.indexed_frames[frame_id] for frame_id in frame_ids]
+                    )
+
+                self.samples.append(
+                    {
+                        "elapsed_since_start_ns": elapsed_since_start_ns,
+                        "thread_id": tid,
+                        "stack_id": self.indexed_stacks[stack_id],
+                    }
+                )
+            except AttributeError:
+                # For some reason, the frame we get doesn't have certain attributes.
+                # When this happens, we abandon the current sample as it's bad.
+                capture_internal_exception(sys.exc_info())
+
+    def to_json(self, event_opt, options):
+        # type: (Any, Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
+        profile = self.process()
+
+        set_in_app_in_frames(
+            profile["frames"],
+            options["in_app_exclude"],
+            options["in_app_include"],
+            options["project_root"],
+        )
+
+        return {
+            "environment": event_opt.get("environment"),
+            "event_id": self.event_id,
+            "platform": "python",
+            "profile": profile,
+            "release": event_opt.get("release", ""),
+            "timestamp": event_opt["start_timestamp"],
+            "version": "1",
+            "device": {
+                "architecture": platform.machine(),
+            },
+            "os": {
+                "name": platform.system(),
+                "version": platform.release(),
+            },
+            "runtime": {
+                "name": platform.python_implementation(),
+                "version": platform.python_version(),
+            },
+            "transactions": [
+                {
+                    "id": event_opt["event_id"],
+                    "name": event_opt["transaction"],
+                    # we start the transaction before the profile and this is
+                    # the transaction start time relative to the profile, so we
+                    # hardcode it to 0 until we can start the profile before
+                    "relative_start_ns": "0",
+                    # use the duration of the profile instead of the transaction
+                    # because we end the transaction after the profile
+                    "relative_end_ns": str(self.stop_ns - self.start_ns),
+                    "trace_id": event_opt["contexts"]["trace"]["trace_id"],
+                    "active_thread_id": str(
+                        self._default_active_thread_id
+                        if self.active_thread_id is None
+                        else self.active_thread_id
+                    ),
+                }
+            ],
+        }
+
+    def process(self):
+        # type: () -> ProcessedProfile
+
+        # This collects the thread metadata at the end of a profile. Doing it
+        # this way means that any threads that terminate before the profile ends
+        # will not have any metadata associated with it.
+        thread_metadata = {
+            str(thread.ident): {
+                "name": str(thread.name),
+            }
+            for thread in threading.enumerate()
+        }  # type: Dict[str, ProcessedThreadMetadata]
+
+        return {
+            "frames": self.frames,
+            "stacks": self.stacks,
+            "samples": self.samples,
+            "thread_metadata": thread_metadata,
+        }
+
+    def update_active_thread_id(self):
+        # type: () -> None
+        self.active_thread_id = get_current_thread_id()
+        logger.debug(
+            "[Profiling] updating active thread id to {tid}".format(
+                tid=self.active_thread_id
+            )
+        )
     def __init__(
         self,
         transaction,  # type: sentry_sdk.tracing.Transaction
@@ -476,15 +673,6 @@ class Profile(object):
         self.unique_samples = 0
 
         transaction._profile = self
-
-    def update_active_thread_id(self):
-        # type: () -> None
-        self.active_thread_id = get_current_thread_id()
-        logger.debug(
-            "[Profiling] updating active thread id to {tid}".format(
-                tid=self.active_thread_id
-            )
-        )
 
     def _set_initial_sampling_decision(self, sampling_context):
         # type: (SamplingContext) -> None
@@ -561,194 +749,6 @@ class Profile(object):
                     sample_rate=float(sample_rate)
                 )
             )
-
-    def start(self):
-        # type: () -> None
-        if not self.sampled or self.active:
-            return
-
-        assert self.scheduler, "No scheduler specified"
-        logger.debug("[Profiling] Starting profile")
-        self.active = True
-        if not self.start_ns:
-            self.start_ns = nanosecond_time()
-        self.scheduler.start_profiling(self)
-
-    def stop(self):
-        # type: () -> None
-        if not self.sampled or not self.active:
-            return
-
-        assert self.scheduler, "No scheduler specified"
-        logger.debug("[Profiling] Stopping profile")
-        self.active = False
-        self.scheduler.stop_profiling(self)
-        self.stop_ns = nanosecond_time()
-
-    def __enter__(self):
-        # type: () -> Profile
-        hub = self.hub or sentry_sdk.Hub.current
-
-        _, scope = hub._stack[-1]
-        old_profile = scope.profile
-        scope.profile = self
-
-        self._context_manager_state = (hub, scope, old_profile)
-
-        self.start()
-
-        return self
-
-    def __exit__(self, ty, value, tb):
-        # type: (Optional[Any], Optional[Any], Optional[Any]) -> None
-        self.stop()
-
-        _, scope, old_profile = self._context_manager_state
-        del self._context_manager_state
-
-        scope.profile = old_profile
-
-    def write(self, ts, sample):
-        # type: (int, ExtractedSample) -> None
-        if not self.active:
-            return
-
-        if ts < self.start_ns:
-            return
-
-        offset = ts - self.start_ns
-        if offset > MAX_PROFILE_DURATION_NS:
-            self.stop()
-            return
-
-        self.unique_samples += 1
-
-        elapsed_since_start_ns = str(offset)
-
-        for tid, (stack_id, frame_ids, frames) in sample:
-            try:
-                # Check if the stack is indexed first, this lets us skip
-                # indexing frames if it's not necessary
-                if stack_id not in self.indexed_stacks:
-                    for i, frame_id in enumerate(frame_ids):
-                        if frame_id not in self.indexed_frames:
-                            self.indexed_frames[frame_id] = len(self.indexed_frames)
-                            self.frames.append(frames[i])
-
-                    self.indexed_stacks[stack_id] = len(self.indexed_stacks)
-                    self.stacks.append(
-                        [self.indexed_frames[frame_id] for frame_id in frame_ids]
-                    )
-
-                self.samples.append(
-                    {
-                        "elapsed_since_start_ns": elapsed_since_start_ns,
-                        "thread_id": tid,
-                        "stack_id": self.indexed_stacks[stack_id],
-                    }
-                )
-            except AttributeError:
-                # For some reason, the frame we get doesn't have certain attributes.
-                # When this happens, we abandon the current sample as it's bad.
-                capture_internal_exception(sys.exc_info())
-
-    def process(self):
-        # type: () -> ProcessedProfile
-
-        # This collects the thread metadata at the end of a profile. Doing it
-        # this way means that any threads that terminate before the profile ends
-        # will not have any metadata associated with it.
-        thread_metadata = {
-            str(thread.ident): {
-                "name": str(thread.name),
-            }
-            for thread in threading.enumerate()
-        }  # type: Dict[str, ProcessedThreadMetadata]
-
-        return {
-            "frames": self.frames,
-            "stacks": self.stacks,
-            "samples": self.samples,
-            "thread_metadata": thread_metadata,
-        }
-
-    def to_json(self, event_opt, options):
-        # type: (Any, Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
-        profile = self.process()
-
-        set_in_app_in_frames(
-            profile["frames"],
-            options["in_app_exclude"],
-            options["in_app_include"],
-            options["project_root"],
-        )
-
-        return {
-            "environment": event_opt.get("environment"),
-            "event_id": self.event_id,
-            "platform": "python",
-            "profile": profile,
-            "release": event_opt.get("release", ""),
-            "timestamp": event_opt["start_timestamp"],
-            "version": "1",
-            "device": {
-                "architecture": platform.machine(),
-            },
-            "os": {
-                "name": platform.system(),
-                "version": platform.release(),
-            },
-            "runtime": {
-                "name": platform.python_implementation(),
-                "version": platform.python_version(),
-            },
-            "transactions": [
-                {
-                    "id": event_opt["event_id"],
-                    "name": event_opt["transaction"],
-                    # we start the transaction before the profile and this is
-                    # the transaction start time relative to the profile, so we
-                    # hardcode it to 0 until we can start the profile before
-                    "relative_start_ns": "0",
-                    # use the duration of the profile instead of the transaction
-                    # because we end the transaction after the profile
-                    "relative_end_ns": str(self.stop_ns - self.start_ns),
-                    "trace_id": event_opt["contexts"]["trace"]["trace_id"],
-                    "active_thread_id": str(
-                        self._default_active_thread_id
-                        if self.active_thread_id is None
-                        else self.active_thread_id
-                    ),
-                }
-            ],
-        }
-
-    def valid(self):
-        # type: () -> bool
-        hub = self.hub or sentry_sdk.Hub.current
-        client = hub.client
-        if client is None:
-            return False
-
-        if not has_profiling_enabled(client.options):
-            return False
-
-        if self.sampled is None or not self.sampled:
-            if client.transport:
-                client.transport.record_lost_event(
-                    "sample_rate", data_category="profile"
-                )
-            return False
-
-        if self.unique_samples < PROFILE_MINIMUM_SAMPLES:
-            if client.transport:
-                client.transport.record_lost_event(
-                    "insufficient_data", data_category="profile"
-                )
-            logger.debug("[Profiling] Discarding profile because insufficient samples.")
-            return False
-
-        return True
 
 
 class Scheduler(object):
