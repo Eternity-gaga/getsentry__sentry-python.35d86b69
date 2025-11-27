@@ -40,7 +40,6 @@ def _data_from_document(document):
     # type: (DocumentNode) -> EventDataType
     try:
         operation_ast = get_operation_ast(document)
-        data = {"query": print_ast(document)}  # type: EventDataType
 
         if operation_ast is not None:
             data["variables"] = operation_ast.variable_definitions
