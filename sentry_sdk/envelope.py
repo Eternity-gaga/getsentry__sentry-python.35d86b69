@@ -210,8 +210,6 @@ class Item(object):
     ):
         if headers is not None:
             headers = dict(headers)
-        elif headers is None:
-            headers = {}
         self.headers = headers
         if isinstance(payload, bytes):
             payload = PayloadRef(bytes=payload)
@@ -224,10 +222,6 @@ class Item(object):
             headers["filename"] = filename
         if type is not None:
             headers["type"] = type
-        if content_type is not None:
-            headers["content_type"] = content_type
-        elif "content_type" not in headers:
-            headers["content_type"] = payload.inferred_content_type
 
         self.payload = payload
 
