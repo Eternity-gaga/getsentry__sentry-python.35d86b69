@@ -185,63 +185,44 @@ def get_yaml_files_hash():
 
 def main(fail_on_changes):
     """Create one CI workflow for each framework defined in tox.ini"""
-    if fail_on_changes:
-        old_hash = get_yaml_files_hash()
-
-    print("Read GitHub actions config file template")
-    f = open(TEMPLATE_FILE, "r")
-    template = f.readlines()
-    f.close()
-
-    print("Read tox.ini")
     config = configparser.ConfigParser()
     config.read(TOX_FILE)
-    lines = [x for x in config["tox"]["envlist"].split("\n") if len(x) > 0]
 
-    python_versions = defaultdict(list)
+    # Get current hash of yaml files if we need to check for changes
+    old_hash = get_yaml_files_hash() if fail_on_changes else None
 
-    print("Parse tox.ini envlist")
-
-    for line in lines:
-        # normalize lines
-        line = line.strip().lower()
-
-        # ignore comments
-        if line.startswith("#"):
+    # Get all frameworks from tox.ini
+    envlist = config["tox"]["envlist"].split("\n")
+    frameworks = defaultdict(list)
+    for env in envlist:
+        env = env.strip()
+        if not env:
             continue
+        # Split framework and python version (e.g. "django-py38" -> "django", "py38")
+        parts = env.split("-")
+        if len(parts) >= 2 and parts[-1].startswith("py"):
+            framework = "-".join(parts[:-1])
+            py_version = parts[-1]
+            frameworks[framework].append(py_version)
 
-        try:
-            # parse tox environment definition
-            try:
-                (raw_python_versions, framework, _) = line.split("-")
-            except ValueError:
-                (raw_python_versions, framework) = line.split("-")
+    # Read template file
+    with open(TEMPLATE_FILE, "r") as f:
+        template = f.readlines()
 
-            # collect python versions to test the framework in
-            for python_version in (
-                raw_python_versions.replace("{", "").replace("}", "").split(",")
-            ):
-                if python_version not in python_versions[framework]:
-                    python_versions[framework].append(python_version)
+    # Create output directory if it doesn't exist
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-        except ValueError:
-            print(f"ERROR reading line {line}")
+    # Generate workflow files for each framework
+    for framework, py_versions in frameworks.items():
+        write_yaml_file(template, framework, py_versions)
 
-    for framework in python_versions:
-        write_yaml_file(template, framework, python_versions[framework])
-
+    # Check if files were changed if requested
     if fail_on_changes:
         new_hash = get_yaml_files_hash()
-
         if old_hash != new_hash:
             raise RuntimeError(
-                "The yaml configuration files have changed. This means that tox.ini has changed "
-                "but the changes have not been propagated to the GitHub actions config files. "
-                "Please run `python scripts/split-tox-gh-actions/split-tox-gh-actions.py` "
-                "locally and commit the changes of the yaml configuration files to continue. "
+                "The yaml files have changed. Please run this script and commit the changes."
             )
-
-    print("All done. Have a nice day!")
 
 
 if __name__ == "__main__":
