@@ -101,7 +101,6 @@ class Memo(object):
         if id(obj) in self._ids:
             return True
         else:
-            self._ids[id(obj)] = obj
             return False
 
     def __exit__(
