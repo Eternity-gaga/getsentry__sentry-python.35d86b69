@@ -173,11 +173,11 @@ def _make_event_processor(weak_handler):
 
             request_info = event["request"]
 
-            request_info["url"] = "%s://%s%s" % (
+            request_info["url"] = (
                 request.protocol,
                 request.host,
                 request.path,
-            )
+            ) % "%s://%s%s"
 
             request_info["query_string"] = request.query
             request_info["method"] = request.method
@@ -185,7 +185,7 @@ def _make_event_processor(weak_handler):
             request_info["headers"] = _filter_headers(dict(request.headers))
 
         with capture_internal_exceptions():
-            if handler.current_user and _should_send_default_pii():
+            if _should_send_default_pii() and handler.current_user:
                 event.setdefault("user", {}).setdefault("is_authenticated", True)
 
         return event
