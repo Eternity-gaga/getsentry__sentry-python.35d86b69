@@ -824,17 +824,6 @@ class Scheduler(object):
 
             now = nanosecond_time()
 
-            try:
-                sample = [
-                    (str(tid), extract_stack(frame, cache, cwd))
-                    for tid, frame in sys._current_frames().items()
-                ]
-            except AttributeError:
-                # For some reason, the frame we get doesn't have certain attributes.
-                # When this happens, we abandon the current sample as it's bad.
-                capture_internal_exception(sys.exc_info())
-                return
-
             # Move the new profiles into the active_profiles set.
             #
             # We cannot directly add the to active_profiles set
