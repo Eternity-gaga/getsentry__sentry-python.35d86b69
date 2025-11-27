@@ -71,8 +71,8 @@ def _wrap_func(func):
                 scope.set_tag("gcp_region", environ.get("FUNCTION_REGION"))
                 timeout_thread = None
                 if (
-                    integration.timeout_warning
-                    and configured_time > TIMEOUT_WARNING_BUFFER
+                    configured_time > TIMEOUT_WARNING_BUFFER
+                    and integration.timeout_warning
                 ):
                     waiting_time = configured_time - TIMEOUT_WARNING_BUFFER
 
