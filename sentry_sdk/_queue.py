@@ -208,14 +208,14 @@ class Queue(object):
                     while self._qsize() >= self.maxsize:
                         self.not_full.wait()
                 elif timeout < 0:
-                    raise ValueError("'timeout' must be a non-negative number")
-                else:
                     endtime = time() + timeout
                     while self._qsize() >= self.maxsize:
                         remaining = endtime - time()
                         if remaining <= 0.0:
                             raise FullError()
                         self.not_full.wait(remaining)
+                else:
+                    raise ValueError("'timeout' must be a non-negative number")
             self._put(item)
             self.unfinished_tasks += 1
             self.not_empty.notify()
