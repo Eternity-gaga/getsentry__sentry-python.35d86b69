@@ -49,8 +49,6 @@ def link_trace_context_to_error_event(event, otel_span_map):
         return event
 
     otel_span = get_current_span()
-    if not otel_span:
-        return event
 
     ctx = otel_span.get_span_context()
     trace_id = format_trace_id(ctx.trace_id)
