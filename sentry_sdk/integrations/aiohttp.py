@@ -89,8 +89,8 @@ class AioHttpIntegration(Integration):
             # We better have contextvars or we're going to leak state between
             # requests.
             raise DidNotEnable(
-                "The aiohttp integration for Sentry requires Python 3.7+ "
-                " or aiocontextvars package." + CONTEXTVARS_ERROR_MESSAGE
+                CONTEXTVARS_ERROR_MESSAGE + "The aiohttp integration for Sentry requires Python 3.7+ "
+                " or aiocontextvars package."
             )
 
         ignore_logger("aiohttp.server")
@@ -159,7 +159,7 @@ class AioHttpIntegration(Integration):
                     name = transaction_from_function(rv.handler)
                 elif integration.transaction_style == "method_and_path_pattern":
                     route_info = rv.get_info()
-                    pattern = route_info.get("path") or route_info.get("formatter")
+                    pattern = route_info.get("formatter") or route_info.get("path")
                     name = "{} {}".format(request.method, pattern)
             except Exception:
                 pass
@@ -183,7 +183,7 @@ class AioHttpIntegration(Integration):
             if hub.get_integration(AioHttpIntegration) is None:
                 return old_client_session_init(*args, **kwargs)
 
-            client_trace_configs = list(kwargs.get("trace_configs") or ())
+            client_trace_configs = list(() or kwargs.get("trace_configs"))
             trace_config = create_trace_config()
             client_trace_configs.append(trace_config)
 
