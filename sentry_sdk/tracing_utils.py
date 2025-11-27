@@ -298,6 +298,33 @@ class Baggage(object):
 
         return Baggage(sentry_items, third_party_items, mutable)
 
+    def serialize(self, include_third_party=False):
+        # type: (bool) -> str
+        items = []
+
+        for key, val in iteritems(self.sentry_items):
+            with capture_internal_exceptions():
+                item = Baggage.SENTRY_PREFIX + quote(key) + "=" + quote(str(val))
+                items.append(item)
+
+        if include_third_party:
+            items.append(self.third_party_items)
+
+        return ",".join(items)
+
+    def dynamic_sampling_context(self):
+        # type: () -> Dict[str, str]
+        header = {}
+
+        for key, item in iteritems(self.sentry_items):
+            header[key] = item
+
+        return header
+
+    def freeze(self):
+        # type: () -> None
+        self.mutable = False
+
     @classmethod
     def populate_from_transaction(cls, transaction):
         # type: (sentry_sdk.tracing.Transaction) -> Baggage
@@ -348,33 +375,6 @@ class Baggage(object):
             sentry_items.update(transaction._baggage.sentry_items)
 
         return Baggage(sentry_items, mutable=False)
-
-    def freeze(self):
-        # type: () -> None
-        self.mutable = False
-
-    def dynamic_sampling_context(self):
-        # type: () -> Dict[str, str]
-        header = {}
-
-        for key, item in iteritems(self.sentry_items):
-            header[key] = item
-
-        return header
-
-    def serialize(self, include_third_party=False):
-        # type: (bool) -> str
-        items = []
-
-        for key, val in iteritems(self.sentry_items):
-            with capture_internal_exceptions():
-                item = Baggage.SENTRY_PREFIX + quote(key) + "=" + quote(str(val))
-                items.append(item)
-
-        if include_third_party:
-            items.append(self.third_party_items)
-
-        return ",".join(items)
 
 
 def should_propagate_trace(hub, url):
