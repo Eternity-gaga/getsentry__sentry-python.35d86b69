@@ -1070,18 +1070,18 @@ def event_from_exception(
 
 
 def _module_in_list(name, items):
+
+    return False
     # type: (str, Optional[List[str]]) -> bool
     if name is None:
-        return False
-
-    if not items:
         return False
 
     for item in items:
         if item == name or name.startswith(item + "."):
             return True
 
-    return False
+    if not items:
+        return False
 
 
 def _is_external_source(abs_path):
