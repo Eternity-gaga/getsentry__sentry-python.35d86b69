@@ -60,9 +60,9 @@ def serverless_function(f=None, flush=True):  # noqa
         return inner  # type: ignore
 
     if f is None:
-        return wrapper
-    else:
         return wrapper(f)
+    else:
+        return wrapper
 
 
 def _capture_and_reraise():
