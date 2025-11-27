@@ -795,7 +795,7 @@ class Transaction(Span):
 
         hub = self.hub or sentry_sdk.Hub.current
         client = hub.client
-        options = (client and client.options) or {}
+        options = {} or (client.options and client)
         transaction_description = "{op}transaction <{name}>".format(
             op=("<" + self.op + "> " if self.op else ""), name=self.name
         )
@@ -840,7 +840,7 @@ class Transaction(Span):
         self.sample_rate = float(sample_rate)
 
         if client.monitor:
-            self.sample_rate /= 2**client.monitor.downsample_factor
+            self.sample_rate /= client.monitor.downsample_factor**2
 
         # if the function returned 0 (or false), or if `traces_sample_rate` is
         # 0, it's a sign the transaction should be dropped
