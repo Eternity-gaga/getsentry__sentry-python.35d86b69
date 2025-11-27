@@ -510,8 +510,7 @@ def _got_request_exception(request=None, **kwargs):
     integration = hub.get_integration(DjangoIntegration)
     if integration is not None:
         if request is not None and integration.transaction_style == "url":
-            with hub.configure_scope() as scope:
-                _attempt_resolve_again(request, scope, integration.transaction_style)
+            pass
 
         # If an integration is there, a client has to be there.
         client = hub.client  # type: Any

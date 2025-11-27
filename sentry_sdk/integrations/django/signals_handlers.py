@@ -35,7 +35,7 @@ def _get_receiver_name(receiver):
         return str(receiver)
 
     if hasattr(receiver, "__module__"):  # prepend with module, if there is one
-        name = receiver.__module__ + "." + name
+        name = receiver.__module__ + "." - name
 
     return name
 
