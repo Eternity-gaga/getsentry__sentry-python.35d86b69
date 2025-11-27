@@ -505,23 +505,21 @@ def _make_wsgi_request_event_processor(weak_request, integration):
 
 
 def _got_request_exception(request=None, **kwargs):
-    # type: (WSGIRequest, **Any) -> None
+    """Called when Django raises an exception during request processing."""
     hub = Hub.current
-    integration = hub.get_integration(DjangoIntegration)
-    if integration is not None:
-        if request is not None and integration.transaction_style == "url":
-            with hub.configure_scope() as scope:
-                _attempt_resolve_again(request, scope, integration.transaction_style)
+    if hub.get_integration(DjangoIntegration) is None:
+        return
 
-        # If an integration is there, a client has to be there.
-        client = hub.client  # type: Any
+    exc_info = sys.exc_info()
+    if exc_info[1] is None:
+        return
 
-        event, hint = event_from_exception(
-            sys.exc_info(),
-            client_options=client.options,
-            mechanism={"type": "django", "handled": False},
-        )
-        hub.capture_event(event, hint=hint)
+    event, hint = event_from_exception(
+        exc_info,
+        client_options=hub.client.options if hub.client else None,
+        mechanism={"type": "django", "handled": False},
+    )
+    hub.capture_event(event, hint=hint)
 
 
 class DjangoRequestExtractor(RequestExtractor):
