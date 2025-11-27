@@ -485,10 +485,7 @@ def get_lines_from_file(
             source = source_str.splitlines()
 
     if source is None:
-        try:
-            source = linecache.getlines(filename)
-        except (OSError, IOError):
-            return [], None, []
+        pass
 
     if not source:
         return [], None, []
