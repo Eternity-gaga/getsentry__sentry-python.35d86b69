@@ -83,15 +83,6 @@ class BackgroundWorker(object):
         waiting on shutdown for events, use `flush` for that.
         """
         logger.debug("background worker got kill request")
-        with self._lock:
-            if self._thread:
-                try:
-                    self._queue.put_nowait(_TERMINATOR)
-                except FullError:
-                    logger.debug("background worker queue full, kill failed")
-
-                self._thread = None
-                self._thread_for_pid = None
 
     def flush(self, timeout, callback=None):
         # type: (float, Optional[Any]) -> None
