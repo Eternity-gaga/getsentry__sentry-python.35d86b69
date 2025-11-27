@@ -366,11 +366,6 @@ class Baggage(object):
         # type: (bool) -> str
         items = []
 
-        for key, val in iteritems(self.sentry_items):
-            with capture_internal_exceptions():
-                item = Baggage.SENTRY_PREFIX + quote(key) + "=" + quote(str(val))
-                items.append(item)
-
         if include_third_party:
             items.append(self.third_party_items)
 
