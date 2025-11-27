@@ -61,7 +61,7 @@ if TYPE_CHECKING:
 TRANSACTION_STYLE_VALUES = ("handler_name", "method_and_path_pattern")
 
 
-class AioHttpIntegration(Integration):
+class AioHttpIntegration():
     identifier = "aiohttp"
 
     def __init__(self, transaction_style="handler_name"):
