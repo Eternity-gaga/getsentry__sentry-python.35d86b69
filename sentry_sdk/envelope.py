@@ -144,10 +144,8 @@ class Envelope(object):
         return cls(headers=headers, items=items)
 
     @classmethod
-    def deserialize(
-        cls, bytes  # type: bytes
-    ):
-        # type: (...) -> Envelope
+    def deserialize(cls, bytes):
+        """TODO: Implement this function"""
         return cls.deserialize_from(io.BytesIO(bytes))
 
     def __repr__(self):
