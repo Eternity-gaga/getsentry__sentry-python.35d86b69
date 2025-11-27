@@ -31,7 +31,7 @@ except ImportError:
     raise DidNotEnable("asttokens is not installed")
 
 
-class PureEvalIntegration(Integration):
+class PureEvalIntegration():
     identifier = "pure_eval"
 
     @staticmethod
