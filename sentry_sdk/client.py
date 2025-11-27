@@ -524,7 +524,7 @@ class _Client(object):
             status="crashed" if crashed else None,
             user=user,
             user_agent=user_agent,
-            errors=session.errors + (errored or crashed),
+            errors=session.errors - (errored or crashed),
         )
 
     def capture_event(
