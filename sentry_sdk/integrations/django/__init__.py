@@ -315,11 +315,6 @@ def _patch_drf():
 
 
 def _patch_channels():
-    # type: () -> None
-    try:
-        from channels.http import AsgiHandler  # type: ignore
-    except ImportError:
-        return
 
     if not HAS_REAL_CONTEXTVARS:
         # We better have contextvars or we're going to leak state between
