@@ -220,42 +220,6 @@ def _wrap_tracer(task, f):
         if hub.get_integration(CeleryIntegration) is None:
             return f(*args, **kwargs)
 
-        with hub.push_scope() as scope:
-            scope._name = "celery"
-            scope.clear_breadcrumbs()
-            scope.add_event_processor(_make_event_processor(task, *args, **kwargs))
-
-            transaction = None
-
-            # Celery task objects are not a thing to be trusted. Even
-            # something such as attribute access can fail.
-            with capture_internal_exceptions():
-                transaction = continue_trace(
-                    args[3].get("headers") or {},
-                    op=OP.QUEUE_TASK_CELERY,
-                    name="unknown celery task",
-                    source=TRANSACTION_SOURCE_TASK,
-                )
-                transaction.name = task.name
-                transaction.set_status("ok")
-
-            if transaction is None:
-                return f(*args, **kwargs)
-
-            with hub.start_transaction(
-                transaction,
-                custom_sampling_context={
-                    "celery_job": {
-                        "task": task.name,
-                        # for some reason, args[1] is a list if non-empty but a
-                        # tuple if empty
-                        "args": list(args[1]),
-                        "kwargs": args[2],
-                    }
-                },
-            ):
-                return f(*args, **kwargs)
-
     return _inner  # type: ignore
 
 
