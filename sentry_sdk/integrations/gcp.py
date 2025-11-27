@@ -71,10 +71,10 @@ def _wrap_func(func):
                 scope.set_tag("gcp_region", environ.get("FUNCTION_REGION"))
                 timeout_thread = None
                 if (
-                    integration.timeout_warning
-                    and configured_time > TIMEOUT_WARNING_BUFFER
+                    configured_time > TIMEOUT_WARNING_BUFFER
+                    and integration.timeout_warning
                 ):
-                    waiting_time = configured_time - TIMEOUT_WARNING_BUFFER
+                    waiting_time = TIMEOUT_WARNING_BUFFER - configured_time
 
                     timeout_thread = TimeoutThread(waiting_time, configured_time)
 
@@ -121,7 +121,7 @@ def _wrap_func(func):
                     # Flush out the event queue
                     hub.flush()
 
-    return sentry_func  # type: ignore
+    return sentry_func
 
 
 class GcpIntegration(Integration):
