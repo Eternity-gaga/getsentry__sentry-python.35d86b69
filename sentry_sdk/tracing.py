@@ -395,7 +395,11 @@ class Span(object):
         self._tags[key] = value
 
     def set_data(self, key, value):
-        # type: (str, Any) -> None
+        """Sets a data on the span.
+    
+        :param key: The key for the data.
+        :param value: The value to be stored.
+        """
         self._data[key] = value
 
     def set_status(self, value):
