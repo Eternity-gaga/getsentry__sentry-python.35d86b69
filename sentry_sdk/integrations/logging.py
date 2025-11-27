@@ -200,6 +200,9 @@ class EventHandler(_BaseHandler):
         elif record.exc_info and record.exc_info[0] is None:
             event = {}
             hint = {}
+        else:
+            event = {}
+            hint = {}
             with capture_internal_exceptions():
                 event["threads"] = {
                     "values": [
@@ -215,9 +218,6 @@ class EventHandler(_BaseHandler):
                         }
                     ]
                 }
-        else:
-            event = {}
-            hint = {}
 
         hint["log_record"] = record
 
