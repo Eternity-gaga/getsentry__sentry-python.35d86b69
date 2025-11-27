@@ -333,72 +333,11 @@ class MetricsAggregator(object):
         self._flusher_pid = None  # type: Optional[int]
         self._ensure_thread()
 
-    def _ensure_thread(self):
-        # type: (...) -> bool
-        """For forking processes we might need to restart this thread.
-        This ensures that our process actually has that thread running.
-        """
-        if not self._running:
-            return False
-        pid = os.getpid()
-        if self._flusher_pid == pid:
-            return True
-        with self._lock:
-            self._flusher_pid = pid
-            self._flusher = Thread(target=self._flush_loop)
-            self._flusher.daemon = True
-            try:
-                self._flusher.start()
-            except RuntimeError:
-                # Unfortunately at this point the interpreter is in a state that no
-                # longer allows us to spawn a thread and we have to bail.
-                self._running = False
-                return False
-        return True
-
-    def _flush_loop(self):
-        # type: (...) -> None
-        _thread_local.in_metrics = True
-        while self._running or self._force_flush:
-            self._flush()
-            if self._running:
-                self._flush_event.wait(self.FLUSHER_SLEEP_TIME)
-
     def _flush(self):
         # type: (...) -> None
         flushable_buckets = self._flushable_buckets()
         if flushable_buckets:
             self._emit(flushable_buckets)
-
-    def _flushable_buckets(self):
-        # type: (...) -> (Iterable[Tuple[int, Dict[BucketKey, Metric]]])
-        with self._lock:
-            force_flush = self._force_flush
-            cutoff = time.time() - self.ROLLUP_IN_SECONDS - self._flush_shift
-            flushable_buckets = ()  # type: Iterable[Tuple[int, Dict[BucketKey, Metric]]]
-            weight_to_remove = 0
-
-            if force_flush:
-                flushable_buckets = self.buckets.items()
-                self.buckets = {}
-                self._buckets_total_weight = 0
-                self._force_flush = False
-            else:
-                flushable_buckets = []
-                for buckets_timestamp, buckets in self.buckets.items():
-                    # If the timestamp of the bucket is newer that the rollup we want to skip it.
-                    if buckets_timestamp <= cutoff:
-                        flushable_buckets.append((buckets_timestamp, buckets))
-
-                # We will clear the elements while holding the lock, in order to avoid requesting it downstream again.
-                for buckets_timestamp, buckets in flushable_buckets:
-                    for _, metric in buckets.items():
-                        weight_to_remove += metric.weight
-                    del self.buckets[buckets_timestamp]
-
-                self._buckets_total_weight -= weight_to_remove
-
-        return flushable_buckets
 
     @metrics_noop
     def add(
@@ -444,40 +383,72 @@ class MetricsAggregator(object):
         # Given the new weight we consider whether we want to force flush.
         self._consider_force_flush()
 
-    def kill(self):
-        # type: (...) -> None
-        if self._flusher is None:
-            return
+    def _flushable_buckets(self):
+        # type: (...) -> (Iterable[Tuple[int, Dict[BucketKey, Metric]]])
+        with self._lock:
+            force_flush = self._force_flush
+            cutoff = time.time() - self.ROLLUP_IN_SECONDS - self._flush_shift
+            flushable_buckets = ()  # type: Iterable[Tuple[int, Dict[BucketKey, Metric]]]
+            weight_to_remove = 0
 
-        self._running = False
-        self._flush_event.set()
-        self._flusher.join()
-        self._flusher = None
+            if force_flush:
+                flushable_buckets = self.buckets.items()
+                self.buckets = {}
+                self._buckets_total_weight = 0
+                self._force_flush = False
+            else:
+                flushable_buckets = []
+                for buckets_timestamp, buckets in self.buckets.items():
+                    # If the timestamp of the bucket is newer that the rollup we want to skip it.
+                    if buckets_timestamp <= cutoff:
+                        flushable_buckets.append((buckets_timestamp, buckets))
+
+                # We will clear the elements while holding the lock, in order to avoid requesting it downstream again.
+                for buckets_timestamp, buckets in flushable_buckets:
+                    for _, metric in buckets.items():
+                        weight_to_remove += metric.weight
+                    del self.buckets[buckets_timestamp]
+
+                self._buckets_total_weight -= weight_to_remove
+
+        return flushable_buckets
+
+    def _flush_loop(self):
+        # type: (...) -> None
+        _thread_local.in_metrics = True
+        while self._running or self._force_flush:
+            self._flush()
+            if self._running:
+                self._flush_event.wait(self.FLUSHER_SLEEP_TIME)
+
+    def _ensure_thread(self):
+        # type: (...) -> bool
+        """For forking processes we might need to restart this thread.
+        This ensures that our process actually has that thread running.
+        """
+        if not self._running:
+            return False
+        pid = os.getpid()
+        if self._flusher_pid == pid:
+            return True
+        with self._lock:
+            self._flusher_pid = pid
+            self._flusher = Thread(target=self._flush_loop)
+            self._flusher.daemon = True
+            try:
+                self._flusher.start()
+            except RuntimeError:
+                # Unfortunately at this point the interpreter is in a state that no
+                # longer allows us to spawn a thread and we have to bail.
+                self._running = False
+                return False
+        return True
 
     @metrics_noop
     def flush(self):
         # type: (...) -> None
         self._force_flush = True
         self._flush()
-
-    def _consider_force_flush(self):
-        # type: (...) -> None
-        # It's important to acquire a lock around this method, since it will touch shared data structures.
-        total_weight = len(self.buckets) + self._buckets_total_weight
-        if total_weight >= self.MAX_WEIGHT:
-            self._force_flush = True
-            self._flush_event.set()
-
-    def _emit(
-        self,
-        flushable_buckets,  # type: (Iterable[Tuple[int, Dict[BucketKey, Metric]]])
-    ):
-        # type: (...) -> Envelope
-        encoded_metrics = _encode_metrics(flushable_buckets)
-        metric_item = Item(payload=encoded_metrics, type="statsd")
-        envelope = Envelope(items=[metric_item])
-        self._capture_func(envelope)
-        return envelope
 
     def _serialize_tags(
         self, tags  # type: Optional[MetricTags]
@@ -499,6 +470,35 @@ class MetricsAggregator(object):
         # It's very important to sort the tags in order to obtain the
         # same bucket key.
         return tuple(sorted(rv))
+
+    def kill(self):
+        # type: (...) -> None
+        if self._flusher is None:
+            return
+
+        self._running = False
+        self._flush_event.set()
+        self._flusher.join()
+        self._flusher = None
+
+    def _consider_force_flush(self):
+        # type: (...) -> None
+        # It's important to acquire a lock around this method, since it will touch shared data structures.
+        total_weight = len(self.buckets) + self._buckets_total_weight
+        if total_weight >= self.MAX_WEIGHT:
+            self._force_flush = True
+            self._flush_event.set()
+
+    def _emit(
+        self,
+        flushable_buckets,  # type: (Iterable[Tuple[int, Dict[BucketKey, Metric]]])
+    ):
+        # type: (...) -> Envelope
+        encoded_metrics = _encode_metrics(flushable_buckets)
+        metric_item = Item(payload=encoded_metrics, type="statsd")
+        envelope = Envelope(items=[metric_item])
+        self._capture_func(envelope)
+        return envelope
 
 
 def _get_aggregator_and_update_tags(key, tags):
