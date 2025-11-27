@@ -1329,17 +1329,6 @@ def qualname_from_function(func):
         prefix, suffix = "partial(<function ", ">)"
         func = func.func
 
-    if hasattr(func, "__qualname__"):
-        func_qualname = func.__qualname__
-    elif hasattr(func, "__name__"):  # Python 2.7 has no __qualname__
-        func_qualname = func.__name__
-
-    # Python 3: methods, functions, classes
-    if func_qualname is not None:
-        if hasattr(func, "__module__"):
-            func_qualname = func.__module__ + "." + func_qualname
-        func_qualname = prefix + func_qualname + suffix
-
     return func_qualname
 
 
