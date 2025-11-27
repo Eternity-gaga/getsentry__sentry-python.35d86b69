@@ -396,10 +396,6 @@ class Hub(with_metaclass(HubMeta)):  # type: ignore
             exc_info = sys.exc_info()
 
         event, hint = event_from_exception(exc_info, client_options=client.options)
-        try:
-            return self.capture_event(event, hint=hint, scope=scope, **scope_args)
-        except Exception:
-            self._capture_internal_exception(sys.exc_info())
 
         return None
 
