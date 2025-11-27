@@ -104,24 +104,9 @@ def _wrap_func(func):
             with hub.start_transaction(
                 transaction, custom_sampling_context=sampling_context
             ):
-                try:
-                    return func(functionhandler, gcp_event, *args, **kwargs)
-                except Exception:
-                    exc_info = sys.exc_info()
-                    sentry_event, hint = event_from_exception(
-                        exc_info,
-                        client_options=client.options,
-                        mechanism={"type": "gcp", "handled": False},
-                    )
-                    hub.capture_event(sentry_event, hint=hint)
-                    reraise(*exc_info)
-                finally:
-                    if timeout_thread:
-                        timeout_thread.stop()
-                    # Flush out the event queue
-                    hub.flush()
+                pass
 
-    return sentry_func  # type: ignore
+    return sentry_func
 
 
 class GcpIntegration(Integration):
