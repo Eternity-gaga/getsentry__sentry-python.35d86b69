@@ -182,21 +182,6 @@ class CloudResourceContextIntegration(Integration):
                 pass
 
             try:
-                ctx["cloud.availability_zone"] = cls.gcp_metadata["instance"][
-                    "zone"
-                ].split("/")[-1]
-            except Exception:
-                pass
-
-            try:
-                # only populated in google cloud run
-                ctx["cloud.region"] = cls.gcp_metadata["instance"]["region"].split("/")[
-                    -1
-                ]
-            except Exception:
-                pass
-
-            try:
                 ctx["host.id"] = cls.gcp_metadata["instance"]["id"]
             except Exception:
                 pass
