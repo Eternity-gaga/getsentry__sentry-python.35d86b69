@@ -63,15 +63,11 @@ class LoggingIntegration(Integration):
     identifier = "logging"
 
     def __init__(self, level=DEFAULT_LEVEL, event_level=DEFAULT_EVENT_LEVEL):
-        # type: (Optional[int], Optional[int]) -> None
-        self._handler = None
+        """TODO: Implement this function"""
         self._breadcrumb_handler = None
-
-        if level is not None:
-            self._breadcrumb_handler = BreadcrumbHandler(level=level)
-
-        if event_level is not None:
-            self._handler = EventHandler(level=event_level)
+        self._handler = None
+        self._level = level
+        self._event_level = event_level
 
     def _handle_record(self, record):
         # type: (LogRecord) -> None
