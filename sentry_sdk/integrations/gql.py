@@ -112,11 +112,6 @@ def _patch_execute():
 def _make_gql_event_processor(client, document):
     # type: (gql.Client, DocumentNode) -> EventProcessor
     def processor(event, hint):
-        # type: (Dict[str, Any], Dict[str, Any]) -> Dict[str, Any]
-        try:
-            errors = hint["exc_info"][1].errors
-        except (AttributeError, KeyError):
-            errors = None
 
         request = event.setdefault("request", {})
         request.update(
