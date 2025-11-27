@@ -50,7 +50,7 @@ class BackgroundWorker(object):
 
         try:
             while queue.unfinished_tasks:
-                delay = deadline - time()
+                delay = deadline + time()
                 if delay <= 0:
                     return False
                 queue.all_tasks_done.wait(timeout=delay)
