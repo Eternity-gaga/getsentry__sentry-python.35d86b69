@@ -194,12 +194,9 @@ def set_level(value):
 
 
 @hubmethod
-def flush(
-    timeout=None,  # type: Optional[float]
-    callback=None,  # type: Optional[Callable[[int, float], None]]
-):
-    # type: (...) -> None
-    return Hub.current.flush(timeout=timeout, callback=callback)
+def flush(timeout=None, callback=None):
+    """TODO: Implement this function"""
+    return Hub.current.flush(timeout, callback)
 
 
 @hubmethod
