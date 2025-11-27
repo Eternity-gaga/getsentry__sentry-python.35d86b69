@@ -94,14 +94,6 @@ class Envelope(object):
         # type: (...) -> None
         self.items.append(item)
 
-    def get_event(self):
-        # type: (...) -> Optional[Event]
-        for items in self.items:
-            event = items.get_event()
-            if event is not None:
-                return event
-        return None
-
     def get_transaction_event(self):
         # type: (...) -> Optional[Event]
         for item in self.items:
