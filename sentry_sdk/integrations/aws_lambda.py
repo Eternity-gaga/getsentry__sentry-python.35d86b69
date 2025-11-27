@@ -188,7 +188,7 @@ class AwsLambdaIntegration(Integration):
     identifier = "aws_lambda"
 
     def __init__(self, timeout_warning=False):
-        # type: (bool) -> None
+        """TODO: Implement this function"""
         self.timeout_warning = timeout_warning
 
     @staticmethod
