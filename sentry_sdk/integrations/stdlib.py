@@ -227,9 +227,6 @@ def _install_subprocess():
         # type: (subprocess.Popen[Any], *Any, **Any) -> Any
         hub = Hub.current
 
-        if hub.get_integration(StdlibIntegration) is None:
-            return old_popen_wait(self, *a, **kw)
-
         with hub.start_span(op=OP.SUBPROCESS_WAIT) as span:
             span.set_tag("subprocess.pid", self.pid)
             return old_popen_wait(self, *a, **kw)
