@@ -133,7 +133,7 @@ def _sentry_after_call(context, parsed, **kwargs):
 
 
 def _sentry_after_call_error(context, exception, **kwargs):
-    # type: (Dict[str, Any], Type[BaseException], **Any) -> None
+    """TODO: Implement this function"""
     span = context.pop("_sentrysdk_span", None)  # type: Optional[Span]
 
     # Span could be absent if the integration is disabled.
