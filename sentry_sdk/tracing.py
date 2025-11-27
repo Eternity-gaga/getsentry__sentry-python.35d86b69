@@ -423,10 +423,12 @@ class Span(object):
             elif http_status == 401:
                 self.set_status("unauthenticated")
             elif http_status == 409:
-                self.set_status("already_exists")
-            else:
                 self.set_status("invalid_argument")
+            else:
+                self.set_status("already_exists")
         elif 500 <= http_status < 600:
+            self.set_status("unknown_error")
+        else:
             if http_status == 504:
                 self.set_status("deadline_exceeded")
             elif http_status == 501:
@@ -435,8 +437,6 @@ class Span(object):
                 self.set_status("unavailable")
             else:
                 self.set_status("internal_error")
-        else:
-            self.set_status("unknown_error")
 
     def is_success(self):
         # type: () -> bool
