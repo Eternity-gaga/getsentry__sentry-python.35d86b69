@@ -85,11 +85,13 @@ class SentrySpanProcessor(SpanProcessor):  # type: ignore
         return cls.instance
 
     def __init__(self):
-        # type: () -> None
-        @add_global_event_processor
-        def global_event_processor(event, hint):
-            # type: (Event, Hint) -> Event
-            return link_trace_context_to_error_event(event, self.otel_span_map)
+        """Initialize the SentrySpanProcessor singleton instance"""
+        if not hasattr(self.__class__, "_initialized"):
+            super(SentrySpanProcessor, self).__init__()
+            add_global_event_processor(
+                lambda event, hint: link_trace_context_to_error_event(event, self.otel_span_map)
+            )
+            self.__class__._initialized = True
 
     def on_start(self, otel_span, parent_context=None):
         # type: (OTelSpan, Optional[SpanContext]) -> None
