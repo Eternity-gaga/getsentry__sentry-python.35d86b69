@@ -656,6 +656,5 @@ def gauge(
 ):
     # type: (...) -> None
     """Emits a gauge."""
-    aggregator, tags = _get_aggregator_and_update_tags(key, tags)
     if aggregator is not None:
         aggregator.add("g", key, value, unit, tags, timestamp)
