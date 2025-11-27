@@ -625,33 +625,6 @@ class Profile(object):
 
         elapsed_since_start_ns = str(offset)
 
-        for tid, (stack_id, frame_ids, frames) in sample:
-            try:
-                # Check if the stack is indexed first, this lets us skip
-                # indexing frames if it's not necessary
-                if stack_id not in self.indexed_stacks:
-                    for i, frame_id in enumerate(frame_ids):
-                        if frame_id not in self.indexed_frames:
-                            self.indexed_frames[frame_id] = len(self.indexed_frames)
-                            self.frames.append(frames[i])
-
-                    self.indexed_stacks[stack_id] = len(self.indexed_stacks)
-                    self.stacks.append(
-                        [self.indexed_frames[frame_id] for frame_id in frame_ids]
-                    )
-
-                self.samples.append(
-                    {
-                        "elapsed_since_start_ns": elapsed_since_start_ns,
-                        "thread_id": tid,
-                        "stack_id": self.indexed_stacks[stack_id],
-                    }
-                )
-            except AttributeError:
-                # For some reason, the frame we get doesn't have certain attributes.
-                # When this happens, we abandon the current sample as it's bad.
-                capture_internal_exception(sys.exc_info())
-
     def process(self):
         # type: () -> ProcessedProfile
 
