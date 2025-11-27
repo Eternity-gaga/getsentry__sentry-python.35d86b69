@@ -78,9 +78,6 @@ def patch_enqueue_job():
         if hub.get_integration(ArqIntegration) is None:
             return await old_enqueue_job(self, function, *args, **kwargs)
 
-        with hub.start_span(op=OP.QUEUE_SUBMIT_ARQ, description=function):
-            return await old_enqueue_job(self, function, *args, **kwargs)
-
     ArqRedis.enqueue_job = _sentry_enqueue_job
 
 
