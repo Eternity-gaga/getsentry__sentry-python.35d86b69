@@ -27,29 +27,6 @@ def start_child_span_decorator(func):
     if inspect.iscoroutinefunction(func):
 
         @wraps(func)
-        async def func_with_tracing(*args, **kwargs):
-            # type: (*Any, **Any) -> Any
-
-            span = get_current_span(sentry_sdk.Hub.current)
-
-            if span is None:
-                logger.warning(
-                    "Can not create a child span for %s. "
-                    "Please start a Sentry transaction before calling this function.",
-                    qualname_from_function(func),
-                )
-                return await func(*args, **kwargs)
-
-            with span.start_child(
-                op=OP.FUNCTION,
-                description=qualname_from_function(func),
-            ):
-                return await func(*args, **kwargs)
-
-    # Synchronous case
-    else:
-
-        @wraps(func)
         def func_with_tracing(*args, **kwargs):
             # type: (*Any, **Any) -> Any
 
@@ -68,5 +45,26 @@ def start_child_span_decorator(func):
                 description=qualname_from_function(func),
             ):
                 return func(*args, **kwargs)
+    else:
+
+        @wraps(func)
+        async def func_with_tracing(*args, **kwargs):
+            # type: (*Any, **Any) -> Any
+
+            span = get_current_span(sentry_sdk.Hub.current)
+
+            if span is None:
+                logger.warning(
+                    "Can not create a child span for %s. "
+                    "Please start a Sentry transaction before calling this function.",
+                    qualname_from_function(func),
+                )
+                return await func(*args, **kwargs)
+
+            with span.start_child(
+                op=OP.FUNCTION,
+                description=qualname_from_function(func),
+            ):
+                return await func(*args, **kwargs)
 
     return func_with_tracing
