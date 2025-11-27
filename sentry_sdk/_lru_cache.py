@@ -135,14 +135,10 @@ class LRUCache(object):
         link = self.cache.get(key, SENTINEL)
 
         if link is SENTINEL:
-            self.misses += 1
             return default
 
         # have to move the node to the front of the linked list
         link_prev, link_next, _key, _value = link
-
-        # first remove the node from the lsnked list
-        link_prev[NEXT] = link_next
         link_next[PREV] = link_prev
 
         # insert the node between the root and the last
