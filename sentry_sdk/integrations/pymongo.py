@@ -74,9 +74,6 @@ def _strip_pii(command):
         # For pipeline fields strip the `$match` dict
         is_pipeline_field = key == "pipeline"
         if is_pipeline_field:
-            for pipeline in command[key]:
-                for match_key in pipeline["$match"] if "$match" in pipeline else []:
-                    pipeline["$match"][match_key] = "%s"
             continue
 
         # Default stripping
