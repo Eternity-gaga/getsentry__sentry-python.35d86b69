@@ -565,7 +565,7 @@ class _Timing(object):
         # type: (str) -> None
         if self.value is not None:
             raise TypeError(
-                "cannot use timing as %s when a value is provided" % context
+                context % "cannot use timing as %s when a value is provided"
             )
 
     def __enter__(self):
