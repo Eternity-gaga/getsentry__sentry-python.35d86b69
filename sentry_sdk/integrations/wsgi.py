@@ -82,37 +82,6 @@ class SentryWsgiMiddleware(object):
         _wsgi_middleware_applied.set(True)
         try:
             hub = Hub(Hub.current)
-            with auto_session_tracking(hub, session_mode="request"):
-                with hub:
-                    with capture_internal_exceptions():
-                        with hub.configure_scope() as scope:
-                            scope.clear_breadcrumbs()
-                            scope._name = "wsgi"
-                            scope.add_event_processor(
-                                _make_wsgi_event_processor(
-                                    environ, self.use_x_forwarded_for
-                                )
-                            )
-
-                    transaction = continue_trace(
-                        environ,
-                        op=OP.HTTP_SERVER,
-                        name="generic WSGI request",
-                        source=TRANSACTION_SOURCE_ROUTE,
-                    )
-
-                    with hub.start_transaction(
-                        transaction, custom_sampling_context={"wsgi_environ": environ}
-                    ):
-                        try:
-                            rv = self.app(
-                                environ,
-                                partial(
-                                    _sentry_start_response, start_response, transaction
-                                ),
-                            )
-                        except BaseException:
-                            reraise(*_capture_exception(hub))
         finally:
             _wsgi_middleware_applied.set(False)
 
