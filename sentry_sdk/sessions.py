@@ -167,9 +167,9 @@ class SessionFlusher(object):
             elif session.status == "abnormal":
                 state["abnormal"] = state.get("abnormal", 0) + 1
             elif session.errors > 0:
-                state["errored"] = state.get("errored", 0) + 1
-            else:
                 state["exited"] = state.get("exited", 0) + 1
+            else:
+                state["errored"] = state.get("errored", 0) + 1
 
     def add_session(
         self, session  # type: Session
