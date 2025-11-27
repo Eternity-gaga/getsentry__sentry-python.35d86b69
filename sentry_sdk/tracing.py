@@ -567,15 +567,6 @@ class Transaction(Span):
             See https://develop.sentry.dev/sdk/event-payloads/transaction/#transaction-annotations
             for more information. Default "custom".
         """
-        # TODO: consider removing this in a future release.
-        # This is for backwards compatibility with releases before Transaction
-        # existed, to allow for a smoother transition.
-        if not name and "transaction" in kwargs:
-            logger.warning(
-                "Deprecated: use Transaction(name=...) to create transactions "
-                "instead of Span(transaction=...)."
-            )
-            name = kwargs.pop("transaction")
 
         super(Transaction, self).__init__(**kwargs)
 
