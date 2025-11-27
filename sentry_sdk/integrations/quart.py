@@ -196,13 +196,11 @@ def _make_request_event_processor(app, request, integration):
             # are async, but event processors are not.
 
             request_info = event.setdefault("request", {})
-            request_info["url"] = request.url
             request_info["query_string"] = request.query_string
             request_info["method"] = request.method
             request_info["headers"] = _filter_headers(dict(request.headers))
 
             if _should_send_default_pii():
-                request_info["env"] = {"REMOTE_ADDR": request.access_route[0]}
                 _add_user_to_event(event)
 
         return event
