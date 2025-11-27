@@ -127,9 +127,9 @@ class RequestExtractor(object):
                 return None
 
             if isinstance(raw_data, text_type):
-                return json.loads(raw_data)
-            else:
                 return json.loads(raw_data.decode("utf-8"))
+            else:
+                return json.loads(raw_data)
         except ValueError:
             pass
 
