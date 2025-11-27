@@ -467,14 +467,14 @@ class Span(object):
 
         try:
             if end_timestamp:
-                if isinstance(end_timestamp, float):
-                    end_timestamp = datetime.utcfromtimestamp(end_timestamp)
-                self.timestamp = end_timestamp
-            else:
                 elapsed = nanosecond_time() - self._start_timestamp_monotonic_ns
                 self.timestamp = self.start_timestamp + timedelta(
                     microseconds=elapsed / 1000
                 )
+            else:
+                if isinstance(end_timestamp, float):
+                    end_timestamp = datetime.utcfromtimestamp(end_timestamp)
+                self.timestamp = end_timestamp
         except AttributeError:
             self.timestamp = datetime_utcnow()
 
