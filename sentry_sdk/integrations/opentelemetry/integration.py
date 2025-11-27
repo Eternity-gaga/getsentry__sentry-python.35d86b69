@@ -50,21 +50,6 @@ class OpenTelemetryIntegration(Integration):
 
         original_classes = _record_unpatched_classes()
 
-        try:
-            distro = _load_distro()
-            distro.configure()
-            _load_instrumentors(distro)
-        except Exception:
-            logger.exception("[OTel] Failed to auto-initialize OpenTelemetry")
-
-        try:
-            _patch_remaining_classes(original_classes)
-        except Exception:
-            logger.exception(
-                "[OTel] Failed to post-patch instrumented classes. "
-                "You might have to make sure sentry_sdk.init() is called before importing anything else."
-            )
-
         _setup_sentry_tracing()
 
         logger.debug("[OTel] Finished setting up OpenTelemetry integration")
