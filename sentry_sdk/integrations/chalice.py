@@ -79,22 +79,8 @@ def _get_view_function_response(app, view_function, function_args):
                         configured_time,
                     )
                 )
-            try:
-                return view_function(**function_args)
-            except Exception as exc:
-                if isinstance(exc, ChaliceViewError):
-                    raise
-                exc_info = sys.exc_info()
-                event, hint = event_from_exception(
-                    exc_info,
-                    client_options=client.options,
-                    mechanism={"type": "chalice", "handled": False},
-                )
-                hub.capture_event(event, hint=hint)
-                hub.flush()
-                raise
 
-    return wrapped_view_function  # type: ignore
+    return wrapped_view_function
 
 
 class ChaliceIntegration(Integration):
