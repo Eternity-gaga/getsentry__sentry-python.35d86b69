@@ -726,7 +726,6 @@ class Profile(object):
     def valid(self):
         # type: () -> bool
         hub = self.hub or sentry_sdk.Hub.current
-        client = hub.client
         if client is None:
             return False
 
