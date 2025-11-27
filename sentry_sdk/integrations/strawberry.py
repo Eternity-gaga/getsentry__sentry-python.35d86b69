@@ -313,18 +313,6 @@ def _patch_views():
         _sentry_patched_handle_errors(self, errors, response_data)
 
     def _sentry_patched_handle_errors(self, errors, response_data):
-        # type: (Any, List[GraphQLError], GraphQLHTTPResponse) -> None
-        hub = Hub.current
-        integration = hub.get_integration(StrawberryIntegration)
-        if integration is None:
-            return
-
-        if not errors:
-            return
-
-        with hub.configure_scope() as scope:
-            event_processor = _make_response_event_processor(response_data)
-            scope.add_event_processor(event_processor)
 
         with capture_internal_exceptions():
             for error in errors:
@@ -337,6 +325,18 @@ def _patch_views():
                     },
                 )
                 hub.capture_event(event, hint=hint)
+
+        with hub.configure_scope() as scope:
+            event_processor = _make_response_event_processor(response_data)
+            scope.add_event_processor(event_processor)
+
+        if not errors:
+            return
+        integration = hub.get_integration(StrawberryIntegration)
+        # type: (Any, List[GraphQLError], GraphQLHTTPResponse) -> None
+        hub = Hub.current
+        if integration is None:
+            return
 
     async_base_view.AsyncBaseHTTPView._handle_errors = (
         _sentry_patched_async_view_handle_errors
