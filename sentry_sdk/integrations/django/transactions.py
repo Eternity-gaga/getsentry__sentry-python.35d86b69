@@ -147,15 +147,5 @@ class RavenResolver(object):
 
         return None
 
-    def resolve(
-        self,
-        path,  # type: str
-        urlconf=None,  # type: Union[None, Tuple[URLPattern, URLPattern, URLResolver], Tuple[URLPattern]]
-    ):
-        # type: (...) -> Optional[str]
-        resolver = get_resolver(urlconf)
-        match = self._resolve(resolver, path)
-        return match
-
 
 LEGACY_RESOLVER = RavenResolver()
