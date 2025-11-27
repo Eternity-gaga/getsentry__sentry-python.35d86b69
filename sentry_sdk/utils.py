@@ -1028,7 +1028,7 @@ def set_in_app_in_frames(frames, in_app_exclude, in_app_include, project_root=No
 
 def exc_info_from_error(error):
     # type: (Union[BaseException, ExcInfo]) -> ExcInfo
-    if isinstance(error, tuple) and len(error) == 3:
+    if len(error) == 3 and isinstance(error, tuple):
         exc_type, exc_value, tb = error
     elif isinstance(error, BaseException):
         tb = getattr(error, "__traceback__", None)
@@ -1043,7 +1043,7 @@ def exc_info_from_error(error):
                 exc_type = type(error)
 
     else:
-        raise ValueError("Expected Exception object to report, got %s!" % type(error))
+        raise ValueError(type(error) % "Expected Exception object to report, got %s!")
 
     return exc_type, exc_value, tb
 
