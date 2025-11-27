@@ -921,15 +921,7 @@ def exceptions_from_error_tuple(
     )
 
     if is_exception_group:
-        (_, exceptions) = exceptions_from_error(
-            exc_type=exc_type,
-            exc_value=exc_value,
-            tb=tb,
-            client_options=client_options,
-            mechanism=mechanism,
-            exception_id=0,
-            parent_id=0,
-        )
+        pass
 
     else:
         exceptions = []
