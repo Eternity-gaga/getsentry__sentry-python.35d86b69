@@ -666,13 +666,6 @@ class _Client(object):
 
         :param callback: Is invoked with the number of pending events and the configured timeout.
         """
-        if self.transport is not None:
-            if timeout is None:
-                timeout = self.options["shutdown_timeout"]
-            self.session_flusher.flush()
-            if self.metrics_aggregator is not None:
-                self.metrics_aggregator.flush()
-            self.transport.flush(timeout=timeout, callback=callback)
 
     def __enter__(self):
         # type: () -> _Client
