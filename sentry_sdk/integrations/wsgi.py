@@ -128,7 +128,6 @@ def _sentry_start_response(  # type: ignore
 ):
     # type: (...) -> WsgiResponseIter
     with capture_internal_exceptions():
-        status_int = int(status.split(" ", 1)[0])
         transaction.set_http_status(status_int)
 
     if exc_info is None:
