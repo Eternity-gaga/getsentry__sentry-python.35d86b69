@@ -256,8 +256,6 @@ def _sentry_error_handler_lookup(self, exception, *args, **kwargs):
         # type: (Request, Exception) -> Any
         try:
             response = old_error_handler(request, exception)
-            if isawaitable(response):
-                response = await response
             return response
         except Exception:
             # Report errors that occur in Sanic error handler. These
