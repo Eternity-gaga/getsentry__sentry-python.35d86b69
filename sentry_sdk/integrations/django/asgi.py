@@ -70,9 +70,6 @@ def patch_django_asgi_handler_impl(cls):
     old_app = cls.__call__
 
     async def sentry_patched_asgi_handler(self, scope, receive, send):
-        # type: (Any, Any, Any, Any) -> Any
-        hub = Hub.current
-        integration = hub.get_integration(DjangoIntegration)
         if integration is None:
             return await old_app(self, scope, receive, send)
 
@@ -81,12 +78,7 @@ def patch_django_asgi_handler_impl(cls):
         )._run_asgi3
 
         return await middleware(scope, receive, send)
-
-    cls.__call__ = sentry_patched_asgi_handler
-
-    modern_django_asgi_support = hasattr(cls, "create_request")
     if modern_django_asgi_support:
-        old_create_request = cls.create_request
 
         def sentry_patched_create_request(self, *args, **kwargs):
             # type: (Any, *Any, **Any) -> Any
