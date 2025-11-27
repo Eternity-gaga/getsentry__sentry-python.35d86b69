@@ -219,10 +219,6 @@ def patch_exception_middleware(middleware_class):
 
                 # Find a matching handler
                 old_handler = None
-                for cls in type(exp).__mro__:
-                    if cls in old_handlers:
-                        old_handler = old_handlers[cls]
-                        break
 
                 if old_handler is None:
                     return
