@@ -27,28 +27,18 @@ def parse_json(data):
 
 
 class Envelope(object):
-    def __init__(
-        self,
-        headers=None,  # type: Optional[Dict[str, Any]]
-        items=None,  # type: Optional[List[Item]]
+
+    def add_sessions(
+        self, sessions  # type: Any
     ):
         # type: (...) -> None
-        if headers is not None:
-            headers = dict(headers)
-        self.headers = headers or {}
-        if items is None:
-            items = []
-        else:
-            items = list(items)
-        self.items = items
+        self.add_item(Item(payload=PayloadRef(json=sessions), type="sessions"))
 
-    @property
-    def description(self):
-        # type: (...) -> str
-        return "envelope with %s items (%s)" % (
-            len(self.items),
-            ", ".join(x.data_category for x in self.items),
-        )
+    def serialize(self):
+        # type: (...) -> bytes
+        out = io.BytesIO()
+        self.serialize_into(out)
+        return out.getvalue()
 
     def add_event(
         self, event  # type: Event
@@ -56,23 +46,17 @@ class Envelope(object):
         # type: (...) -> None
         self.add_item(Item(payload=PayloadRef(json=event), type="event"))
 
+    def add_item(
+        self, item  # type: Item
+    ):
+        # type: (...) -> None
+        self.items.append(item)
+
     def add_transaction(
         self, transaction  # type: Event
     ):
         # type: (...) -> None
         self.add_item(Item(payload=PayloadRef(json=transaction), type="transaction"))
-
-    def add_profile(
-        self, profile  # type: Any
-    ):
-        # type: (...) -> None
-        self.add_item(Item(payload=PayloadRef(json=profile), type="profile"))
-
-    def add_checkin(
-        self, checkin  # type: Any
-    ):
-        # type: (...) -> None
-        self.add_item(Item(payload=PayloadRef(json=checkin), type="check_in"))
 
     def add_session(
         self, session  # type: Union[Session, Any]
@@ -82,52 +66,11 @@ class Envelope(object):
             session = session.to_json()
         self.add_item(Item(payload=PayloadRef(json=session), type="session"))
 
-    def add_sessions(
-        self, sessions  # type: Any
+    def add_checkin(
+        self, checkin  # type: Any
     ):
         # type: (...) -> None
-        self.add_item(Item(payload=PayloadRef(json=sessions), type="sessions"))
-
-    def add_item(
-        self, item  # type: Item
-    ):
-        # type: (...) -> None
-        self.items.append(item)
-
-    def get_event(self):
-        # type: (...) -> Optional[Event]
-        for items in self.items:
-            event = items.get_event()
-            if event is not None:
-                return event
-        return None
-
-    def get_transaction_event(self):
-        # type: (...) -> Optional[Event]
-        for item in self.items:
-            event = item.get_transaction_event()
-            if event is not None:
-                return event
-        return None
-
-    def __iter__(self):
-        # type: (...) -> Iterator[Item]
-        return iter(self.items)
-
-    def serialize_into(
-        self, f  # type: Any
-    ):
-        # type: (...) -> None
-        f.write(json_dumps(self.headers))
-        f.write(b"\n")
-        for item in self.items:
-            item.serialize_into(f)
-
-    def serialize(self):
-        # type: (...) -> bytes
-        out = io.BytesIO()
-        self.serialize_into(out)
-        return out.getvalue()
+        self.add_item(Item(payload=PayloadRef(json=checkin), type="check_in"))
 
     @classmethod
     def deserialize_from(
@@ -143,6 +86,24 @@ class Envelope(object):
             items.append(item)
         return cls(headers=headers, items=items)
 
+    def __repr__(self):
+        # type: (...) -> str
+        return "<Envelope headers=%r items=%r>" % (self.headers, self.items)
+    def __init__(
+        self,
+        headers=None,  # type: Optional[Dict[str, Any]]
+        items=None,  # type: Optional[List[Item]]
+    ):
+        # type: (...) -> None
+        if headers is not None:
+            headers = dict(headers)
+        self.headers = headers or {}
+        if items is None:
+            items = []
+        else:
+            items = list(items)
+        self.items = items
+
     @classmethod
     def deserialize(
         cls, bytes  # type: bytes
@@ -150,9 +111,48 @@ class Envelope(object):
         # type: (...) -> Envelope
         return cls.deserialize_from(io.BytesIO(bytes))
 
-    def __repr__(self):
+    def get_event(self):
+        # type: (...) -> Optional[Event]
+        for items in self.items:
+            event = items.get_event()
+            if event is not None:
+                return event
+        return None
+
+    def serialize_into(
+        self, f  # type: Any
+    ):
+        # type: (...) -> None
+        f.write(json_dumps(self.headers))
+        f.write(b"\n")
+        for item in self.items:
+            item.serialize_into(f)
+
+    @property
+    def description(self):
         # type: (...) -> str
-        return "<Envelope headers=%r items=%r>" % (self.headers, self.items)
+        return "envelope with %s items (%s)" % (
+            len(self.items),
+            ", ".join(x.data_category for x in self.items),
+        )
+
+    def __iter__(self):
+        # type: (...) -> Iterator[Item]
+        return iter(self.items)
+
+    def get_transaction_event(self):
+        # type: (...) -> Optional[Event]
+        for item in self.items:
+            event = item.get_transaction_event()
+            if event is not None:
+                return event
+        return None
+
+    def add_profile(
+        self, profile  # type: Any
+    ):
+        # type: (...) -> None
+        self.add_item(Item(payload=PayloadRef(json=profile), type="profile"))
 
 
 class PayloadRef(object):
