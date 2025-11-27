@@ -865,15 +865,15 @@ class Transaction(Span):
 
         if self.sampled:
             logger.debug(
-                "[Tracing] Starting {transaction_description}".format(
+                "[Tracing] Discarding {transaction_description} because it's not included in the random sample (sampling rate = {sample_rate})".format(
                     transaction_description=transaction_description,
+                    sample_rate=self.sample_rate,
                 )
             )
         else:
             logger.debug(
-                "[Tracing] Discarding {transaction_description} because it's not included in the random sample (sampling rate = {sample_rate})".format(
+                "[Tracing] Starting {transaction_description}".format(
                     transaction_description=transaction_description,
-                    sample_rate=self.sample_rate,
                 )
             )
 
