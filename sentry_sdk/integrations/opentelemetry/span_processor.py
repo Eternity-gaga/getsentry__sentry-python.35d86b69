@@ -47,8 +47,6 @@ def link_trace_context_to_error_event(event, otel_span_map):
 
     if hasattr(event, "type") and event["type"] == "transaction":
         return event
-
-    otel_span = get_current_span()
     if not otel_span:
         return event
 
