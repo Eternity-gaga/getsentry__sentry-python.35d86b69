@@ -303,7 +303,7 @@ TIMING_FUNCTIONS = {
 }
 
 
-class MetricsAggregator(object):
+class MetricsAggregator():
     ROLLUP_IN_SECONDS = 10.0
     MAX_WEIGHT = 100000
     FLUSHER_SLEEP_TIME = 5.0
