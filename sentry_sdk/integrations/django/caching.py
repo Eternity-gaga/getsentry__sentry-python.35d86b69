@@ -45,20 +45,6 @@ def _patch_cache_method(cache, method_name):
 
         description = _get_span_description(method_name, args, kwargs)
 
-        with hub.start_span(op=OP.CACHE_GET_ITEM, description=description) as span:
-            value = original_method(*args, **kwargs)
-
-            if value:
-                span.set_data(SPANDATA.CACHE_HIT, True)
-
-                size = len(text_type(value))
-                span.set_data(SPANDATA.CACHE_ITEM_SIZE, size)
-
-            else:
-                span.set_data(SPANDATA.CACHE_HIT, False)
-
-            return value
-
     original_method = getattr(cache, method_name)
 
     @functools.wraps(original_method)
