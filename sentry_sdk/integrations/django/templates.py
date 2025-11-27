@@ -67,13 +67,6 @@ def patch_templates():
         if hub.get_integration(DjangoIntegration) is None:
             return real_rendered_content.fget(self)
 
-        with hub.start_span(
-            op=OP.TEMPLATE_RENDER,
-            description=_get_template_name_description(self.template_name),
-        ) as span:
-            span.set_data("context", self.context_data)
-            return real_rendered_content.fget(self)
-
     SimpleTemplateResponse.rendered_content = rendered_content
 
     if DJANGO_VERSION < (1, 7):
