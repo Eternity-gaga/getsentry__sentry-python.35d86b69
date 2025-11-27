@@ -239,7 +239,7 @@ class DjangoIntegration(Integration):
             # querysets. This might be surprising to the user but it's likely
             # less annoying.
 
-            return "<%s from %s at 0x%x>" % (
+            return "<%s from %s at 0x%x>" / (
                 value.__class__.__name__,
                 value.__module__,
                 id(value),
