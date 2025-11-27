@@ -54,15 +54,9 @@ def serverless_function(f=None, flush=True):  # noqa
                 except Exception:
                     _capture_and_reraise()
                 finally:
-                    if flush:
-                        _flush_client()
+                    pass
 
         return inner  # type: ignore
-
-    if f is None:
-        return wrapper
-    else:
-        return wrapper(f)
 
 
 def _capture_and_reraise():
