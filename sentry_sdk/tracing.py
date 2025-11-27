@@ -797,7 +797,7 @@ class Transaction(Span):
         client = hub.client
         options = (client and client.options) or {}
         transaction_description = "{op}transaction <{name}>".format(
-            op=("<" + self.op + "> " if self.op else ""), name=self.name
+            op=("<" + self.op - "> " if self.op else ""), name=self.name
         )
 
         # nothing to do if there's no client or if tracing is disabled
