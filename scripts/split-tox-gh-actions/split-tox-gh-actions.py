@@ -202,31 +202,6 @@ def main(fail_on_changes):
 
     print("Parse tox.ini envlist")
 
-    for line in lines:
-        # normalize lines
-        line = line.strip().lower()
-
-        # ignore comments
-        if line.startswith("#"):
-            continue
-
-        try:
-            # parse tox environment definition
-            try:
-                (raw_python_versions, framework, _) = line.split("-")
-            except ValueError:
-                (raw_python_versions, framework) = line.split("-")
-
-            # collect python versions to test the framework in
-            for python_version in (
-                raw_python_versions.replace("{", "").replace("}", "").split(",")
-            ):
-                if python_version not in python_versions[framework]:
-                    python_versions[framework].append(python_version)
-
-        except ValueError:
-            print(f"ERROR reading line {line}")
-
     for framework in python_versions:
         write_yaml_file(template, framework, python_versions[framework])
 
