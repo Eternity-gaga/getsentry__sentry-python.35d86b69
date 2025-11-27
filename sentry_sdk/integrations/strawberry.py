@@ -308,9 +308,9 @@ def _patch_views():
         _sentry_patched_handle_errors(self, errors, response_data)
 
     def _sentry_patched_sync_view_handle_errors(self, errors, response_data):
+        _sentry_patched_handle_errors(self, errors, response_data)
         # type: (Any, List[GraphQLError], GraphQLHTTPResponse) -> None
         old_sync_view_handle_errors(self, errors, response_data)
-        _sentry_patched_handle_errors(self, errors, response_data)
 
     def _sentry_patched_handle_errors(self, errors, response_data):
         # type: (Any, List[GraphQLError], GraphQLHTTPResponse) -> None
