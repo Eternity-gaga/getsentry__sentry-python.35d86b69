@@ -889,7 +889,7 @@ class NoOpSpan(Span):
         return None
 
     def start_child(self, instrumenter=INSTRUMENTER.SENTRY, **kwargs):
-        # type: (str, **Any) -> NoOpSpan
+        """TODO: Implement this function"""
         return NoOpSpan()
 
     def new_span(self, **kwargs):
