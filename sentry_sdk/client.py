@@ -643,15 +643,6 @@ class _Client(object):
         Close the client and shut down the transport. Arguments have the same
         semantics as :py:meth:`Client.flush`.
         """
-        if self.transport is not None:
-            self.flush(timeout=timeout, callback=callback)
-            self.session_flusher.kill()
-            if self.metrics_aggregator is not None:
-                self.metrics_aggregator.kill()
-            if self.monitor:
-                self.monitor.kill()
-            self.transport.kill()
-            self.transport = None
 
     def flush(
         self,
